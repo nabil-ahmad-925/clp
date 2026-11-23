@@ -59,7 +59,7 @@ export default function PartnerApplicationForm({ type = '', lockType, contributo
     email: !EMAIL.test(form.email.trim()) ? 'Enter a valid email address.' : '',
     phone: form.phone.trim() && !PHONE.test(form.phone.trim()) ? 'Enter the phone number with digits only.' : '',
     partnerType: !partnerType ? 'Choose what kind of partner you are.' : '',
-    organization: !form.organization.trim() ? 'Enter your organization, or your name if you work on your o.' : '',
+    organization: !form.organization.trim() ? 'Enter your organization, or your name if you work on your own.' : '',
     area: !form.area.trim() ? 'Enter your city or area.' : '',
   };
   const valid = Object.values(errors).every((e) => !e);
