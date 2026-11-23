@@ -57,6 +57,7 @@ import { CloseButton } from './page/CloseButton';
 import { Overlay, PaletteContext } from './page/Overlay';
 import { luminance, paletteOf, rgbOf } from './page/palette';
 import { titleCase } from './page/titleCase';
+import { useTabScroll } from './page/useTabScroll';
 import { VIDEO_SOURCES, embedOf } from './page/videos';
 import DonateButton from './donate/DonateButton';
 import PartnerTags from './page/PartnerTags';
@@ -215,14 +216,9 @@ export default function PartnerPageView({ data }: { data: PartnerPageResponse })
   });
   const shown: TabId = has(tab) ? tab : 'about';
   const tabsRef = useRef<HTMLElement>(null);
-  /** Scrolls up to the tabs (under the site header) when the page is further down. */
-  const toTabs = () => {
-    const tabs = tabsRef.current;
-    if (!tabs) return;
-    const header = document.getElementById('site-header')?.offsetHeight ?? 0;
-    const top = tabs.getBoundingClientRect().top + window.scrollY - header;
-    if (window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' });
-  };
+  // The tab a link asked for (#shop): the page opens on it.
+  const [linkedTab] = useState(tab);
+  const toTabs = useTabScroll(tabsRef, linkedTab !== 'about' && shown === linkedTab);
   const pick = (id: TabId) => {
     setTab(id);
     setProduct(null);

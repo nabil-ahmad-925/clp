@@ -1,9 +1,8 @@
 'use client';
 
-import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { fetchPartnerPage, type PartnerPageResponse } from '@/content/partnerPages';
+import { PARTNERSHIPS_HREF, fetchPartnerPage, type PartnerPageResponse } from '@/content/partnerPages';
 import PartnerPageView from './PartnerPageView';
 import s from './partnerPage.module.css';
 
@@ -11,10 +10,11 @@ type State = { key: string; data?: PartnerPageResponse; error?: string; missing?
 
 /**
  * /partner/?p=<slug>[&preview=<token>]: a CLP Partner's page, fetched in the browser (the site is a static export and
- * pages go live from the admin).
+ * pages go live from the admin). One that isn't available (none, not live, or no slug) opens the Partnerships page.
  */
 export default function PartnerRoute() {
   const params = useSearchParams();
+  const router = useRouter();
   const slug = params.get('p') ?? '';
   const preview = params.get('preview');
   const key = `${slug}|${preview ?? ''}`;
@@ -36,19 +36,13 @@ export default function PartnerRoute() {
     };
   }, [slug, preview, key]);
 
-  if (!slug || (state.key === key && state.missing)) {
-    return (
-      <div className={s.state} data-header-tone="dark">
-        <h1 className={s.sectionTitle}>Partner not found</h1>
-        <p className={s.muted}>This partner page isn’t available. It may not be live yet.</p>
-        <Link href="/clp-partners/" className={`${s.btn} ${s.btnDark}`}>
-          See All CLP Partners
-        </Link>
-      </div>
-    );
-  }
+  const missing = !slug || (state.key === key && Boolean(state.missing));
+  useEffect(() => {
+    if (missing) router.replace(PARTNERSHIPS_HREF);
+  }, [missing, router]);
+
   if (state.key === key && state.data) return <PartnerPageView data={state.data} />;
-  if (state.key === key && state.error) {
+  if (!missing && state.key === key && state.error) {
     return (
       <div className={s.state} data-header-tone="dark">
         <p>{state.error}</p>

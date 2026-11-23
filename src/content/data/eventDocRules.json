@@ -67,7 +67,9 @@
       "keeps": "always",
       "contexts": [
         "tournament"
-      ]
+      ],
+      "setBy": "Organizer",
+      "verify": true
     },
     {
       "id": "event-waiver",
@@ -78,7 +80,8 @@
       "contexts": [
         "tournament",
         "league"
-      ]
+      ],
+      "setBy": "Governing body"
     },
     {
       "id": "medical-consent",
@@ -89,7 +92,8 @@
       "contexts": [
         "trip",
         "overseas"
-      ]
+      ],
+      "setBy": "Organizer"
     },
     {
       "id": "passport",
@@ -99,7 +103,8 @@
       "keeps": "event",
       "contexts": [
         "overseas"
-      ]
+      ],
+      "setBy": "Organizer"
     },
     {
       "id": "travel-consent",
@@ -110,7 +115,8 @@
       "contexts": [
         "overseas"
       ],
-      "minorOnly": true
+      "minorOnly": true,
+      "setBy": "Organizer"
     },
     {
       "id": "nutrition-intake",
@@ -120,7 +126,8 @@
       "keeps": "always",
       "contexts": [
         "nutrition"
-      ]
+      ],
+      "setBy": "Provider"
     },
     {
       "id": "shoot-agreement",
@@ -140,7 +147,8 @@
       "keeps": "always",
       "contexts": [
         "rental"
-      ]
+      ],
+      "setBy": "Facility"
     },
     {
       "id": "activation-waiver",
@@ -161,7 +169,8 @@
       "contexts": [
         "volunteer",
         "youth-volunteer"
-      ]
+      ],
+      "setBy": "Organizer"
     },
     {
       "id": "background-check",

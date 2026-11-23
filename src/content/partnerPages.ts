@@ -247,5 +247,8 @@ export const applyAsPartner = (input: PartnerApplicationInput) =>
 export const ADMIN_URL = (process.env.NEXT_PUBLIC_ADMIN_URL ?? 'https://d2v5g3qu3uuuvq.cloudfront.net').replace(/\/$/, '');
 export const partnerSignInHref = `${ADMIN_URL}/login/`;
 
+/** The Partnerships page: every live partner, and where a partner page that isn't available leads. */
+export const PARTNERSHIPS_HREF = '/partnerships/';
+
 /** The page's address on the site. */
 export const partnerHref = (slug: string) => `/partner/?p=${encodeURIComponent(slug)}`;

@@ -11,6 +11,7 @@ import {
   PARTNER_CATEGORIES,
   PARTNER_SPORTS,
   PARTNER_TYPES,
+  PARTNERSHIPS_HREF,
   loadLivePartners,
   partnerCategoryHref,
   partnerHref,
@@ -71,7 +72,7 @@ export default function PartnerSpotlight({ section, category, sport }: Props) {
   if (sport) all.append('sport', sport);
   PARTNER_TYPES.filter((ty) => live?.some((p) => p.type === ty.id)).forEach((ty) => all.append('type', ty.id));
   const categoryHref = partnerCategoryHref(category);
-  const allHref = categoryHref ? `${categoryHref}${all.size ? `?${all}` : ''}` : '/clp-partners/';
+  const allHref = categoryHref ? `${categoryHref}${all.size ? `?${all}` : ''}` : PARTNERSHIPS_HREF;
   const [emblaRef, embla] = useEmblaCarousel({ align: 'start', containScroll: 'trimSnaps', slidesToScroll: 'auto' });
   // The carousel's pages (one per dot), the one shown and whether there is more either way.
   const [pages, setPages] = useState(0);

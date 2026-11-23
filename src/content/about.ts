@@ -83,7 +83,7 @@ export const aboutPillars = [
     title: 'Partner Pages',
     text: 'Clubs, athletes and creators get a home for bookings, merch, photos and donations.',
     cta: 'Meet Our Partners',
-    href: '/clp-partners/',
+    href: '/partnerships/',
     image: upload('/2024/04/CLP-Photos-Advancement.png'),
   },
   {
