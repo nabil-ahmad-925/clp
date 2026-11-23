@@ -9,8 +9,10 @@ import auth from '@/components/account/authLook.module.css';
 import own from './partnerSignupModal.module.css';
 
 type Props = {
-  /** The partner type chosen at the start (the person can change it). */
+  /** The partner type chosen at the start (the person can change it, unless `lockType`). */
   type?: string;
+  /** The type came with the link (a brand's invite): the others can't be chosen. */
+  lockType?: boolean;
   /** Applying to write for CLP (Updates & News › Apply to Contribute): CLP's Contributor Applications list it. */
   contributor?: boolean;
   /** While it sends (a popup stays open meanwhile). */
@@ -36,12 +38,14 @@ const EMPTY = { name: '', email: '', phone: '', organization: '', area: '', webs
  * popup's look (ClaimModal.module.css). No password here: CLP reviews the application, and once it's approved the
  * partner gets an e-mail with a temporary password and the sign-in link, where they choose their own password.
  */
-export default function PartnerApplicationForm({ type = '', contributor, onSending, doneLabel, onDone, onSignIn, initial, look = 'popup' }: Props) {
+export default function PartnerApplicationForm({ type = '', lockType, contributor, onSending, doneLabel, onDone, onSignIn, initial, look = 'popup' }: Props) {
   const s = look === 'page' ? auth : claim;
   const o = look === 'page' ? auth : own;
   const [form, setForm] = useState({ ...EMPTY, ...(initial ? { name: initial.name, email: initial.email } : {}) });
   // An old link's type (?type=school) preselects the type it merged into.
   const [partnerType, setPartnerType] = useState(partnerTypeId(type));
+  const locked = lockType ? partnerTypeId(type) : '';
+  const typeOptions = locked ? TYPE_OPTIONS.map((t) => ({ ...t, disabled: t.value !== locked })) : TYPE_OPTIONS;
   const [sports, setSports] = useState<string[]>([]);
   const [tried, setTried] = useState(false);
   const [sending, setSending] = useState(false);
@@ -163,7 +167,7 @@ export default function PartnerApplicationForm({ type = '', contributor, onSendi
             {input('phone', 'Phone (optional)', { max: 40, type: 'tel', autoComplete: 'tel' })}
             <div className={s.field}>
               <span>I’m applying as</span>
-              <FieldSelect label="I’m applying as" className={s.input} value={partnerType} options={TYPE_OPTIONS} invalid={tried && Boolean(errors.partnerType)} onChange={setPartnerType} />
+              <FieldSelect label="I’m applying as" className={s.input} value={partnerType} options={typeOptions} invalid={tried && Boolean(errors.partnerType)} onChange={setPartnerType} />
               {error('partnerType')}
             </div>
             {input('organization', 'Organization or name', { max: 100, autoComplete: 'organization' })}

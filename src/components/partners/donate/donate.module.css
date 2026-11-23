@@ -1,4 +1,4 @@
-/* Donate (the dashboard's Donations design): amount chips and a gold Donate button, "CLP takes 0%", then the fine print.
+/* Donate (the dashboard's Donations design): amount chips and a gold Donate button.
    Outside a partner page there are no --button variables, so each falls back to CLP's gold. */
 .body {
   display: flex;
@@ -9,6 +9,7 @@
 
 .chips {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
@@ -23,6 +24,13 @@
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+}
+
+/* On the donation page. */
+.chipLarge {
+  flex: 1 1 84px;
+  height: 52px;
+  font-size: 17px;
 }
 
 .chipOn {
@@ -56,6 +64,11 @@
   font-weight: 700;
 }
 
+.bad {
+  color: #b03a2e;
+  font-weight: 400;
+}
+
 .donate {
   box-sizing: border-box;
   display: flex;
@@ -76,30 +89,6 @@
 .donate[aria-disabled='true'] {
   opacity: 0.5;
   cursor: default;
-}
-
-.zero {
-  align-self: flex-start;
-  padding: 6px 10px;
-  border-radius: 6px;
-  background: #f2f7f3;
-  color: #1e5b33;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.where {
-  margin: 0;
-  color: #555;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.fine {
-  margin: 0;
-  color: #888;
-  font-size: 12px;
-  line-height: 1.5;
 }
 
 /* The prompt card (About tab, checkout, order and booking confirmations). */

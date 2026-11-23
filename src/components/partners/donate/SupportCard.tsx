@@ -9,7 +9,7 @@ import d from './donate.module.css';
  * "Support [partner]": a card with the partner's message and Donate (About tab, checkout, order and booking
  * confirmations). Nothing unless the partner turned donations on.
  */
-export default function SupportCard({ name, short, donations }: { name: string; short: string; donations?: PartnerDonations | null }) {
+export default function SupportCard({ slug, short, donations }: { slug: string; short: string; donations?: PartnerDonations | null }) {
   const [open, setOpen] = useState(false);
   if (!donations) return null;
   return (
@@ -19,7 +19,7 @@ export default function SupportCard({ name, short, donations }: { name: string; 
       <button type="button" className={`${d.donate} ${d.cardButton}`} onClick={() => setOpen(true)}>
         Donate
       </button>
-      {open && <DonateDialog name={name} short={short} donations={donations} onClose={() => setOpen(false)} />}
+      {open && <DonateDialog slug={slug} short={short} donations={donations} onClose={() => setOpen(false)} />}
     </div>
   );
 }

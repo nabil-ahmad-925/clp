@@ -44,3 +44,12 @@
     transition: none;
   }
 }
+
+/* One that can't be chosen (the link decides the type). */
+.optionOff,
+.optionOff:hover,
+.optionOff:focus {
+  background: none;
+  color: #b5b2ab;
+  cursor: not-allowed;
+}

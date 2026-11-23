@@ -19,7 +19,8 @@ const tabOf = (value: string | null): Tab => (value === 'signup' || value === 'p
 /**
  * The Sign In page (/sign-in/, the main menu's Sign In). Two kinds of account: a CLP member (Sign Up, the site's own
  * account) and a CLP partner (Apply to Become a Partner: CLP approves the application and makes the account, or turns
- * a member's into a partner's). ?tab=signup is Sign Up, ?tab=partner the partner application. While a form asks for
+ * a member's into a partner's). ?tab=signup is Sign Up, ?tab=partner the partner application (&type=brand, a
+ * brand's invite, sets its type). While a form asks for
  * the e-mail code, the page shows only that form (no tabs or links around it). Signed in, it shows the account
  * (AccountView). Signing in or up goes to the shop, or to ?next=/path/ when a page sent them here.
  */
@@ -46,7 +47,7 @@ export default function AccountPage() {
       <div className={own.page} data-header-tone="dark">
         <div className={`${own.card} ${own.cardWide}`}>
           <Brand product="Partners" />
-          <PartnerApplicationForm look="page" type={params.get('type') ?? ''} initial={{ name: user.name, email: user.email }} doneLabel="Back to My Account" onDone={() => show('signin')} />
+          <PartnerApplicationForm look="page" type={params.get('type') ?? ''} lockType initial={{ name: user.name, email: user.email }} doneLabel="Back to My Account" onDone={() => show('signin')} />
         </div>
         <p className={own.switch}>
           <button type="button" className={own.link} onClick={() => show('signin')}>
@@ -75,7 +76,7 @@ export default function AccountPage() {
         )}
         <div role="tabpanel">
           {tab === 'partner' ? (
-            <PartnerApplicationForm look="page" type={params.get('type') ?? ''} doneLabel="Back to Sign In" onDone={() => show('signin')} onSignIn={() => show('signin')} />
+            <PartnerApplicationForm look="page" type={params.get('type') ?? ''} lockType doneLabel="Back to Sign In" onDone={() => show('signin')} onSignIn={() => show('signin')} />
           ) : tab === 'signup' ? (
             <SignUpForm onSignedIn={signedIn} onPartner={() => show('partner')} onSignIn={() => show('signin')} onCodeStep={setCodeStep} />
           ) : (

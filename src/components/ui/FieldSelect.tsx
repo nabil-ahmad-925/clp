@@ -7,7 +7,8 @@ import styles from './FieldSelect.module.css';
 
 type Props = {
   value: string;
-  options: readonly { value: string; label: string }[];
+  /** A disabled one shows greyed and can't be chosen. */
+  options: readonly { value: string; label: string; disabled?: boolean }[];
   onChange: (value: string) => void;
   /** The field's name for screen readers (its visible label is the form's). */
   label: string;
@@ -99,12 +100,13 @@ export default function FieldSelect({ value, options, onChange, label, className
               role="option"
               tabIndex={-1}
               aria-selected={o.value === value}
-              className={menu.sortItem}
-              onClick={() => choose(o.value)}
+              aria-disabled={o.disabled || undefined}
+              className={`${menu.sortItem} ${o.disabled ? styles.optionOff : ''}`}
+              onClick={() => !o.disabled && choose(o.value)}
               onKeyDown={(e) => {
                 if (e.key !== 'Enter' && e.key !== ' ') return;
                 e.preventDefault();
-                choose(o.value);
+                if (!o.disabled) choose(o.value);
               }}
             >
               {o.label}

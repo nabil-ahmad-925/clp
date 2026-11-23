@@ -357,7 +357,7 @@ export default function PartnerPageView({ data }: { data: PartnerPageResponse })
                 Contact
               </button>
               <SubscribeButton slug={page.slug} onOpen={() => setSubscribing(true)} />
-              <DonateButton name={page.name} short={page.short} donations={page.donations} />
+              <DonateButton slug={page.slug} short={page.short} donations={page.donations} />
               <PartnerTags analytics={page.analytics} />
             </div>
           </div>
@@ -610,7 +610,7 @@ function About({
           </div>
         )}
         <SignupCard page={page} onSubscribe={onSubscribe} />
-        <SupportCard name={page.name} short={page.short} donations={page.donations} />
+        <SupportCard slug={page.slug} short={page.short} donations={page.donations} />
       </aside>
     </div>
   );
@@ -1852,7 +1852,7 @@ function CartDrawer({ page, cart, onClose, onShop }: { page: PartnerPageData; ca
             <strong>Subtotal</strong>
             <strong>{dollars(totals ? totals.subtotal - totals.discount - totals.covered : (cart?.subtotal ?? 0))}</strong>
           </div>
-          {lines.length > 0 && <SupportCard name={page.name} short={page.short} donations={page.donations} />}
+          {lines.length > 0 && <SupportCard slug={page.slug} short={page.short} donations={page.donations} />}
           {lines.length > 0 ? (
             <a className={`${s.btnAccent} ${s.btnXl}`} href={checkoutHref(page.slug)}>
               Checkout

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { fetchPartnerPage, type PartnerDonations } from '@/content/partnerPages';
 
-type Found = { slug: string; name: string; short: string; donations: PartnerDonations | null };
+type Found = { slug: string; short: string; donations: PartnerDonations | null };
 const cache = new Map<string, Promise<Found | null>>();
 
 /** A partner's Donate settings, fetched once per visit (null: none, or the partner couldn't be read). */
@@ -11,7 +11,7 @@ function load(slug: string) {
   let found = cache.get(slug);
   if (!found) {
     found = fetchPartnerPage(slug).then(
-      (r) => ({ slug, name: r.page.name, short: r.page.short, donations: r.page.donations ?? null }),
+      (r) => ({ slug, short: r.page.short, donations: r.page.donations ?? null }),
       () => (cache.delete(slug), null),
     );
     cache.set(slug, found);
