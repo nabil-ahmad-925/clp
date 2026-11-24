@@ -127,7 +127,8 @@ export type BulkRequest = {
   /** A "Can't Find It?" request (content/sourcing.ts): what we're finding for them and its 3 steps. */
   sourcing?: ClientSourcing | null;
   /** CLP's quote: per piece, total, when it's ready, how long the quote holds. */
-  quote?: { unitPrice: number; total: number; qty: number; lead: string; validUntil: string; sentAt: string };
+  /** `partner`: their package or deal lowered it from the list price, and why. */
+  quote?: { unitPrice: number; total: number; qty: number; lead: string; validUntil: string; sentAt: string; partner?: { list: number; why: { name: string; applies: string }[] } };
   /** CLP's artwork check: sent back with a note, or approved; "resubmitted" once they sent a new file. */
   art?: { state: 'approved' | 'changes' | 'resubmitted'; note: string; at: string; reply?: string };
   /** What they said about the quote: asked for changes, or declined it. */

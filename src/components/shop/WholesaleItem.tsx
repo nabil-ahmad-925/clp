@@ -35,6 +35,7 @@ import WholesaleStudio from './WholesaleStudio';
 import DeliveryAddress from './DeliveryAddress';
 import { useDeliveryAddress } from './useDeliveryAddress';
 import { guestImage, preloadGuestImage } from './guestUploads';
+import PartnerPriceNote from './PartnerPriceNote';
 import WsMock from './WsMock';
 import { LargePhoto, PhotoStrip } from './WsPhotos';
 import NotifyBack from './NotifyBack';
@@ -412,6 +413,7 @@ export default function WholesaleItem({
                     </div>
                   ))}
                 </div>
+                <PartnerPriceNote item={item} />
                 <span className={w.priceNote}>
                   <span className={w.decoChip}>{item.deco[0]} included</span>
                   {item.stock === 'in' ? 'Wholesale price per piece with one print spot. Each extra spot adds about 12%.' : 'Estimated wholesale price per piece. Your quote confirms it.'} Yours to use however you like: hand out, give away or resell.

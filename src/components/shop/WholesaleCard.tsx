@@ -43,6 +43,7 @@ export default function WholesaleCard({ item, href, ws, list = false }: { item: 
     <span className={w.price}>
       <strong>From {money(item.price)}</strong>
       <span>/ea</span>
+      {item.listPrice ? <s className={w.listPrice}>{money(item.listPrice)}</s> : null}
     </span>
   );
   const modal = saving && <SaveModal item={item} ws={ws} onClose={() => setSaving(false)} />;

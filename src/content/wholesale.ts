@@ -37,6 +37,9 @@ export type WsItem = {
   lead: string;
   /** From this price per piece (one print spot). */
   price: number;
+  /** A signed-in partner who pays less: everyone's price, and the package or deal it comes from (content/wsPrices.ts). */
+  listPrice?: number;
+  why?: { name: string; applies: string };
   /** Pieces in stock (0 when made to order). */
   avail: number;
   desc: string;

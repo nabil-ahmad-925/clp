@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { WS_ASSETS, loadWholesale, type WsAsset, type WsCatalog } from '@/content/wholesale';
+import { usePartnerPricing } from './usePartnerPricing';
 
 /**
  * Wholesale's state in this browser: the logo every mockup uses, the item colour, Show mockups, this browser's uploads
@@ -102,7 +103,7 @@ export async function uploadAsset(file: File, src: string): Promise<WsAsset> {
   return { id: `up${Date.now()}`, name: file.name.replace(/\.[^.]+$/, '').slice(0, 16) || 'My upload', kind: 'img', src, status: 'new', vector: ext === 'svg', px };
 }
 
-/** The live Wholesale catalog (clp-api GET /wholesale/catalog): null while it loads; `failed` and `retry` when it couldn't. */
+/** The live Wholesale catalog (clp-api GET /wholesale/catalog) at the signed-in partner's own prices: null while it loads; `failed` and `retry` when it couldn't. */
 export function useWholesaleCatalog() {
   const [data, setData] = useState<WsCatalog | null>(null);
   const [failed, setFailed] = useState(false);
@@ -121,5 +122,6 @@ export function useWholesaleCatalog() {
       live = false;
     };
   }, [attempt]);
-  return { data, failed, retry: () => setAttempt((n) => n + 1) };
+  const shown = usePartnerPricing(data);
+  return { data: shown, failed, retry: () => setAttempt((n) => n + 1) };
 }

@@ -4061,3 +4061,18 @@
   text-decoration: underline;
   color: inherit;
 }
+
+/* A signed-in partner's own price: everyone's price beside it, and why theirs is lower. */
+.price .listPrice {
+  color: #777;
+  font-size: 13px;
+}
+
+.partnerPrice {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fbf5ea;
+  color: #444;
+  font-size: 13px;
+  line-height: 1.5;
+}
