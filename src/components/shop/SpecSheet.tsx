@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { backDay, colorsOf, money, type WsItem } from '@/content/wholesale';
+import { altOf } from '@/content/wsItemFields';
 import s from './specSheet.module.css';
 
 /** The sheet's stock line: the item's total (not one color's), back-order date or made to order. */
@@ -43,7 +44,8 @@ export default function SpecSheet({ item }: { item: WsItem }) {
     ['Decoration', item.deco.join(', ') || 'Ask us'],
     ['Minimum order', `${item.min} ${item.min === 1 ? 'piece' : 'pieces'}`],
     ['Stock', stockText(item)],
-    ['From', `${money(item.price)} per piece with one print spot`],
+    ...(item.specs ?? []).map((x): [string, string] => [x.label, x.value]),
+    ...(item.price ? ([['From', `${money(item.price)} per piece with one print spot`]] as [string, string][]) : []),
   ];
   return (
     <>
@@ -68,7 +70,7 @@ export default function SpecSheet({ item }: { item: WsItem }) {
               {specPhotosOf(item).length > 0 && (
                 <div className={s.photos}>
                   {specPhotosOf(item).map((src, i) => (
-                    <img key={src} src={src} alt={`${item.name}, spec photo ${i + 1}`} />
+                    <img key={src} src={src} alt={altOf(item, src, `spec photo ${i + 1}`)} />
                   ))}
                 </div>
               )}

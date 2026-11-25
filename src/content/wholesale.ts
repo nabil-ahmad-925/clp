@@ -1,6 +1,9 @@
+import { WS_COLORS, colorName } from './wsColors';
 import config from './data/wholesaleConfig.json';
 import { call, read } from './partnerPages';
 import { partnerCall } from './partnerSession';
+import type { WsItemFields } from './wsItemFields';
+import type { WsTaxonomy } from './wsTaxonomy';
 import { SHAPES, frontSpotOf, type LogoSpot, type WsAsset } from './wsDrawing';
 
 export { GICON, LOCN, METALS, SHAPES, WS_FONTS, isLightColor, type WsAsset, type WsShape } from './wsDrawing';
@@ -19,10 +22,16 @@ export const SIZES = ['YS', 'YM', 'YL', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
 export type WsSource = 'brand' | 'direct' | 'dist';
 export const SRC: Record<WsSource, string> = Object.fromEntries(config.sources.map((s) => [s.id, s.label])) as Record<WsSource, string>;
 /** A catalog product as the site gets it (clp-api GET /wholesale/catalog; CLP manages them in Manufacturing › Catalog & suppliers). */
-export type WsItem = {
+export type WsItem = WsItemFields & {
   id: string;
   name: string;
   cat: string;
+  /** Its subcategory (none: it has none), and the sports and use cases it's tagged with (ids). */
+  sub?: string;
+  sports?: string[];
+  uses?: string[];
+  /** The other categories it's listed under. */
+  also?: string[];
   src: WsSource;
   brand: string;
   shape: string;
@@ -81,7 +90,7 @@ export const sellInMyStore = (input: { itemId: string; program: WsProgram; price
   partnerCall<{ item: { id: string; approval: string; status: string } }>('/my/partner/store/wholesale', { method: 'POST', body: JSON.stringify(input) }).then((r) => r.item);
 /** The catalog: its items, the categories and brands they use (the filters), and whether back-ordered items take "Notify me". */
 /** suggestAlt: a back-ordered item offers a similar one to order now (Programs & pricing's back-order rule). */
-export type WsCatalog = { items: WsItem[]; categories: string[]; brands: string[]; notify: boolean; suggestAlt?: boolean; shares?: WsShares };
+export type WsCatalog = { items: WsItem[]; categories: string[]; brands: string[]; notify: boolean; suggestAlt?: boolean; shares?: WsShares } & WsTaxonomy;
 /** Its main print spot: the one its photo shows (CLP's logo spot), else the drawing's first. */
 export const firstLoc = (it: WsItem) => (it.photos[0] ? frontSpotOf(it).loc : Object.keys(SHAPES[it.shape]?.P ?? SHAPES.tee.P)[0]);
 
@@ -125,17 +134,10 @@ export const ASSET_STATUS: Record<WsAsset['status'], [string, string, string]> =
 /** The sample brand kit's owner (the board's partner). */
 export const WS_KIT_OWNER = 'Alana’s Fútbol Club';
 
-export const WS_COLORS: [string, string][] = [
-  ['#7A1F2B', 'Maroon'],
-  ['#111111', 'Black'],
-  ['#F4F4F2', 'White'],
-  ['#DCBD7D', 'Gold'],
-  ['#8C8C8C', 'Grey'],
-  ['#1B3A6B', 'Navy'],
-];
+export { WS_COLORS };
 /** An item's colours to pick from, named: its own (from the catalog), else the studio's. */
 export const colorsOf = (i: WsItem): [string, string][] =>
-  i.colors.length ? i.colors.map((c) => [c, WS_COLORS.find(([x]) => x.toUpperCase() === c.toUpperCase())?.[1] ?? c] as [string, string]) : WS_COLORS;
+  i.colors.length ? i.colors.map((c) => [c, colorName(c)] as [string, string]) : WS_COLORS;
 /** The colour an item shows in: the one in use across Wholesale when the item comes in it, else its first. */
 export const colorFor = (i: WsItem, inUse: string) => {
   const list = colorsOf(i);

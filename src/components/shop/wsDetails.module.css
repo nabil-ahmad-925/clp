@@ -1,0 +1,179 @@
+/* A Wholesale item's details, downloads, options and comparison (the product editor's fields on its page). */
+.root {
+  display: grid;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.title {
+  font-size: 16px;
+}
+
+.rows {
+  margin: 0;
+}
+
+.rows > div {
+  display: grid;
+  grid-template-columns: minmax(110px, 40%) minmax(0, 1fr);
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid #e6e1d7;
+  font-size: 15px;
+}
+
+.rows dt {
+  color: #555;
+}
+
+.rows dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.files {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+
+.files li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.files a {
+  color: #111;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.files span {
+  color: #555;
+}
+
+.condition {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #fbf1e6;
+  color: #7a3e10;
+  font-size: 15px;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.field span {
+  color: #555;
+  font-weight: 400;
+}
+
+.field input:not([type='checkbox']),
+.field select {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid #d8d2c5;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  font-weight: 400;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.swatch {
+  width: 46px;
+  height: 46px;
+  border: 1px solid #d8d2c5;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.compare {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 40px;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.table th,
+.table td {
+  padding: 12px;
+  border-bottom: 1px solid #e6e1d7;
+  text-align: left;
+  vertical-align: top;
+}
+
+.table th[scope='row'] {
+  width: 120px;
+  color: #555;
+  font-weight: 400;
+}
+
+.table a {
+  color: #111;
+  font-weight: 700;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The photo a card shows while it's hovered. */
+.hover {
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+a:hover .hover,
+a:focus-visible .hover {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hover {
+    transition: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

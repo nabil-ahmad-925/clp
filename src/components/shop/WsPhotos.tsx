@@ -2,7 +2,11 @@
 /* eslint-disable @next/next/no-img-element -- CLP's own photos of a catalog item (admin uploads), shown as they are. */
 
 import type { WsItem } from '@/content/wholesale';
+import { altOf } from '@/content/wsItemFields';
 import { colorPhotoOf } from '@/content/wsStock';
+import { hoverPhoto } from '@/content/wsTaxonomy';
+import { useWsDisplay } from './wsDisplayStore';
+import d from './wsDetails.module.css';
 import p from './wsPhotos.module.css';
 
 /**
@@ -22,7 +26,7 @@ export const photosFor = (item: WsItem, color = '') => {
 export function LargePhoto({ item, index, color }: { item: WsItem; index: number; color?: string }) {
   const src = photosFor(item, color)[index];
   if (!src) return null;
-  return <img src={src} alt={`${item.name}, photo ${index + 1}`} className={`${p.fill} ${p.over}`} />;
+  return <img src={src} alt={altOf(item, src, `photo ${index + 1}`)} className={`${p.fill} ${p.over}`} />;
 }
 
 /**
@@ -40,5 +44,20 @@ export function PhotoStrip({ item, picked, onPick, color }: { item: WsItem; pick
         </button>
       ))}
     </div>
+  );
+}
+
+/** The fabric close-up CLP picked, by the colors. */
+export const FabricSwatch = ({ item }: { item: WsItem }) => (item.photoRoles?.swatch ? <img src={item.photoRoles.swatch} alt={altOf(item, item.photoRoles.swatch, 'fabric close-up')} className={d.swatch} loading="lazy" /> : null);
+
+/** On a card: the photo picked for cards (when mockups are off) and the one shown while it's hovered. */
+export function CardPhotos({ item, plain }: { item: WsItem; plain: boolean }) {
+  const small = item.photoRoles?.small;
+  const hover = hoverPhoto(item, useWsDisplay());
+  return (
+    <>
+      {plain && small ? <img src={small} alt={altOf(item, small, 'photo')} className={d.photo} loading="lazy" /> : null}
+      {hover ? <img src={hover} alt="" className={`${d.photo} ${d.hover}`} loading="lazy" /> : null}
+    </>
   );
 }

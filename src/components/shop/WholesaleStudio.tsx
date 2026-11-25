@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { GICON, LOCN, METALS, SHAPES, TEXT_COLORS, WS_ASSETS, WS_FONTS, colorsOf, money, type WsItem } from '@/content/wholesale';
+import { priceHidden } from '@/content/wsItemFields';
 import { ACCEPT, AssetStatus, useUpload } from './BrandAssets';
 import type { StudioBrand } from './useStudio';
 import type { Wholesale } from './wholesaleStore';
@@ -282,7 +283,7 @@ export default function WholesaleStudio({
     d.ros[loc] ? ['#', 'Names & numbers', `${players.length} players`, 'roster', 'roster'] : null,
   ].filter(Boolean) as [string, string, string, string, string][];
   const rosLoc = sh.P.back ? 'back' : loc;
-  const live = `From ${money(item.price * (1 + Math.max(0, used - 1) * 0.12) + (hasRos ? 4 : 0))}/ea`;
+  const live = priceHidden(item) ? 'Price on request' : `From ${money(item.price * (1 + Math.max(0, used - 1) * 0.12) + (hasRos ? 4 : 0))}/ea`;
   const liveSub = `${used} ${used === 1 ? 'print spot' : 'print spots'}${hasRos ? ' · names & numbers +$4.00' : ''} · ${item.deco[0]} · final price on your proof`;
   const fonts = Object.entries(WS_FONTS);
   const tools = TOOLS.filter(([id]) => id !== 'roster' || apparel);

@@ -469,7 +469,12 @@
   overflow: hidden;
   aspect-ratio: 1 / 1;
   border-radius: 12px;
-  background: #f4f3f0;
+  background: var(--ws-tile, #f4f3f0);
+}
+
+.cardMock[data-white='true'],
+.cardMockSm[data-white='true'] {
+  border: 1px solid #ecebe7;
 }
 
 .cardMockSm {
@@ -483,7 +488,7 @@
   height: 82%;
 }
 
-.card:hover .cardMock {
+.card:hover .cardMock:not([data-white='true']) {
   background: #efeee9;
 }
 
@@ -1069,6 +1074,7 @@
 
 .sizeNote {
   color: #b03a2e;
+  font: inherit;
   font-style: normal;
 }
 

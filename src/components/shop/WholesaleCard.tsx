@@ -1,11 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { colorFor, firstLoc, money, stockOf, tagOf, type WsItem } from '@/content/wholesale';
+import { colorFor, firstLoc, stockOf, tagOf, type WsItem } from '@/content/wholesale';
 import type { Wholesale } from './wholesaleStore';
 import WsMock from './WsMock';
+import { CardPhotos } from './WsPhotos';
+import { CardPrice } from './WsPrice';
+import { useWsDisplay } from './wsDisplayStore';
+import { CONDITION_WORDS } from '@/content/wsItemFields';
 import w from './wholesale.module.css';
 
 const Heart = ({ on }: { on: boolean }) => (
@@ -21,10 +25,14 @@ const Heart = ({ on }: { on: boolean }) => (
  */
 export default function WholesaleCard({ item, href, ws, list = false }: { item: WsItem; href: string; ws: Wholesale; list?: boolean }) {
   const [saving, setSaving] = useState(false);
+  const d = useWsDisplay();
+  const mocked = ws.mock && d.logo;
+  const white = d.tile === 'white';
+  const tile = white ? ({ '--ws-tile': '#ffffff' } as CSSProperties) : undefined;
   const [tag, direct] = tagOf(item);
   const [stock, dot] = stockOf(item);
   const fav = ws.isFav(item.id);
-  const mock = <WsMock item={item} loc={firstLoc(item)} asset={ws.asset(ws.lg)} color={colorFor(item, ws.ic)} show={ws.mock} className={w.cardSvgFull} />;
+  const mock = <WsMock item={item} loc={firstLoc(item)} asset={ws.asset(ws.lg)} color={colorFor(item, ws.ic)} show={mocked} className={w.cardSvgFull} />;
   const heart = (
     <button type="button" className={list ? w.heartRow : w.heart} aria-label={`Save ${item.name} to favorites`} aria-pressed={fav} onClick={() => setSaving(true)}>
       <Heart on={fav} />
@@ -32,29 +40,27 @@ export default function WholesaleCard({ item, href, ws, list = false }: { item: 
   );
   const info = (
     <>
-      <span className={w.cardInfo}>{`Min ${item.min} · ${item.deco[0]}`}</span>
-      <span className={w.stock}>
-        <span style={{ background: dot }} />
-        {stock}
-      </span>
+      <span className={w.cardInfo}>{[item.condition ? CONDITION_WORDS[item.condition] : '', ...(d.min ? [`Min ${item.min}`, item.deco[0]] : [])].filter(Boolean).join(' · ')}</span>
+      {d.stock && (
+        <span className={w.stock}>
+          <span style={{ background: dot }} />
+          {stock}
+        </span>
+      )}
     </>
   );
-  const price = (
-    <span className={w.price}>
-      <strong>From {money(item.price)}</strong>
-      <span>/ea</span>
-      {item.listPrice ? <s className={w.listPrice}>{money(item.listPrice)}</s> : null}
-    </span>
-  );
+  const price = d.price ? <CardPrice item={item} /> : null;
   const modal = saving && <SaveModal item={item} ws={ws} onClose={() => setSaving(false)} />;
   if (list) {
     return (
       <div className={w.row}>
         <Link href={href} className={w.rowMock} aria-label={`Open ${item.name}`}>
-          <span className={w.cardMockSm}>{mock}</span>
+          <span className={w.cardMockSm} data-white={white} style={tile}>
+            {mock}
+          </span>
         </Link>
         <Link href={href} className={w.rowBody}>
-          <span className={w.rowTag}>{tag}</span>
+          {d.tag && <span className={w.rowTag}>{tag}</span>}
           <strong className={w.cardName}>{item.name}</strong>
           {info}
         </Link>
@@ -72,11 +78,14 @@ export default function WholesaleCard({ item, href, ws, list = false }: { item: 
   return (
     <div className={w.cardWrap}>
       <Link href={href} className={w.card}>
-        <span className={w.cardMock}>
+        <span className={w.cardMock} data-white={white} style={tile}>
           {mock}
-          <span className={w.tag} data-direct={direct}>
-            {tag}
-          </span>
+          <CardPhotos item={item} plain={!mocked} />
+          {d.tag && (
+            <span className={w.tag} data-direct={direct}>
+              {tag}
+            </span>
+          )}
         </span>
         <span className={w.cardText}>
           <strong className={w.cardName}>{item.name}</strong>

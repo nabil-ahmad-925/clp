@@ -71,7 +71,7 @@ export default function WsMock({
   const fs = word ? w * 0.165 : w * ((a?.mono ?? '').length > 2 ? 0.3 : 0.44);
   return (
     <svg viewBox="0 0 100 100" className={className} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} xmlns="http://www.w3.org/2000/svg">
-      <rect width="100" height="100" fill={light ? '#E6E4DE' : '#F4F3F0'} />
+      <rect width="100" height="100" fill={light ? '#E6E4DE' : '#F4F3F0'} style={light ? undefined : { fill: 'var(--ws-tile, #F4F3F0)' }} />
       {photo ? (
         // Cropped to the square, as CLP placed the logo on it (Add Product › Wholesale item).
         <image href={photo.src} width="100" height="100" preserveAspectRatio="xMidYMid slice" />

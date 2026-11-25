@@ -13,7 +13,6 @@ import {
   METALS,
   SHAPES,
   amountOf,
-  breaksOf,
   colorFor,
   colorsOf,
   firstLoc,
@@ -22,7 +21,6 @@ import {
   programOf,
   sellInMyStore,
   shareOf,
-  tierOf,
   type WsProgram,
   type WsShares,
   type WsAsset,
@@ -30,19 +28,23 @@ import {
 } from '@/content/wholesale';
 import { ACCEPT, AssetChip, useUpload } from './BrandAssets';
 import { mockupPng } from './Mockup';
-import WholesaleCard, { SaveModal } from './WholesaleCard';
+import { SaveModal } from './WholesaleCard';
 import WholesaleStudio from './WholesaleStudio';
 import DeliveryAddress from './DeliveryAddress';
 import { useDeliveryAddress } from './useDeliveryAddress';
 import { guestImage, preloadGuestImage } from './guestUploads';
-import PartnerPriceNote from './PartnerPriceNote';
 import WsMock from './WsMock';
-import { LargePhoto, PhotoStrip } from './WsPhotos';
+import { FabricSwatch, LargePhoto, PhotoStrip } from './WsPhotos';
 import NotifyBack from './NotifyBack';
 import SimilarInStock from './SimilarInStock';
 import SpecSheet from './SpecSheet';
-import { availFor, colorPhotoOf, sizeNote, stockLine } from '@/content/wsStock';
-import { relatedRows } from '@/content/wsRelated';
+import WsDetails, { ConditionNote } from './WsDetails';
+import WsItemPrice from './WsItemPrice';
+import WsOptions from './WsOptions';
+import WsQuantities from './WsQuantities';
+import WsRelated from './WsRelated';
+import { availFor, colorPhotoOf, stockLine } from '@/content/wsStock';
+import { extrasOf, isOff, optionMissing, optionsText, priceHidden, type Answers } from '@/content/wsItemFields';
 import { CLIENT_STEPS } from '@/content/requestStatus';
 import { imageDataUrl, type StudioBrand } from './useStudio';
 import type { Wholesale } from './wholesaleStore';
@@ -105,7 +107,8 @@ export default function WholesaleItem({
   const [rIdx, setRIdx] = useState(0);
   const [metal, setMetal] = useState(sh.fixed && draft?.color ? draft.color : (sh.fixed ?? ''));
   const [studioOpen, setStudioOpen] = useState<false | string>(false);
-  const [qty, setQty] = useState<Record<string, string>>({});
+  const [typed, setQty] = useState<Record<string, string>>({});
+  const [answers, setAnswers] = useState<Answers>({});
   const [notes, setNotes] = useState('');
   // A signed-in CLP member's name and email to start with (a guest types theirs).
   const [contact, setContact] = useState({ name: studio.user?.name ?? '', organization: '', email: studio.user?.email ?? '', inHands: '' });
@@ -151,6 +154,8 @@ export default function WholesaleItem({
   const players = rosterOf(rost);
   const player = players[Math.min(rIdx, Math.max(0, players.length - 1))] ?? { name: 'NAME', num: '00' };
   const sizes = item.sizes.length ? item.sizes : ['Qty'];
+  // A size not offered in the picked color counts for nothing.
+  const qty = Object.fromEntries(Object.entries(typed).filter(([z]) => !isOff(item, color, z === 'Qty' ? '' : z)));
   const total = sizes.reduce((n, z) => n + (Number(qty[z]) || 0), 0);
   const enough = total >= item.min;
   const inColor = availFor(item, color);
@@ -164,11 +169,12 @@ export default function WholesaleItem({
     for (const src of pending.split('|')) preloadGuestImage(src);
   }, [pending]);
   const pend = uniq.filter((a) => a.status !== 'ok');
-  const amount = amountOf(item, total, Math.max(1, uniq.length));
-  const tier = tierOf(item, total);
+  const noPrice = priceHidden(item);
+  const amount = amountOf(item, total, Math.max(1, uniq.length)) + extrasOf(item, color, qty, answers);
+  const missing = optionMissing(item, answers);
   const [stockDot, stockTxt] = stockLine(item, color);
   const tagLine = item.src === 'brand' ? `${item.brand.toUpperCase()} · NAME BRAND` : item.src === 'direct' ? 'CLP DIRECT · MADE BY A MAKER PARTNER' : 'DISTRIBUTOR PARTNER · IN STOCK';
-  const canOrder = partner && enough && !pend.length && uniq.length > 0 && item.stock === 'in' && !item.back && !over;
+  const canOrder = partner && !noPrice && enough && !pend.length && uniq.length > 0 && item.stock === 'in' && !item.back && !over;
   // Sell to members (partners, on items with a program): the retail price they set (never under the lowest) and their share.
   const canSell = partner && item.programs.length > 0;
   const sell = canSell && mode === 'sell';
@@ -200,6 +206,7 @@ export default function WholesaleItem({
   const send = async (kind: BulkKind) => {
     setError('');
     if (!enough) return setError(`Add at least ${item.min} pieces.`);
+    if (missing) return setError(`Answer ${missing} first.`);
     if (!partner && (!contact.name.trim() || !EMAIL.test(contact.email.trim()))) return setError('Enter your name and a valid email for the quote.');
     const address = kind === 'saved' ? null : delivery.check();
     if (kind !== 'saved' && !address) return setError('Enter the full delivery address with its ZIP code.');
@@ -226,7 +233,8 @@ export default function WholesaleItem({
         `${item.name} (${item.brand}) · ${colorName} · ${total} pieces${sizeLine && sizes.length > 1 ? ` (${sizeLine})` : ''}`,
         `Design: ${designSummary(item, design, ws.asset, players.length) || 'no artwork yet'}`,
         Object.keys(design.ros).some((l) => design.ros[l]) ? `Names & numbers: ${players.map((p) => `${p.name} ${p.num}`).join(', ')}` : '',
-        `${kind === 'order' ? 'Order' : 'Estimate'}: ${money(amount)} (${money(amount / total)}/ea, ${item.deco[0]})`,
+        optionsText(item, answers) ? `Options: ${optionsText(item, answers)}` : '',
+        noPrice ? `Price on request (${item.deco[0]})` : `${kind === 'order' ? 'Order' : 'Estimate'}: ${money(amount)} (${money(amount / total)}/ea, ${item.deco[0]})`,
         notes.trim() ? `Notes: ${notes.trim()}` : '',
       ]
         .filter(Boolean)
@@ -298,7 +306,6 @@ export default function WholesaleItem({
     fine = 'We send a final proof before anything is made. Taxes and shipping on your invoice.';
   } else fine = `${item.stock === 'mto' ? 'Made to order. ' : pend.length ? 'New artwork is checked with your quote. ' : 'More than we have in stock. '}Quoted by ${handlerOf(item)} within 2 business days.`;
 
-  const rows = relatedRows(item, all);
   const assetChips = [...ws.assets.filter((a) => a.id === design.art[loc]), ...ws.assets.filter((a) => a.id !== design.art[loc]).slice(0, design.art[loc] ? 1 : 2)];
   const summary = designSummary(item, design, ws.asset, players.length);
 
@@ -349,6 +356,7 @@ export default function WholesaleItem({
             </div>
             <PhotoStrip item={item} picked={photo} onPick={setPhoto} color={color} />
             <SpecSheet item={item} />
+            <WsDetails item={item} />
             <span className={w.muted}>Mockups are previews. You get a final proof before anything is made.</span>
           </div>
 
@@ -371,6 +379,7 @@ export default function WholesaleItem({
                   {suggestAlt && <SimilarInStock item={item} all={all} />}
                 </div>
               )}
+              <ConditionNote item={item} />
               <span className={w.itemDesc}>{item.desc}</span>
               {canSell && (
                 <div className={w.modes} role="group" aria-label="How you want it">
@@ -401,24 +410,7 @@ export default function WholesaleItem({
                   <span className={w.retailNote}>{program.note}</span>
                 </>
               ) : (
-                <>
-                <div className={w.breaks}>
-                  {breaksOf(item).map(([q, f]) => (
-                    <div key={q} data-on={tier === f && total > 0}>
-                      <span>{q}+ pcs</span>
-                      <strong>
-                        {money(item.price * f)}
-                        <span> /ea</span>
-                      </strong>
-                    </div>
-                  ))}
-                </div>
-                <PartnerPriceNote item={item} />
-                <span className={w.priceNote}>
-                  <span className={w.decoChip}>{item.deco[0]} included</span>
-                  {item.stock === 'in' ? 'Wholesale price per piece with one print spot. Each extra spot adds about 12%.' : 'Estimated wholesale price per piece. Your quote confirms it.'} Yours to use however you like: hand out, give away or resell.
-                </span>
-                </>
+                <WsItemPrice item={item} total={total} />
               )}
             </div>
 
@@ -428,6 +420,7 @@ export default function WholesaleItem({
                 <strong>Item color</strong>
               </span>
               <div className={w.colorChips}>
+                <FabricSwatch item={item} />
                 {palette.map(([c, name]) => (
                   <button key={c} type="button" className={w.colorChip} aria-pressed={color === c} onClick={() => {
                     if (sh.fixed) setMetal(c);
@@ -488,24 +481,15 @@ export default function WholesaleItem({
                   <span className={w.stepN}>3</span>
                   <strong>Quantity</strong>
                 </span>
-                <div className={w.qtyGrid} style={{ gridTemplateColumns: `repeat(${sizes.length > 1 ? sizes.length : 5}, minmax(0, 1fr))` }}>
-                  {sizes.map((z) => (
-                    <label key={z} className={w.qtyCell}>
-                      <span>
-                        {z}
-                        {sizeNote(item, color, z) && <em className={w.sizeNote}> · {sizeNote(item, color, z)}</em>}
-                      </span>
-                      <input type="text" inputMode="numeric" value={qty[z] ?? ''} placeholder="0" aria-label={`Quantity ${z}`} onChange={(e) => setQty({ ...qty, [z]: e.target.value.replace(/\D/g, '').slice(0, 5) })} />
-                    </label>
-                  ))}
-                </div>
+                <WsQuantities item={item} color={color} sizes={sizes} qty={typed} onQty={setQty} />
+                {item.options?.length ? <WsOptions item={item} answers={answers} onChange={setAnswers} /> : null}
                 <span className={w.qtyFoot}>
                   <span data-short={total > 0 && !enough}>
                     {total && !enough ? `Minimum ${item.min} pieces` : over ? 'Over stock: we’ll quote the extra' : `Minimum ${item.min} ${item.min === 1 ? 'piece' : 'pieces'}${sizes.length > 1 ? ' · mix sizes freely' : ''}`}
                   </span>
                   <strong>
                     {total} {total === 1 ? 'piece' : 'pieces'}
-                    {total ? ` · ${money(amount)}` : ''}
+                    {total && !noPrice ? ` · ${money(amount)}` : ''}
                   </strong>
                 </span>
               </div>
@@ -689,24 +673,7 @@ export default function WholesaleItem({
         </div>
       </section>
 
-      <section className={w.related}>
-        {rows.map(([title, sub, list, allLabel, allHref]) => (
-          <div key={title} className={w.relRow}>
-            <div className={w.relHead}>
-              <span>
-                <strong>{title}</strong>
-                <span>{sub}</span>
-              </span>
-              <Link href={allHref}>{allLabel}</Link>
-            </div>
-            <div className={w.relGrid}>
-              {list.map((it) => (
-                <WholesaleCard key={it.id} item={it} href={shopHref({ view: 'bulk', item: it.id })} ws={ws} />
-              ))}
-            </div>
-          </div>
-        ))}
-      </section>
+      <WsRelated item={item} all={all} ws={ws} />
 
       {saving && <SaveModal item={item} ws={ws} onClose={() => setSaving(false)} />}
       {studioOpen && (
@@ -731,7 +698,7 @@ export default function WholesaleItem({
           rIdx={rIdx}
           setRIdx={setRIdx}
           apparel={APPAREL.includes(item.shape)}
-          onFillQty={(n) => setQty({ ...qty, [sizes.includes('M') ? 'M' : 'Qty']: String(n) })}
+          onFillQty={(n) => setQty({ ...typed, [sizes.includes('M') ? 'M' : 'Qty']: String(n) })}
           onClose={() => setStudioOpen(false)}
         />
       )}

@@ -4,31 +4,52 @@ import type { WsItem } from './wholesale';
 /** One row of items under an item's page: title, line, items, its "see all" label and link. */
 export type RelatedRow = [title: string, sub: string, items: WsItem[], allLabel: string, allHref: string];
 
+const orderable = (x: WsItem) => !x.back && (x.stock === 'mto' || x.avail > 0);
+/** The items of some ids, in their order. */
+const named = (ids: string[] | undefined, all: WsItem[]) => (ids ?? []).map((id) => all.find((x) => x.id === id)).filter((x): x is WsItem => Boolean(x));
+
 /**
- * The two rows under an item: "Often ordered together" (the related items CLP picked, shown both ways; none picked:
- * items from other categories) and "More like this" (the same category).
+ * The rows under an item: "Add to your kit" and "You may also like" (CLP's picks), "Often ordered together" (CLP's
+ * picks, shown both ways, or none picked: items from other categories) and "More like this" (the same category, the
+ * ones CLP pinned first, never the ones it took off). What's out of stock is left out unless CLP keeps it.
  */
 export function relatedRows(item: WsItem, all: WsItem[]): RelatedRow[] {
-  const others = all.filter((x) => x.id !== item.id);
-  const picked = (item.related ?? []).map((id) => others.find((x) => x.id === id)).filter((x): x is WsItem => Boolean(x));
-  const together = picked.length ? picked.slice(0, 8) : others.filter((x) => x.cat !== item.cat).slice(0, 4);
-  const like = others.filter((x) => x.cat === item.cat && !picked.includes(x)).slice(0, 4);
-  return [
+  const shown = (x: WsItem) => item.relHideOut === false || orderable(x);
+  const others = all.filter((x) => x.id !== item.id && x.vis !== 'kit');
+  const max = item.relMax ?? 8;
+  const picked = named(item.related, others);
+  const together = picked.length ? picked.filter(shown).slice(0, max) : others.filter((x) => x.cat !== item.cat && shown(x)).slice(0, 4);
+  const pins = named(item.likePins, others);
+  const same = others.filter((x) => x.cat === item.cat && !picked.includes(x) && !pins.includes(x) && !item.likeHide?.includes(x.id) && shown(x));
+  const like = [...pins.filter(shown), ...same].slice(0, 4);
+  const rows: RelatedRow[] = [
+    ['Add to your kit', 'Goes with it', named(item.kit, all).filter(shown).slice(0, max), 'Shop all', shopHref({ view: 'bulk' })],
+    ['You may also like', 'Step up to these', named(item.upsells, others).filter(shown).slice(0, max), `See all ${item.cat.toLowerCase()}`, shopHref({ view: 'bulk', wcat: item.cat })],
     ['Often ordered together', picked.length ? 'Picked by CLP to go with this item' : 'Teams that order this usually add these', together, 'Shop all', shopHref({ view: 'bulk' })],
-    ['More like this', `Similar ${item.cat.toLowerCase()} from our brands and makers`, like.length ? like : others.slice(4, 8), `See all ${item.cat.toLowerCase()}`, shopHref({ view: 'bulk', wcat: item.cat })],
+    ['More like this', `Similar ${item.cat.toLowerCase()} from our brands and makers`, like.length ? like : others.filter(shown).slice(4, 8), `See all ${item.cat.toLowerCase()}`, shopHref({ view: 'bulk', wcat: item.cat })],
   ];
+  return rows.filter(([, , list]) => list.length);
+}
+
+/** "Compare similar options": CLP's alternatives, then the same kind in its category (none when CLP turned it off). */
+export function compareWith(item: WsItem, all: WsItem[]): WsItem[] {
+  if (item.compare === false) return [];
+  const others = all.filter((x) => x.id !== item.id && x.vis !== 'kit');
+  const alts = named(item.alts, others);
+  const same = others.filter((x) => x.cat === item.cat && x.shape === item.shape && !alts.includes(x) && !item.likeHide?.includes(x.id));
+  return [...alts, ...same].slice(0, 4);
 }
 
 /**
  * "Suggest a similar in-stock item" (Programs & pricing's back-order rule): for a back-ordered item, one item a team can
- * order now. CLP's own related picks first, then the same category (the same garment shape first), closest in price.
+ * order now. CLP's alternatives and related picks first, then the same category (the same garment shape first), closest in price.
  * Made-to-order items count as orderable. None when nothing fits.
  */
 export function similarInStock(item: WsItem, all: WsItem[]): WsItem | null {
-  const orderable = (x: WsItem) => x.id !== item.id && !x.back && (x.stock === 'mto' || x.stock === 'in');
-  const picked = (item.related ?? []).map((id) => all.find((x) => x.id === id)).find((x): x is WsItem => Boolean(x && orderable(x)));
+  const ready = (x: WsItem) => x.id !== item.id && x.vis !== 'kit' && orderable(x);
+  const picked = [...(item.alts ?? []), ...(item.related ?? [])].map((id) => all.find((x) => x.id === id)).find((x): x is WsItem => Boolean(x && ready(x)));
   if (picked) return picked;
   const near = (x: WsItem) => Math.abs(x.price - item.price);
-  const same = all.filter((x) => orderable(x) && x.cat === item.cat).sort((a, b) => Number(b.shape === item.shape) - Number(a.shape === item.shape) || near(a) - near(b));
+  const same = all.filter((x) => ready(x) && x.cat === item.cat).sort((a, b) => Number(b.shape === item.shape) - Number(a.shape === item.shape) || near(a) - near(b));
   return same[0] ?? null;
 }

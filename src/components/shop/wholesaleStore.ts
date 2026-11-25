@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { WS_ASSETS, loadWholesale, type WsAsset, type WsCatalog } from '@/content/wholesale';
 import { usePartnerPricing } from './usePartnerPricing';
+import { setWsDisplay } from './wsDisplayStore';
 
 /**
  * Wholesale's state in this browser: the logo every mockup uses, the item colour, Show mockups, this browser's uploads
@@ -112,6 +113,7 @@ export function useWholesaleCatalog() {
     let live = true;
     loadWholesale().then(
       (c) => {
+        setWsDisplay(c.display);
         if (!live) return;
         setData(c);
         setFailed(false);

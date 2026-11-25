@@ -35,6 +35,8 @@ import { useDeliveryAddress } from './useDeliveryAddress';
 import { uploadImage } from '@/content/partnerSession';
 import { shopHref } from '@/content/storefront';
 import { SRC, WS_DECOS, WS_SOURCES, type WsItem, type WsSource } from '@/content/wholesale';
+import { isListed } from '@/content/wsItemFields';
+import { categoryNow, inCollectionOrder, passTags, sportWords } from '@/content/wsTaxonomy';
 import Mockup, { mockupPng, saveFile } from './Mockup';
 import PartnerSignIn from './PartnerSignIn';
 import PayPage from './pay/PayPage';
@@ -58,6 +60,7 @@ import s from './shop.module.css';
 import w from './wholesale.module.css';
 import CountBadge from './CountBadge';
 import { useHydrated } from './useHydrated';
+import { tagChips } from './wsTagChips';
 
 /** The bulk tiles' colours (a partner's brand colours first, when they have any). */
 const DEFAULT_SWATCHES = ['#111111', '#FFFFFF', '#0B2A5B', '#7A1F2B', '#1D6363', '#C8102E', '#2E7D32', '#DCBD7D'];
@@ -142,23 +145,26 @@ export default function ShopBulk() {
   // The catalog's search, filters, sort and view live in the address.
   const q = get('q');
   const loc = get('loc');
-  const f = { cat: get('wcat'), src: get('src'), brand: get('brand'), deco: get('deco'), stock: get('stock') };
+  const f = { cat: categoryNow(catalog.data, get('wcat')), sport: get('sport'), use: get('use'), coll: get('collection'), src: get('src'), brand: get('brand'), deco: get('deco'), stock: get('stock') };
   const sort: WsSort = WS_SORTS.some((o) => o.value === get('sort')) ? (get('sort') as WsSort) : 'rec';
   const view: ResultsView = get('cards') === 'list' ? 'list' : 'grid';
   const words = q.toLowerCase();
   const passWith = (ff: typeof f, i: WsItem) =>
-    (!words || `${i.name} ${i.cat} ${i.brand} ${i.deco.join(' ')} ${SRC[i.src]}`.toLowerCase().includes(words)) &&
-    (!ff.cat || i.cat === ff.cat) &&
+    isListed(i, Boolean(words)) &&
+    (!words || `${i.name} ${i.cat} ${i.brand} ${i.deco.join(' ')} ${SRC[i.src]} ${(i.tags ?? []).join(' ')} ${i.sub ?? ''} ${sportWords(catalog.data, i)}`.toLowerCase().includes(words)) &&
+    (!ff.cat || i.cat === ff.cat || Boolean(i.also?.includes(ff.cat))) &&
+    passTags(catalog.data, ff, i) &&
     (!ff.src || i.src === ff.src) &&
     (!ff.brand || i.brand === ff.brand) &&
     (!ff.deco || i.deco.includes(ff.deco)) &&
     (!ff.stock || i.stock === ff.stock);
   const pass = (i: WsItem) => passWith(f, i);
   const sorter = (x: WsItem, y: WsItem) =>
-    sort === 'low' ? x.price - y.price : sort === 'high' ? y.price - x.price : sort === 'fast' ? (x.stock === 'in' ? 0 : 1) - (y.stock === 'in' ? 0 : 1) : sort === 'az' ? x.name.localeCompare(y.name) : 0;
-  const items = ALL.filter(pass).sort(sorter);
+    sort === 'low' ? (x.price || 1e9) - (y.price || 1e9) : sort === 'high' ? y.price - x.price : sort === 'fast' ? (x.stock === 'in' ? 0 : 1) - (y.stock === 'in' ? 0 : 1) : sort === 'az' ? x.name.localeCompare(y.name) : 0;
+  const found = ALL.filter(pass).sort(sorter);
+  const items = sort === 'rec' ? inCollectionOrder(catalog.data, f.coll, found) : found;
   // A search that finds nothing in the whole catalog (not just under a filter) is counted for CLP's Sourcing requests.
-  useNoResultLog(q, !ALL.some((i) => passWith({ cat: '', src: '', brand: '', deco: '', stock: '' }, i)), Boolean(catalog.data));
+  useNoResultLog(q, !ALL.some((i) => passWith({ cat: '', sport: '', use: '', coll: '', src: '', brand: '', deco: '', stock: '' }, i)), Boolean(catalog.data));
   // How many a filter's choice would show (the dropdown's counts and "Show N results").
   const countWith = (k: keyof typeof f, v: string) => ALL.filter((i) => passWith({ ...f, [k]: v }, i)).length;
   const any = Boolean(q || loc || Object.values(f).some(Boolean));
@@ -166,7 +172,7 @@ export default function ShopBulk() {
   // Favorites live in this browser: known once the page is running here (the server's first paint can't know them).
   const hydrated = useHydrated();
   const hrefOf = (it: WsItem) => shopHref({ view: 'bulk', item: it.id });
-  const keyOf = (k: keyof typeof f) => (k === 'cat' ? 'wcat' : k);
+  const keyOf = (k: keyof typeof f) => (k === 'cat' ? 'wcat' : k === 'coll' ? 'collection' : k);
   // The board's filters (Products, Source, Brand, Decoration, Availability) in the site's filter dropdowns.
   const chip = (k: keyof typeof f, name: string, heading: string, icon: ReactNode, plural: string, options: [string, string][]): ListChip => ({
     id: k,
@@ -188,6 +194,7 @@ export default function ShopBulk() {
       ['in', 'In Stock · Ships Fast'],
       ['mto', 'Made to Order'],
     ]),
+    ...tagChips(catalog.data, chip),
   ];
 
   const reqTitle = partner ? 'My Designs' : 'My Quote Requests';
@@ -467,7 +474,7 @@ export default function ShopBulk() {
             <strong>{q ? `We don’t list “${q}” yet` : 'Nothing matches yet'}</strong>
             <span>Try fewer filters, or tell us what you need. Our makers can build almost anything to order.</span>
             <span className={w.emptyBtns}>
-              <button type="button" onClick={() => set({ q: '', loc: '', wcat: '', src: '', brand: '', deco: '', stock: '' })}>
+              <button type="button" onClick={() => set({ q: '', loc: '', wcat: '', sport: '', use: '', collection: '', src: '', brand: '', deco: '', stock: '' })}>
                 Clear Filters
               </button>
               <Link href={shopHref({ view: 'bulk', find: '1', what: q, loc })}>Have Us Find It</Link>

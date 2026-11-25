@@ -133,39 +133,341 @@
   "categories": [
     {
       "name": "Apparel",
-      "group": "apparel"
+      "group": "apparel",
+      "subs": [
+        "Tops",
+        "Bottoms",
+        "Outerwear",
+        "Uniforms & kits",
+        "Base layers"
+      ],
+      "type": "Apparel"
     },
     {
       "name": "Socks",
-      "group": "apparel"
+      "group": "apparel",
+      "subs": [
+        "Grip socks",
+        "Crew socks"
+      ],
+      "type": "Socks"
     },
     {
       "name": "Headwear",
-      "group": "head"
+      "group": "head",
+      "subs": [
+        "Caps",
+        "Beanies",
+        "Visors"
+      ],
+      "type": "Headwear"
     },
     {
       "name": "Bags",
-      "group": "bags"
+      "group": "bags",
+      "subs": [
+        "Backpacks",
+        "Duffels",
+        "Drawstring"
+      ],
+      "type": "Bags"
     },
     {
       "name": "Drinkware",
-      "group": "hard"
+      "group": "hard",
+      "subs": [],
+      "type": "Drinkware"
     },
     {
       "name": "Awards",
-      "group": "hard"
+      "group": "hard",
+      "subs": [
+        "Trophies",
+        "Medals",
+        "Plaques"
+      ],
+      "type": "Awards"
     },
     {
       "name": "Event supplies",
-      "group": "hard"
+      "group": "hard",
+      "subs": [
+        "Tents & canopies",
+        "Backdrops"
+      ],
+      "type": "Inflatables & large format"
     },
     {
       "name": "Inflatables",
-      "group": "hard"
+      "group": "hard",
+      "subs": [
+        "Arches"
+      ],
+      "type": "Inflatables & large format"
     },
     {
       "name": "Signage",
-      "group": "hard"
+      "group": "hard",
+      "subs": [
+        "Flags & banners"
+      ],
+      "type": "Banners & signage"
+    }
+  ],
+  "shapeSub": {
+    "tee": "Tops",
+    "polo": "Tops",
+    "hood": "Outerwear",
+    "jacket": "Outerwear",
+    "jersey": "Uniforms & kits",
+    "pinnie": "Uniforms & kits",
+    "short": "Bottoms",
+    "hat": "Caps",
+    "medal": "Medals",
+    "tent": "Tents & canopies",
+    "arch": "Arches",
+    "banner": "Flags & banners",
+    "flag": "Flags & banners"
+  },
+  "sports": [
+    "Soccer",
+    "Basketball",
+    "Baseball & Softball",
+    "Football",
+    "Volleyball",
+    "Hockey",
+    "Lacrosse",
+    "Track & Field",
+    "Esports",
+    "Multi-Sport"
+  ],
+  "uses": [
+    "Clubs & academies",
+    "Schools (K–12)",
+    "Colleges & universities",
+    "Health & nursing programs",
+    "Leagues & tournaments",
+    "Events & brand activations",
+    "Corporate & employee",
+    "Fans & families",
+    "Nonprofits & foundations",
+    "Camps & clinics",
+    "Athletes & creators"
+  ],
+  "productTypes": [
+    {
+      "name": "Apparel",
+      "details": [
+        "Fabric",
+        "Weight",
+        "Fit",
+        "Gender",
+        "Sleeve"
+      ],
+      "hs": "6109.10",
+      "docs": [
+        "Country of origin",
+        "Fiber content",
+        "Care instructions"
+      ],
+      "gate": [
+        150,
+        4
+      ]
+    },
+    {
+      "name": "Socks",
+      "details": [
+        "Height",
+        "Grip",
+        "Material"
+      ],
+      "hs": "6115.95",
+      "docs": [
+        "Fiber content",
+        "Country of origin"
+      ],
+      "gate": [
+        150,
+        4
+      ]
+    },
+    {
+      "name": "Footwear",
+      "details": [
+        "Surface (FG/AG/TF/IN)",
+        "Upper material"
+      ],
+      "hs": "6402.19",
+      "docs": [
+        "MAP price",
+        "Country of origin"
+      ],
+      "gate": [
+        150,
+        4
+      ]
+    },
+    {
+      "name": "Headwear",
+      "details": [
+        "Style",
+        "Closure"
+      ],
+      "hs": "6505.00",
+      "docs": [
+        "Country of origin"
+      ],
+      "gate": [
+        150,
+        4
+      ]
+    },
+    {
+      "name": "Balls & equipment",
+      "details": [
+        "Quality tier",
+        "Certification"
+      ],
+      "hs": "9506.62",
+      "docs": [
+        "Quality mark (if claimed)"
+      ],
+      "gate": [
+        150,
+        4
+      ]
+    },
+    {
+      "name": "Inflatables & large format",
+      "details": [
+        "Weight",
+        "Setup time",
+        "Anchor points",
+        "Wind rating"
+      ],
+      "hs": "6306.22",
+      "docs": [
+        "Fire-rating certificate",
+        "Blower certification (UL/CE)"
+      ],
+      "gate": [
+        300,
+        5
+      ]
+    },
+    {
+      "name": "Banners & signage",
+      "details": [
+        "Sides",
+        "Indoor / outdoor"
+      ],
+      "hs": "4911.10",
+      "docs": [
+        "Fire rating (venues)"
+      ],
+      "gate": [
+        120,
+        3
+      ]
+    },
+    {
+      "name": "Drinkware",
+      "details": [
+        "Material",
+        "Insulated",
+        "Dishwasher safe"
+      ],
+      "hs": "9617.00",
+      "docs": [
+        "Food-safe",
+        "BPA-free",
+        "Prop 65 label"
+      ],
+      "gate": [
+        120,
+        3
+      ]
+    },
+    {
+      "name": "Bags",
+      "details": [
+        "Material",
+        "Capacity",
+        "Closure"
+      ],
+      "hs": "4202.92",
+      "docs": [
+        "Country of origin"
+      ],
+      "gate": [
+        150,
+        4
+      ]
+    },
+    {
+      "name": "Awards",
+      "details": [
+        "Material",
+        "Ribbon",
+        "Base"
+      ],
+      "hs": "8306.29",
+      "docs": [],
+      "gate": [
+        250,
+        3
+      ]
+    },
+    {
+      "name": "Tech",
+      "details": [
+        "Battery",
+        "Connector"
+      ],
+      "hs": "8507.60",
+      "docs": [
+        "UN38.3 battery test",
+        "FCC"
+      ],
+      "gate": [
+        120,
+        3
+      ]
+    },
+    {
+      "name": "Printed paper",
+      "details": [
+        "Sides",
+        "Folding"
+      ],
+      "hs": "4911.10",
+      "docs": [],
+      "gate": [
+        120,
+        3
+      ]
+    },
+    {
+      "name": "Digital",
+      "details": [
+        "Resolution",
+        "License"
+      ],
+      "hs": "",
+      "docs": [
+        "License terms"
+      ],
+      "gate": null
+    },
+    {
+      "name": "Service",
+      "details": [
+        "Turnaround"
+      ],
+      "hs": "",
+      "docs": [],
+      "gate": null
     }
   ],
   "sellAs": [
@@ -187,30 +489,60 @@
     }
   ],
   "supplierTypes": [
-    "Blanks",
-    "Hard goods",
-    "Print & promo"
+    "Distributor",
+    "On-demand maker",
+    "Manufacturer",
+    "Brand direct",
+    "Marketplace",
+    "Local decorator",
+    "Dropship",
+    "CLP made"
   ],
   "connections": [
     {
       "id": "api",
       "label": "API · live",
-      "note": "Best. Live stock and prices. They have an API."
+      "note": "Live stock and prices. Saved for later. Until it’s connected, import their file."
+    },
+    {
+      "id": "feed",
+      "label": "File Feed (FTP / URL)",
+      "note": "A scheduled file. Saved for later. Until it’s connected, import their file."
     },
     {
       "id": "csv",
-      "label": "CSV feed",
-      "note": "A file they send on a schedule. Stock can lag."
-    },
-    {
-      "id": "site",
-      "label": "Read website",
-      "note": "Last resort. We read their pages. Check prices by hand."
+      "label": "Upload a File",
+      "note": "CSV, Excel, XML or JSON price list. Works today."
     },
     {
       "id": "email",
-      "label": "Email price list",
-      "note": "They email a price list. Enter or import it by hand."
+      "label": "Email Price List",
+      "note": "They email a price list. Import it by hand."
+    },
+    {
+      "id": "site",
+      "label": "Read Their Website",
+      "note": "Only if they have neither. Saved for later."
+    },
+    {
+      "id": "links",
+      "label": "Product Links",
+      "note": "Paste their product links and bring each one in."
+    },
+    {
+      "id": "profile",
+      "label": "Capability Profile",
+      "note": "What they make, minimums and lead times, with their price sheet."
+    },
+    {
+      "id": "services",
+      "label": "Service Price List",
+      "note": "Their methods, prices, capacity and turnaround."
+    },
+    {
+      "id": "manual",
+      "label": "Manual",
+      "note": "No connection. Add products one by one."
     }
   ],
   "frequencies": [
