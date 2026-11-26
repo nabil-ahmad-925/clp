@@ -67,7 +67,8 @@ export default function AddYourLogo({
   const priceOf = (s: string) => (!showPrice ? '' : s === first ? 'Included' : used.includes(s) ? `+${extra}/ea` : `Add for +${extra}/ea`);
 
   return (
-    <>
+    // A block of its own: the design spaces these pieces with their margins, not the step's gap.
+    <div className={l.wrap}>
       <p className={l.intro}>Pick a logo, tap where it goes on the photo, then choose a size. Takes under a minute.</p>
       <div className={l.spots} role="group" aria-label="Print spots">
         {locs.map((s) => {
@@ -114,7 +115,7 @@ export default function AddYourLogo({
           None
         </button>
         {chips.map((a) => (
-          <AssetChip key={a.id} a={a} on={design.art[loc] === a.id} onPick={() => put(a)} />
+          <AssetChip key={a.id} a={a} size={40} on={design.art[loc] === a.id} onPick={() => put(a)} />
         ))}
       </div>
       <button type="button" className={l.all} onClick={() => onStudio('brand')}>
@@ -156,7 +157,7 @@ export default function AddYourLogo({
           Design in Studio
         </button>
       </div>
-    </>
+    </div>
   );
 }
 

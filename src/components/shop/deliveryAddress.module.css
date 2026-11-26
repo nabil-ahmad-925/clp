@@ -80,6 +80,15 @@
   grid-column: 1 / -1;
 }
 
+/* A field two columns wide (the in-hands date beside the address's label), the full row on a phone. */
+.pair {
+  grid-column: span 2;
+}
+
+.field input[aria-invalid='true'] {
+  border-color: #b03a2e;
+}
+
 .check {
   display: flex;
   align-items: center;
@@ -91,4 +100,10 @@
 .error {
   color: #b03a2e;
   font-size: 13px;
+}
+
+@media (max-width: 560px) {
+  .pair {
+    grid-column: 1 / -1;
+  }
 }

@@ -1,8 +1,14 @@
-/* Add Your Logo (the design's v18b step): spot cards, size and color, logos, the upload box, Need more? */
+/* Add Your Logo (the design's v18b step, #sf on the product page): spot cards, size and color, logos, the upload
+   box, Need more? Sizes and spacing as the design's .al-intro, .where, .al-opt, .c-arts, .c-artl, .up-dz, .al-more. */
+.wrap {
+  display: block;
+  min-width: 0;
+}
+
 .intro {
-  margin: -4px 0 14px;
+  margin: -6px 0 16px;
   color: #444;
-  font-size: 15px;
+  font-size: 17px;
   line-height: 1.5;
 }
 
@@ -67,7 +73,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 18px;
-  margin: 0 0 16px;
+  margin: 4px 0 16px;
   padding: 14px 16px;
   border-radius: 10px;
   background: #f7f6f3;
@@ -148,37 +154,77 @@
   font-size: 13.5px;
 }
 
+/* The logos: None (72 px), then each logo sharing the row (210 px each before it wraps), 60 px tall. */
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
 }
 
-.none {
-  height: 56px;
-  padding: 0 18px;
+.chips > button {
+  flex: 1 1 210px;
+  gap: 12px;
+  min-width: 0;
+  height: auto;
+  min-height: 60px;
+  padding: 0 18px 0 12px;
   border: 1.5px solid #e5e5e2;
-  border-radius: 10px;
+  border-radius: 12px;
+  font-size: 15px;
+}
+
+.chips > button[aria-pressed='true'] {
+  padding: 0 17.5px 0 11.5px;
+  border: 2px solid #111;
+}
+
+.chips > button > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.chips > button > span:last-child > span:first-child {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chips [data-s] {
+  font-size: 12px;
+}
+
+.chips > .none {
+  display: flex;
+  flex: 0 0 72px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   background: #fff;
   color: #111;
   font: inherit;
+  font-size: 15px;
   font-weight: 700;
   cursor: pointer;
 }
 
-.none[aria-pressed='true'] {
-  border: 2px solid #111;
+.chips > .none[aria-pressed='true'] {
+  padding: 0;
 }
 
+/* "All N assets →": a link under the logos, at the start of the row. */
 .all {
-  margin: 10px 0 0;
+  display: block;
+  margin: 12px 0 0;
   padding: 0;
   border: 0;
   background: none;
   color: #111;
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
+  text-align: left;
   cursor: pointer;
 }
 
@@ -190,31 +236,39 @@
 .drop {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   margin-top: 14px;
-  padding: 14px 16px;
-  border: 1.5px dashed #cfcfcb;
-  border-radius: 12px;
-  background: #fff;
+  padding: 18px 20px;
+  border: 1.5px dashed #b8b6af;
+  border-radius: 10px;
+  background: #fafaf8;
   cursor: pointer;
+  transition:
+    border-color 0.12s,
+    background 0.12s;
 }
 
 .drop[data-drag='true'],
 .drop:hover {
   border-color: #111;
-  background: #fbf5ea;
+  background: #f4f1ea;
+}
+
+.drop:focus-within {
+  outline: 3px solid #dcbd7d;
+  outline-offset: 2px;
 }
 
 .drop b {
   display: block;
   font-family: var(--font-heading);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 800;
 }
 
 .drop span span {
   color: #555;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
 }
 
@@ -223,8 +277,8 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: #111;
   color: #dcbd7d;
@@ -290,33 +344,34 @@
   justify-content: space-between;
   gap: 16px;
   margin-top: 16px;
-  padding: 18px 20px;
+  padding: 20px 22px;
   border: 1px solid #e5e5e2;
   border-radius: 14px;
+  background: #fff;
 }
 
 .more strong {
   display: block;
-  font-size: 17px;
+  font-size: 19px;
 }
 
 .more span span {
   display: block;
   margin-top: 3px;
   color: #555;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .more button {
   flex: none;
-  height: 48px;
-  padding: 0 20px;
+  height: 56px;
+  padding: 0 24px;
   border: 0;
   border-radius: 10px;
   background: #111;
   color: #fff;
   font: inherit;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;

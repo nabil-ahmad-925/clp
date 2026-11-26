@@ -1,8 +1,11 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import type { WsItem } from '@/content/wholesale';
 import { CUTOFF_HOUR_ET, cutoffToday, isoDay, longDay, planOf, shortDay, verdictOf, weekdayOf, type DeliveryPlan } from '@/content/wsArrival';
+import DeliveryAddress from '../DeliveryAddress';
+import type { DeliveryAddressState } from '../useDeliveryAddress';
+import InHandsField from './InHandsField';
 import d from './delivery.module.css';
 
 const hour = `${CUTOFF_HOUR_ET % 12 || 12} ${CUTOFF_HOUR_ET < 12 ? 'am' : 'pm'}`;
@@ -48,8 +51,8 @@ export default function DeliveryDates({
   pieces,
 }: {
   item: WsItem;
-  /** Deliver To (components/shop/DeliveryAddress). */
-  address: ReactNode;
+  /** Deliver To (useDeliveryAddress): its fields and the in-hands date make one form. */
+  address: DeliveryAddressState;
   /** The address's ZIP (or the shop's place) the dates are for. */
   zip: string;
   inHands: string;
@@ -61,24 +64,15 @@ export default function DeliveryDates({
   const p = planOf(item, zip);
   const cut = p ? cutoffToKeep(item, zip, inHands, p) : null;
   const left = useLeft(cut);
-  const today = isoDay(new Date());
   return (
     <div className={d.box} aria-labelledby="ws-delivery">
       <div className={d.head}>
         <h3 id="ws-delivery">Delivery</h3>
         <small>Dates follow this item’s lead time</small>
       </div>
-      {address}
-      <label className={d.date}>
-        In-Hands Date
-        <input type="date" value={inHands} min={today} required aria-invalid={Boolean(inHandsError)} onChange={(e) => onInHands(e.target.value)} aria-label="In-hands date" />
-        <span className={d.help}>The date your team needs everything in hand. Required, so we can plan production around it.</span>
-        {inHandsError && (
-          <span className={d.error} role="alert">
-            {inHandsError}
-          </span>
-        )}
-      </label>
+      <DeliveryAddress d={address} title="Deliver To">
+        <InHandsField value={inHands} onChange={onInHands} error={inHandsError} />
+      </DeliveryAddress>
       {!p ? (
         <div className={d.verdict} data-k="n" role="status">
           <b>We’ll confirm your date within 1 business day.</b> This item’s lead time isn’t set yet, so we won’t guess. {inHands ? `We’ll plan around ${longDay(new Date(`${inHands}T12:00`))}.` : 'Add your in-hands date and we’ll plan around it.'}
@@ -101,7 +95,7 @@ export default function DeliveryDates({
       )}
       <p className={d.note}>
         Based on {Math.max(pieces, item.min)} {Math.max(pieces, item.min) === 1 ? 'piece' : 'pieces'}
-        {p ? `, order placed by ${hour} ${weekdayOf(p.start)}` : ''}. Weekends and US holidays are skipped. Shipping cost comes with your quote.
+        {p ? `, order placed by ${hour} ${weekdayOf(p.start)}` : ''}. Weekends and US holidays are skipped. Shipping is chosen at checkout.
       </p>
     </div>
   );

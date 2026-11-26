@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { US_STATES, formatAddress, type Address } from '@/content/address';
 import type { DeliveryAddressState } from './useDeliveryAddress';
 import s from './deliveryAddress.module.css';
@@ -7,9 +8,10 @@ import s from './deliveryAddress.module.css';
 /**
  * "Deliver to": the full US address with its ZIP code. A signed-in client picks a saved address or A New Address (with
  * Save This Address to my account); a guest types it. The parent sends `d.check()` with the request and calls
- * `d.keep()` once it went.
+ * `d.keep()` once it went. `children` are more fields of the same form (the item page's in-hands date), set in the same
+ * grid after the address.
  */
-export default function DeliveryAddress({ d, title = 'Deliver to' }: { d: DeliveryAddressState; title?: string }) {
+export default function DeliveryAddress({ d, title = 'Deliver to', children }: { d: DeliveryAddressState; title?: string; children?: ReactNode }) {
   const saved = d.book?.addresses ?? [];
   const set = (change: Partial<Address>) => d.setDraft({ ...d.draft, ...change });
   return (
@@ -77,8 +79,10 @@ export default function DeliveryAddress({ d, title = 'Deliver to' }: { d: Delive
               )}
             </>
           )}
+          {children}
         </div>
       )}
+      {d.choice !== 'new' && saved.length > 0 && children && <div className={s.grid}>{children}</div>}
       {d.problem && (
         <span className={s.error} role="alert">
           {d.problem}

@@ -252,6 +252,13 @@
     height: 24px;
   }
 
+  /* A 44px tap target that doesn't make the header taller than the 48px band under it (--header-height). */
+  .cart {
+    width: 44px;
+    height: 44px;
+    margin: -10px 0;
+  }
+
   .toggle {
     width: 22px;
     height: 24px;

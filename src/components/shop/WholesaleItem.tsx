@@ -28,7 +28,6 @@ import {
 import { mockupPng } from './Mockup';
 import { SaveModal } from './WholesaleCard';
 import WholesaleStudio from './WholesaleStudio';
-import DeliveryAddress from './DeliveryAddress';
 import { useDeliveryAddress } from './useDeliveryAddress';
 import { guestImage, preloadGuestImage } from './guestUploads';
 import { FabricSwatch } from './WsPhotos';
@@ -44,6 +43,8 @@ import { aboutWords, isoDay, planOf, zipOf } from '@/content/wsArrival';
 import { availDot, availWord, sourceLine } from '@/content/wsCardWords';
 import AddYourLogo from './item/AddYourLogo';
 import { placementsOf } from './item/placements';
+import OrderedBefore from './item/OrderedBefore';
+import { useReorder } from './item/useReorder';
 import DeliveryDates from './item/DeliveryDates';
 import ItemAccordions from './item/ItemAccordions';
 import ItemGallery from './item/ItemGallery';
@@ -76,6 +77,7 @@ export default function WholesaleItem({
   loc: shipTo,
   onSent,
   onShowRequests,
+  reorderId = '',
 }: {
   item: WsItem;
   all: WsItem[];
@@ -90,6 +92,8 @@ export default function WholesaleItem({
   loc: string;
   onSent: (r: BulkRequest) => void;
   onShowRequests: () => void;
+  /** Opened from an order's Reorder: that order (its id) fills the page in. */
+  reorderId?: string;
 }) {
   const partner = studio.partner;
   const sh = SHAPES[item.shape];
@@ -150,6 +154,8 @@ export default function WholesaleItem({
     setDesign(fut[fut.length - 1]);
     setFut((f) => f.slice(0, -1));
   };
+  // A partner's earlier order of it: Reorder fills the page in (item/useReorder.ts).
+  const ro = useReorder(partner, reorderId, { item, ws, design, typed, change, setQty, delivery });
 
   // The item's colours (a medal's metals); the one in use across Wholesale when the item has it, else its first.
   const palette = sh.fixed ? METALS : colorsOf(item);
@@ -252,6 +258,7 @@ export default function WholesaleItem({
       const colorName = palette.find(([c]) => c === color)?.[1] ?? color;
       const brief = [
         `${item.name} (${item.brand}) · ${colorName} · ${total} pieces${sizeLine && sizes.length > 1 ? ` (${sizeLine})` : ''}`,
+        ro.ref ? `Reorder of ${ro.ref} (started from that order’s art and sizes)` : '',
         `Design: ${designSummary(item, design, ws.asset, players.length) || 'no artwork yet'}`,
         Object.keys(design.ros).some((l) => design.ros[l]) ? `Names & numbers: ${players.map((p) => `${p.name} ${p.num}`).join(', ')}` : '',
         optionsText(item, answers) ? `Options: ${optionsText(item, answers)}` : '',
@@ -532,10 +539,12 @@ export default function WholesaleItem({
               </div>
             )}
 
+            {!sell && ro.past && <OrderedBefore past={ro.past} on={Boolean(ro.ref)} art={ro.art} onReorder={ro.reorder} onToggle={ro.toggle} />}
+
             {!sell && (
               <DeliveryDates
                 item={item}
-                address={<DeliveryAddress d={delivery} title="Deliver To" />}
+                address={delivery}
                 zip={zip}
                 inHands={contact.inHands}
                 onInHands={(d) => (setContact({ ...contact, inHands: d }), setInHandsError(''))}
@@ -657,7 +666,7 @@ export default function WholesaleItem({
             )}
           </div>
         </div>
-        <ItemAccordions item={item} />
+        <ItemAccordions item={item} partner={partner} />
       </section>
 
       <WsRelated item={item} all={all} ws={ws} />

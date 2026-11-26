@@ -49,6 +49,9 @@ import RequestStage from './RequestStage';
 import { useBulkRequests } from './useBulkRequests';
 import { BrandAssetsBar } from './BrandAssets';
 import WholesaleCard, { CustomCard } from './WholesaleCard';
+import OrderPage from './orders/OrderPage';
+import OrdersPage from './orders/OrdersPage';
+import { ordersHref } from './orders/links';
 import WholesaleItem from './WholesaleItem';
 import { guestImage, preloadGuestImage } from './guestUploads';
 import FindItPage from './sourcing/FindItPage';
@@ -256,6 +259,22 @@ export default function ShopBulk() {
     );
   }
 
+  // Orders (the design's order history) and an order's page (?order=<id>): the requests that became orders, from the API.
+  if (get('orders') === '1' || get('order')) {
+    return (
+      <div className={b.bulk}>
+        <section className={s.thinBand} data-header-tone="light" />
+        {/* Dates come from the items' lead times: they wait for the catalog (without it, CLP's quoted lead time). */}
+        {get('order') ? (
+          <OrderPage key={`${get('order')}${partner}`} id={get('order')} partner={partner} ready={!studio.loading && Boolean(catalog.data || catalog.failed)} catalog={ALL} />
+        ) : (
+          <OrdersPage key={String(partner)} partner={partner} ready={!studio.loading && Boolean(catalog.data || catalog.failed)} catalog={ALL} />
+        )}
+        {drawers}
+      </div>
+    );
+  }
+
   // The catalog is still loading (or couldn't): the page waits for it (Quote Requests above doesn't need it).
   if (!catalog.data) {
     return (
@@ -303,7 +322,7 @@ export default function ShopBulk() {
         {wsIt ? (
           <>
             <section className={s.thinBand} data-header-tone="light" />
-            <WholesaleItem key={wsIt.id} item={wsIt} all={ALL} notify={catalog.data.notify} suggestAlt={Boolean(catalog.data.suggestAlt)} shares={catalog.data.shares} studio={studio} ws={ws} loc={loc} onSent={(r) => reqs.setItems((list) => [r, ...list.filter((x) => x.id !== r.id)])} onShowRequests={() => router.push(shopHref({ view: 'bulk', reqs: '1' }))} />
+            <WholesaleItem key={wsIt.id} item={wsIt} all={ALL} notify={catalog.data.notify} suggestAlt={Boolean(catalog.data.suggestAlt)} shares={catalog.data.shares} studio={studio} ws={ws} loc={loc} onSent={(r) => reqs.setItems((list) => [r, ...list.filter((x) => x.id !== r.id)])} onShowRequests={() => router.push(shopHref({ view: 'bulk', reqs: '1' }))} reorderId={get('reorder')} />
           </>
         ) : it ? (
           <BulkItemPage
@@ -461,6 +480,9 @@ export default function ShopBulk() {
           <Link href={shopHref({ view: 'bulk', reqs: '1' })} className={w.favBtn}>
             Quote Requests
             <CountBadge n={reqs.items.filter((r) => r.kind !== 'saved').length} loading={!reqs.loaded} alert={reqs.items.some(wsNeedsYou)} />
+          </Link>
+          <Link href={ordersHref()} className={w.favBtn}>
+            Orders
           </Link>
           </span>
         </div>

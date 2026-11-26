@@ -18,11 +18,11 @@ export function AssetStatus({ status }: { status: WsAsset['status'] }) {
   );
 }
 
-/** An asset to pick (the board's 52 px chip): its mark, name and status. */
-export function AssetChip({ a, on, onPick }: { a: WsAsset; on: boolean; onPick: () => void }) {
+/** An asset to pick (the board's 52 px chip): its mark (`size`: the product page's is 40 px), name and status. */
+export function AssetChip({ a, on, onPick, size }: { a: WsAsset; on: boolean; onPick: () => void; size?: number }) {
   return (
     <button type="button" className={w.assetChip} aria-pressed={on} onClick={onPick}>
-      <AssetMark a={a} />
+      <AssetMark a={a} size={size} />
       <span className={w.assetText}>
         <span>{a.name}</span>
         <AssetStatus status={a.status} />

@@ -161,7 +161,8 @@ export async function call<T>(path: string, init?: RequestInit & { timeoutMs?: n
   const { timeoutMs = 15_000, ...rest } = init ?? {};
   let res: Response;
   try {
-    res = await fetch(`${API_URL}${path}`, {
+    // A path on the listings API, or a full address (the Manufacturing API's routes: content/manufacturingApi.ts).
+    res = await fetch(/^https:\/\//.test(path) ? path : `${API_URL}${path}`, {
       cache: 'no-store',
       signal: AbortSignal.timeout(timeoutMs),
       ...rest,

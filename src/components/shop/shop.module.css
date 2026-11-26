@@ -84,6 +84,12 @@
   background: #0a0a0a;
 }
 
+.headerPinned {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
 .topUnder {
   padding-top: 0;
 }

@@ -1,0 +1,77 @@
+/* The product page's "You ordered this before" (the design's ro20). */
+.box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 24px 0 0;
+  padding: 14px 16px;
+  border: 1px solid #e5e5e2;
+  border-radius: 10px;
+  background: #fbfaf7;
+}
+
+.box[data-on='true'] {
+  border-color: #1e6b3f;
+  background: #f1f7f3;
+}
+
+.box b {
+  display: block;
+  color: #111;
+  font-size: 15px;
+}
+
+.box span {
+  display: block;
+  color: #555;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.actions button {
+  height: 38px;
+  padding: 0 16px;
+  border: 1.5px solid #111;
+  border-radius: 6px;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.actions .dark {
+  background: #111;
+  color: #fff;
+}
+
+.actions button[aria-pressed='true'] {
+  border-color: #1e6b3f;
+  color: #14522f;
+}
+
+.box p {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #14522f;
+  font-size: 13px;
+}
+
+@media (max-width: 560px) {
+  .box {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .actions {
+    justify-content: flex-start;
+  }
+}

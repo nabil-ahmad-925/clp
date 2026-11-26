@@ -1,13 +1,14 @@
 import type { WsItem } from '@/content/wholesale';
 import SpecSheet from '../SpecSheet';
 import WsDetails from '../WsDetails';
+import ReviewsSection from './reviews/ReviewsSection';
 import a from './accordions.module.css';
 
 /**
  * Under the product page (the design's rows): Product details (its description, CLP's details and downloads, the spec
- * sheet) and Sizing (the sizes it comes in). Reviews & Questions joins them once reviews are on the site.
+ * sheet), Sizing (the sizes it comes in) and Reviews & Questions.
  */
-export default function ItemAccordions({ item }: { item: WsItem }) {
+export default function ItemAccordions({ item, partner }: { item: WsItem; partner: boolean }) {
   return (
     <div className={a.rows}>
       <details>
@@ -29,6 +30,7 @@ export default function ItemAccordions({ item }: { item: WsItem }) {
           </div>
         </details>
       )}
+      <ReviewsSection key={item.id} item={item} partner={partner} />
     </div>
   );
 }

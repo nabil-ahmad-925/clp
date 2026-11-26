@@ -786,7 +786,8 @@
 
 .itemLeft {
   position: sticky;
-  top: 24px;
+  /* Clear of the site header (the design's 130px). */
+  top: calc(var(--header-height) + 14px);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -906,22 +907,27 @@
   font-weight: 700;
 }
 
+/* A product page step (the design's .c-sec): a rule, 30 px, its numbered heading, 18 px, then the step. */
 .step {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding-top: 22px;
+  padding-top: 30px;
   border-top: 1px solid #ecebe7;
 }
 
 .stepHead {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  margin-bottom: 6px;
 }
 
 .stepHead strong {
-  font-size: 17px;
+  font-family: var(--font-montserrat), Montserrat, sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.25;
 }
 
 .stepN {
@@ -929,13 +935,25 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   background: #111;
   color: #fff;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 800;
+}
+
+@media (max-width: 560px) {
+  .stepHead strong {
+    font-size: 20px;
+  }
+
+  .stepN {
+    width: 30px;
+    height: 30px;
+    font-size: 14px;
+  }
 }
 
 .stepNote {
@@ -1063,16 +1081,26 @@
 
 .qtyGrid {
   display: grid;
+  grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr));
   gap: 8px;
 }
 
+@media (max-width: 560px) {
+  .qtyGrid[data-many='true'] {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    row-gap: 12px;
+  }
+}
+
+/* A size and how many (the design's .c-sz): bold labels, 54 px boxes, the number bold; black once it has some. */
 .qtyCell {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  color: #555;
-  font-size: 12px;
+  gap: 8px;
+  color: #333;
+  font-size: 14px;
   font-weight: 700;
+  letter-spacing: 0.2px;
   text-align: center;
 }
 
@@ -1086,13 +1114,42 @@
 .qtyOne {
   box-sizing: border-box;
   width: 100%;
-  height: 44px;
+  height: 54px;
   padding: 0;
-  border: 1px solid #ddddda;
+  border: 1.5px solid #cfcfcb;
   border-radius: 8px;
+  background: #fff;
+  color: #111;
   font: inherit;
-  font-size: 15px;
+  font-size: 18px;
+  font-weight: 700;
   text-align: center;
+  transition:
+    border-color 0.12s,
+    box-shadow 0.12s;
+}
+
+.qtyCell input::placeholder {
+  color: #111;
+  opacity: 1;
+}
+
+.qtyCell input:hover:not(:disabled) {
+  border-color: #9c9a94;
+}
+
+.qtyCell input:focus {
+  outline: 0;
+  border-color: #111;
+  box-shadow: 0 0 0 3px rgba(220, 189, 125, 0.55);
+}
+
+.qtyCell input[data-has='true'] {
+  border: 2px solid #111;
+}
+
+.qtyCell input:disabled::placeholder {
+  color: #aaa;
 }
 
 .qtyOne {
@@ -1103,11 +1160,19 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 14px;
+  gap: 12px;
+  margin-top: 2px;
+  font-size: 16px;
 }
 
 .qtyFoot span {
-  color: #666;
+  color: #555;
+}
+
+.qtyFoot > strong {
+  color: #111;
+  font-size: 17px;
+  white-space: nowrap;
 }
 
 .qtyFoot span[data-short='true'] {
@@ -1761,7 +1826,8 @@
 
 .favSide {
   position: sticky;
-  top: 24px;
+  /* Clear of the site header. */
+  top: calc(var(--header-height) + 24px);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -3135,7 +3201,12 @@
 /* ---- Quote Requests (the board's page) ---- */
 .countBtns {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
+}
+
+.countBtns .favBtn {
+  white-space: nowrap;
 }
 
 .favBtn > span[data-alert='true'] {

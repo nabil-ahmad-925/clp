@@ -166,7 +166,7 @@ export function planOf(item: Routed, place: string, now = new Date()): DeliveryP
 }
 
 const calendarDays = (a: Date, b: Date) => Math.round((day(b.getFullYear(), b.getMonth(), b.getDate()).getTime() - day(a.getFullYear(), a.getMonth(), a.getDate()).getTime()) / 864e5);
-const businessBetween = (a: Date, b: Date) => {
+export const businessBetween = (a: Date, b: Date) => {
   let n = 0;
   for (let d = day(a.getFullYear(), a.getMonth(), a.getDate()); d < b; d = addBusinessDays(d, 1)) if (addBusinessDays(d, 1) <= b) n++;
   return n;

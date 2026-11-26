@@ -154,8 +154,9 @@ export default function ShopView() {
   return (
     // The shop's pages are light (the header's logo dark) except the black sections, each marked light.
     <div className={s.shop} data-header-tone="dark">
-      {/* The black room under the site header (the shop has no tabs). */}
-      <div className={s.headerRoom} data-header-tone="light" />
+      {/* The black room under the site header (the shop has no tabs). On Wholesale's pages it stays put behind the
+          header, so the page scrolls under a solid band instead of under the logo and icons. */}
+      <div className={`${s.headerRoom} ${view === 'bulk' ? s.headerPinned : ''}`} data-header-tone="light" />
       {body}
       {cartOpen && <CartDrawer cart={cart} stores={data?.stores ?? []} onClose={() => setCartOpen(false)} />}
     </div>
