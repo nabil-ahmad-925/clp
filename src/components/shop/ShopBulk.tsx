@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
-import { LuBox, LuFactory, LuPalette, LuShapes, LuTag } from 'react-icons/lu';
+import { LuFactory, LuPalette, LuShapes, LuTag } from 'react-icons/lu';
 import { createPortal } from 'react-dom';
 import BecomePartner from '@/components/partners/BecomePartner';
 import { type ResultsView } from '@/components/ui/ViewToggle';
@@ -34,7 +34,9 @@ import DeliveryAddress from './DeliveryAddress';
 import { useDeliveryAddress } from './useDeliveryAddress';
 import { uploadImage } from '@/content/partnerSession';
 import { shopHref } from '@/content/storefront';
-import { SRC, WS_DECOS, WS_SOURCES, type WsItem, type WsSource } from '@/content/wholesale';
+import { SRC, WS_DECOS, type WsItem, type WsSource } from '@/content/wholesale';
+import { SOURCE_OPTIONS, sourceKeys, sourceValue, stockPass } from '@/content/wsCardWords';
+import SourceCards from './SourceCards';
 import { isListed } from '@/content/wsItemFields';
 import { categoryNow, inCollectionOrder, passTags, sportWords } from '@/content/wsTaxonomy';
 import Mockup, { mockupPng, saveFile } from './Mockup';
@@ -157,7 +159,7 @@ export default function ShopBulk() {
     (!ff.src || i.src === ff.src) &&
     (!ff.brand || i.brand === ff.brand) &&
     (!ff.deco || i.deco.includes(ff.deco)) &&
-    (!ff.stock || i.stock === ff.stock);
+    (!ff.stock || stockPass(i, ff.stock));
   const pass = (i: WsItem) => passWith(f, i);
   const sorter = (x: WsItem, y: WsItem) =>
     sort === 'low' ? (x.price || 1e9) - (y.price || 1e9) : sort === 'high' ? y.price - x.price : sort === 'fast' ? (x.stock === 'in' ? 0 : 1) - (y.stock === 'in' ? 0 : 1) : sort === 'az' ? x.name.localeCompare(y.name) : 0;
@@ -187,13 +189,20 @@ export default function ShopBulk() {
   });
   const chips = [
     chip('cat', 'All Products', 'Product Type', <LuShapes />, 'products', (catalog.data?.categories ?? []).map((x) => [x, x])),
-    chip('src', 'All Sources', 'Source', <LuFactory />, 'sources', (Object.keys(SRC) as WsSource[]).map((k) => [k, SRC[k]])),
     chip('brand', 'All Brands', 'Brand', <LuTag />, 'brands', (catalog.data?.brands ?? []).map((x) => [x, x])),
     chip('deco', 'All Decorations', 'Decoration', <LuPalette />, 'decorations', WS_DECOS.filter((d) => ALL.some((i) => i.deco.includes(d))).map((x) => [x, x])),
-    chip('stock', 'All Availability', 'Availability', <LuBox />, 'options', [
-      ['in', 'In Stock · Ships Fast'],
-      ['mto', 'Made to Order'],
-    ]),
+    // One "All Sources": where it comes from, or how it's stocked (the design's v14). The address keeps src and stock.
+    {
+      id: 'src',
+      name: 'All Sources',
+      heading: 'Source',
+      icon: <LuFactory />,
+      plural: 'sources',
+      options: SOURCE_OPTIONS.map(([value, label]) => ({ value, label, count: ALL.filter((i) => passWith({ ...f, ...sourceKeys(value) }, i)).length })),
+      value: sourceValue(f.src, f.stock),
+      onChange: (v: string) => set(sourceKeys(v)),
+      count: (v: string) => ALL.filter((i) => passWith({ ...f, ...sourceKeys(v) }, i)).length,
+    },
     ...tagChips(catalog.data, chip),
   ];
 
@@ -425,18 +434,7 @@ export default function ShopBulk() {
       <section ref={topRef} className={`${b.wrap} ${w.catalog}`} data-listing="">
         <BrandAssetsBar studio={studio} ws={ws} />
         {!any && (
-          <div className={w.sources}>
-            {WS_SOURCES.map(([k, kicker, desc]) => (
-              <button key={k} type="button" className={w.source} onClick={() => set({ src: k })}>
-                <span>
-                  <span className={w.kicker}>{kicker}</span>
-                  <span>{ALL.filter((i) => i.src === k).length} items</span>
-                </span>
-                <strong>{SRC[k]}</strong>
-                <span>{desc}</span>
-              </button>
-            ))}
-          </div>
+          <SourceCards items={ALL.filter((i) => isListed(i, false))} brands={catalog.data?.brands ?? []} onPick={(next) => set(next)} />
         )}
         <ListToolbar
           chips={chips}
@@ -449,7 +447,7 @@ export default function ShopBulk() {
             <strong>
               {items.length} {items.length === 1 ? 'item' : 'items'}
             </strong>{' '}
-            {f.src ? `from ${SRC[f.src as WsSource].toLowerCase()}` : 'across brands, makers and distributor partners'}
+            {f.src && SRC[f.src as WsSource] ? `from ${SRC[f.src as WsSource].toLowerCase()}` : 'across brands, makers and distributor partners'}
             {loc ? ` · shipping to ${loc}` : ''}
           </span>
           <span className={w.countBtns}>
@@ -483,13 +481,13 @@ export default function ShopBulk() {
         ) : view === 'list' ? (
           <div className={w.list}>
             {items.map((it) => (
-              <WholesaleCard key={it.id} item={it} href={hrefOf(it)} ws={ws} list />
+              <WholesaleCard key={it.id} item={it} href={hrefOf(it)} ws={ws} place={loc} list />
             ))}
           </div>
         ) : (
           <div className={w.grid}>
             {items.map((it) => (
-              <WholesaleCard key={it.id} item={it} href={hrefOf(it)} ws={ws} />
+              <WholesaleCard key={it.id} item={it} href={hrefOf(it)} ws={ws} place={loc} />
             ))}
             <CustomCard href={shopHref({ view: 'bulk', find: '1', what: q, loc })} />
           </div>

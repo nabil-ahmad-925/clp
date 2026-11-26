@@ -1,0 +1,124 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { availDot, availWord, sizeRange, sourceLine } from '@/content/wsCardWords';
+import { aboutWords, planOf } from '@/content/wsArrival';
+import { breaksOf, colorFor, money, type WsItem } from '@/content/wholesale';
+import { colorName } from '@/content/wsColors';
+import { LOCN, SHAPES } from '@/content/wsDrawing';
+import { hiddenPriceWords, priceHidden } from '@/content/wsItemFields';
+import { SaveModal } from './WholesaleCard';
+import type { Wholesale } from './wholesaleStore';
+import WsMock from './WsMock';
+import { useWsDisplay } from './wsDisplayStore';
+import q from './quickLook.module.css';
+
+const VIEWS = 5;
+const COLORS = 12;
+
+/**
+ * Quick Look (the design's): the item's views with the logo in use, its price breaks, colors, sizes, minimum, decoration
+ * and when it ships, without leaving the list. Its full page has the rest. Escape or the backdrop closes it.
+ */
+export default function QuickLook({ item, href, ws, place = '', onClose }: { item: WsItem; href: string; ws: Wholesale; place?: string; onClose: () => void }) {
+  const d = useWsDisplay();
+  const views = Object.keys((SHAPES[item.shape] ?? SHAPES.tee).P).slice(0, VIEWS);
+  const [view, setView] = useState(views[0] ?? 'front');
+  const [color, setColor] = useState(() => colorFor(item, ws.ic));
+  const [saving, setSaving] = useState(false);
+  const close = useRef<HTMLButtonElement>(null);
+  const asset = ws.asset(ws.lg);
+  const mocked = ws.mock && d.logo;
+  const about = aboutWords(planOf(item, place));
+  const stock = `${availWord(item)} · ${about ? `arrives in ${about}` : 'date confirmed on quote'}`;
+  const dot = availDot(item);
+  useEffect(() => {
+    close.current?.focus();
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && !saving && onClose();
+    window.addEventListener('keydown', key);
+    const was = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', key);
+      document.body.style.overflow = was;
+    };
+  }, [onClose, saving]);
+  const counts = [item.colors.length > 1 ? `${item.colors.length} colors` : '', item.sizes.length > 1 ? `${item.sizes.length} sizes` : ''].filter(Boolean).join(' · ');
+  const facts: [string, string][] = [
+    ['Sizes', sizeRange(item)],
+    ['Minimum', `${item.min} ${item.min === 1 ? 'piece' : 'pieces'}`],
+    ['Decoration', item.deco.join(', ')],
+    ['Arrives', about ? `in ${about}` : 'Date confirmed on quote'],
+  ].filter(([, v]) => v) as [string, string][];
+  return createPortal(
+    <div className={q.scrim} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className={q.box} role="dialog" aria-modal="true" aria-label={`Quick look: ${item.name}`}>
+        <button ref={close} type="button" className={q.close} aria-label="Close" onClick={onClose}>×</button>
+        <div className={q.media}>
+          <div className={q.stage}>
+            <WsMock item={item} loc={view} asset={asset} color={color} show={mocked} className={q.mock} label={`${item.name}, ${LOCN[view] ?? view}`} />
+            <span className={q.caption}>{[LOCN[view] ?? view, mocked && asset ? asset.name : ''].filter(Boolean).join(' · ')}</span>
+          </div>
+          {views.length > 1 && (
+            <div className={q.thumbs}>
+              {views.map((v) => (
+                <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
+                  <WsMock item={item} loc={v} asset={asset} color={color} show={mocked} className={q.thumb} />
+                  <span>{LOCN[v] ?? v}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className={q.info}>
+          <span className={q.kicker}>{sourceLine(item)}</span>
+          <h2 className={q.name}>{item.name}</h2>
+          {counts && <p className={q.counts}>{counts}.</p>}
+          <span className={q.stock}><i style={{ background: dot }} />{stock}</span>
+          {priceHidden(item) ? (
+            <p className={q.hidden}><strong>{hiddenPriceWords(item)[0]}</strong> Pricing for this item is quoted for your order.</p>
+          ) : (
+            <table className={q.breaks}>
+              <thead>
+                <tr><th>Quantity</th><th>Price / each</th></tr>
+              </thead>
+              <tbody>
+                {breaksOf(item).map(([n, f]) => (
+                  <tr key={n}><td>{n}+ {n === 1 ? 'piece' : 'pieces'}</td><td>{money(item.price * f)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          {item.colors.length > 0 && (
+            <div className={q.colors}>
+              <span className={q.label}>Color</span>
+              <span className={q.swatches}>
+                {item.colors.slice(0, COLORS).map((c) => (
+                  <button key={c} type="button" aria-label={colorName(c)} aria-pressed={color === c} style={{ background: c }} onClick={() => setColor(c)} />
+                ))}
+                <span>Mockup color: {colorName(color)}</span>
+              </span>
+            </div>
+          )}
+          <dl className={q.facts}>
+            {facts.map(([k, v]) => (
+              <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+            ))}
+          </dl>
+          <button type="button" className={q.save} onClick={() => setSaving(true)}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill={ws.isFav(item.id) ? '#B03A2E' : 'none'} stroke={ws.isFav(item.id) ? '#B03A2E' : '#111'} strokeWidth="2" aria-hidden><path d="M12 21 3.5 12.7A5 5 0 0 1 12 6a5 5 0 0 1 8.5 6.7z" /></svg>
+            Save to a List
+          </button>
+          <span className={q.btns}>
+            <Link href={href} className={q.dark} onClick={onClose}>View Full Details</Link>
+            <Link href={`${href}#ws-quote`} className={q.light} onClick={onClose}>Request a Quote</Link>
+          </span>
+        </div>
+      </div>
+      {saving && <SaveModal item={item} ws={ws} onClose={() => setSaving(false)} />}
+    </div>,
+    document.body,
+  );
+}

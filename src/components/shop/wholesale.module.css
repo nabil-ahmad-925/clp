@@ -645,6 +645,10 @@
 }
 
 .rowBody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
   color: #111;
   text-decoration: none;
 }
@@ -1543,52 +1547,6 @@
   color: #dcbd7d;
 }
 
-.sources {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.source {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 20px 22px;
-  border: 1.5px solid #e5e5e2;
-  border-radius: 14px;
-  background: #fff;
-  color: #111;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.source:hover {
-  border-color: #111;
-}
-
-.source > span:first-child {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-}
-
-.source > span:first-child > span:last-child {
-  color: #777;
-  font-size: 13px;
-}
-
-.source strong {
-  font-size: 19px;
-}
-
-.source > span:last-child {
-  color: #666;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
 .countRow {
   display: flex;
   flex-wrap: wrap;
@@ -1630,7 +1588,8 @@
 .scrim {
   position: fixed;
   inset: 0;
-  z-index: 300;
+  /* Over the site's header (9999) and Quick Look. */
+  z-index: 10001;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3109,10 +3068,6 @@
 }
 
 @media (max-width: 860px) {
-  .sources {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .favs {
     grid-template-columns: minmax(0, 1fr);
     padding-right: 16px;

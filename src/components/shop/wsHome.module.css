@@ -1,0 +1,91 @@
+/* Wholesale's home: the three source cards (the design's v14). */
+.sources {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.source {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 20px 22px;
+  border: 1.5px solid #e5e5e2;
+  border-radius: 14px;
+  background: #fff;
+  color: #111;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #777;
+  font-size: 13px;
+}
+
+.kicker {
+  color: #8a6f33;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+
+.source strong {
+  font-size: 19px;
+}
+
+.desc {
+  color: #666;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.brands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.brands button {
+  padding: 5px 12px;
+  border: 1px solid #ddddda;
+  border-radius: 999px;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.brands button:hover,
+.brands button:focus-visible {
+  border-color: #111;
+}
+
+.more {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 6px 0 0;
+  border: 0;
+  background: none;
+  color: #111;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.more:hover,
+.more:focus-visible {
+  text-decoration: underline;
+}
+
+@media (max-width: 860px) {
+  .sources {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

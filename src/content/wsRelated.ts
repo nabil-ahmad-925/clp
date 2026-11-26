@@ -23,10 +23,10 @@ export function relatedRows(item: WsItem, all: WsItem[]): RelatedRow[] {
   const same = others.filter((x) => x.cat === item.cat && !picked.includes(x) && !pins.includes(x) && !item.likeHide?.includes(x.id) && shown(x));
   const like = [...pins.filter(shown), ...same].slice(0, 4);
   const rows: RelatedRow[] = [
-    ['Add to your kit', 'Goes with it', named(item.kit, all).filter(shown).slice(0, max), 'Shop all', shopHref({ view: 'bulk' })],
-    ['You may also like', 'Step up to these', named(item.upsells, others).filter(shown).slice(0, max), `See all ${item.cat.toLowerCase()}`, shopHref({ view: 'bulk', wcat: item.cat })],
-    ['Often ordered together', picked.length ? 'Picked by CLP to go with this item' : 'Teams that order this usually add these', together, 'Shop all', shopHref({ view: 'bulk' })],
-    ['More like this', `Similar ${item.cat.toLowerCase()} from our brands and makers`, like.length ? like : others.filter(shown).slice(4, 8), `See all ${item.cat.toLowerCase()}`, shopHref({ view: 'bulk', wcat: item.cat })],
+    ['Add to Your Kit', 'Goes with it', named(item.kit, all).filter(shown).slice(0, max), 'Shop all', shopHref({ view: 'bulk' })],
+    ['You May Also Like', 'Step up to these', named(item.upsells, others).filter(shown).slice(0, max), `See all ${item.cat.toLowerCase()}`, shopHref({ view: 'bulk', wcat: item.cat })],
+    ['Often Ordered Together', picked.length ? 'Picked by CLP to go with this item' : 'Teams that order this usually add these', together, 'Shop all', shopHref({ view: 'bulk' })],
+    ['More Like This', `Similar ${item.cat.toLowerCase()} from our brands and makers`, like.length ? like : others.filter(shown).slice(4, 8), `See all ${item.cat.toLowerCase()}`, shopHref({ view: 'bulk', wcat: item.cat })],
   ];
   return rows.filter(([, , list]) => list.length);
 }

@@ -10,6 +10,10 @@ import { CardPhotos } from './WsPhotos';
 import { CardPrice } from './WsPrice';
 import { useWsDisplay } from './wsDisplayStore';
 import { CONDITION_WORDS } from '@/content/wsItemFields';
+import { availWord, sourceLine } from '@/content/wsCardWords';
+import { arrivalLine } from '@/content/wsArrival';
+import QuickLook from './QuickLook';
+import c from './wsCard.module.css';
 import w from './wholesale.module.css';
 
 const Heart = ({ on }: { on: boolean }) => (
@@ -19,12 +23,14 @@ const Heart = ({ on }: { on: boolean }) => (
 );
 
 /**
- * A catalog item as the Wholesale board's card: its mockup in the item colour with the logo in use (unless mockups
- * are off), its tag (brand, CLP direct, distributor partner), name, minimum and decoration, stock, and its price
- * from. The heart saves it to a favorites folder. As a list row it ends with the price, the heart and Customize.
+ * A catalog item as the Wholesale board's card (the Nov 24 design): its mockup in the item colour with the logo in use
+ * (unless mockups are off), its tag, who it comes from, name, minimum, decoration and stock, when it ships, its price
+ * from and colors, and View Item. Hovering it offers Quick Look. The heart saves it to a favorites list. As a list row
+ * it ends with the price, the heart and Customize. Brands › Shop Display decides which of these show.
  */
-export default function WholesaleCard({ item, href, ws, list = false }: { item: WsItem; href: string; ws: Wholesale; list?: boolean }) {
+export default function WholesaleCard({ item, href, ws, list = false, place = '' }: { item: WsItem; href: string; ws: Wholesale; list?: boolean; /** Where it ships (the search's place): the arrival line reads its ZIP or state. */ place?: string }) {
   const [saving, setSaving] = useState(false);
+  const [looking, setLooking] = useState(false);
   const d = useWsDisplay();
   const mocked = ws.mock && d.logo;
   const white = d.tile === 'white';
@@ -75,9 +81,11 @@ export default function WholesaleCard({ item, href, ws, list = false }: { item: 
       </div>
     );
   }
+  const when = arrivalLine(item, place);
+  const facts = [item.condition ? CONDITION_WORDS[item.condition] : '', ...(d.min ? [`Min ${item.min}`, item.deco[0]] : []), d.stock ? availWord(item) : ''].filter(Boolean).join(' · ');
   return (
     <div className={w.cardWrap}>
-      <Link href={href} className={w.card}>
+      <Link href={href} className={`${w.card} ${c.card}`}>
         <span className={w.cardMock} data-white={white} style={tile}>
           {mock}
           <CardPhotos item={item} plain={!mocked} />
@@ -88,16 +96,36 @@ export default function WholesaleCard({ item, href, ws, list = false }: { item: 
           )}
         </span>
         <span className={w.cardText}>
+          <span className={c.kicker}>{sourceLine(item)}</span>
           <strong className={w.cardName}>{item.name}</strong>
-          {info}
-          {price}
+          {facts && <span className={w.cardInfo}>{facts}</span>}
+          {d.stock && when && <span className={c.when}>{when}</span>}
+          <span className={c.priceRow}>
+            {price}
+            {item.colors.length > 0 && (
+              <span className={c.dots} aria-label={`${item.colors.length} ${item.colors.length === 1 ? 'color' : 'colors'}`}>
+                {item.colors.slice(0, DOTS).map((x) => (
+                  <i key={x} style={{ background: x }} />
+                ))}
+                {item.colors.length > DOTS && <span>+{item.colors.length - DOTS}</span>}
+              </span>
+            )}
+          </span>
+          <span className={c.view}>View Item</span>
         </span>
       </Link>
+      <span className={c.lookLayer}>
+        <button type="button" className={c.look} onClick={() => setLooking(true)}>
+          Quick Look
+        </button>
+      </span>
       {heart}
       {modal}
+      {looking && <QuickLook item={item} href={href} ws={ws} place={place} onClose={() => setLooking(false)} />}
     </div>
   );
 }
+const DOTS = 4;
 
 /** Save to favorites (the board's): tick the folders it goes in, or make a new folder for it. */
 export function SaveModal({ item, ws, onClose }: { item: WsItem; ws: Wholesale; onClose: () => void }) {

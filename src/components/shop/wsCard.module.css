@@ -1,0 +1,101 @@
+/* The Wholesale card's parts from the Nov 24 design: who it's from, when it ships, colors, View Item, Quick Look. */
+.card {
+  height: 100%;
+}
+
+.kicker {
+  color: #666;
+  font-size: 13px;
+}
+
+.when {
+  color: #666;
+  font-size: 13px;
+}
+
+.priceRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #666;
+  font-size: 12px;
+}
+
+.dots i {
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  border-radius: 50%;
+}
+
+.view {
+  display: grid;
+  place-items: center;
+  min-height: 42px;
+  margin-top: 8px;
+  border-radius: 6px;
+  background: #111;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.card:hover .view,
+.card:focus-visible .view {
+  background: #333;
+}
+
+/* Over the mockup: the card's own square, so the button sits on the picture's bottom edge. */
+.lookLayer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  aspect-ratio: 1 / 1;
+  padding-bottom: 14px;
+  pointer-events: none;
+}
+
+.look {
+  padding: 9px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #111;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: auto;
+  transform: translateY(6px);
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.card:hover ~ .lookLayer .look,
+.look:hover,
+.look:focus-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Touch screens have no hover: the card opens the item, which has everything Quick Look shows. */
+@media (hover: none) {
+  .lookLayer {
+    display: none;
+  }
+}

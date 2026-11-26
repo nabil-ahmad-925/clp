@@ -21,6 +21,8 @@ export type WsDesign = {
   gfx: Record<string, Gfx | null>;
   curve: Record<string, boolean>;
   ros: Record<string, boolean>;
+  /** A spot printed in one colour ('#RRGGBB': white, black or gold) instead of as uploaded (none: as uploaded). Older drafts have none. */
+  lcol?: Record<string, string>;
 };
 export const emptyDesign = (loc: string, lg: string): WsDesign => ({ art: lg ? { [loc]: lg } : {}, tf: {}, txts: {}, txf: {}, tfont: {}, tcol: {}, hide: {}, nobg: {}, gfx: {}, curve: {}, ros: {} });
 export const TF0: Tf = { dx: 0, dy: 0, s: 100, r: 0 };
@@ -48,7 +50,23 @@ export const spotOf = (d: WsDesign, l: string, player: Player | null): SpotDesig
   curve: d.curve[l],
   gfx: d.gfx[l] && !d.hide[`${l}:gfx`] ? d.gfx[l] : null,
   roster: d.ros[l] && !d.hide[`${l}:roster`] ? player : null,
+  lcol: d.lcol?.[l] || undefined,
 });
+
+/** The logo sizes the item page offers (the design's Small, Medium, Large): the share of the print spot it fills. */
+export const LOGO_SIZES: [string, number][] = [
+  ['Small', 62],
+  ['Medium', 80],
+  ['Large', 100],
+];
+/** One-colour prints the item page offers (the design's White, Black, Gold). */
+export const LOGO_COLORS: [string, string][] = [
+  ['#F4F2EC', 'White'],
+  ['#151515', 'Black'],
+  ['#C9A24B', 'Gold'],
+];
+/** A spot's logo size in words, when it's one of the page's sizes and not moved or turned in the studio. */
+export const sizeWord = (t: Tf | undefined) => (t && !t.dx && !t.dy && !t.r ? (LOGO_SIZES.find(([, s]) => s === t.s)?.[0] ?? '') : '');
 export const locsOf = (it: WsItem) => Object.keys(SHAPES[it.shape].P);
 /** The spots with anything on them. */
 export const usedLocs = (it: WsItem, d: WsDesign) => locsOf(it).filter((l) => d.art[l] || d.txts[l] || d.gfx[l] || d.ros[l]);
@@ -69,6 +87,9 @@ export const designSummary = (it: WsItem, d: WsDesign, asset: (id: string) => Ws
         d.gfx[l] ? GICON[d.gfx[l]!.icon][0].toLowerCase() : '',
         d.txts[l] ? `“${d.txts[l]}”` : '',
       ].filter(Boolean);
-      return `${LOCN[l]}: ${parts.join(' + ')}${t && (t.dx || t.dy || t.s !== 100 || t.r) ? ' (adjusted)' : ''}`;
+      const size = sizeWord(t);
+      const one = LOGO_COLORS.find(([c]) => c === d.lcol?.[l])?.[1];
+      const how = [size && size !== 'Large' ? size.toLowerCase() : '', one ? `one color, ${one.toLowerCase()}` : ''].filter(Boolean).join(', ');
+      return `${LOCN[l]}: ${parts.join(' + ')}${how ? ` (${how})` : t && (t.dx || t.dy || t.s !== 100 || t.r) ? ' (adjusted)' : ''}`;
     })
     .join(' · ');

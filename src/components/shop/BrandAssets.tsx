@@ -41,7 +41,10 @@ export function useUpload(studio: StudioBrand, ws: Wholesale, onAdded?: (a: WsAs
   const upload = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
-    if (!file) return;
+    if (file) await uploadFile(file);
+  };
+  /** A file picked or dropped (the item page's Upload a New Logo box). */
+  const uploadFile = async (file: File) => {
     setBusy(true);
     setError('');
     try {
@@ -54,7 +57,7 @@ export function useUpload(studio: StudioBrand, ws: Wholesale, onAdded?: (a: WsAs
       setBusy(false);
     }
   };
-  return { upload, busy, error };
+  return { upload, uploadFile, busy, error };
 }
 
 /**

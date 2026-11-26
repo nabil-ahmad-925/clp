@@ -1,0 +1,134 @@
+/* Paste or upload your roster: a dialog over the site's header (9999). */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 560px;
+  max-width: 100%;
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  padding: 22px 24px;
+  border-radius: 14px;
+  background: #fff;
+  color: #111;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.head h2 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 19px;
+  font-weight: 800;
+  text-transform: none;
+}
+
+.head button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid #e5e5e2;
+  border-radius: 50%;
+  background: #fff;
+  color: #111;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.note {
+  margin: 0;
+  color: #444;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.area {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid #cfcfcb;
+  border-radius: 8px;
+  background: #fff;
+  color: #111;
+  font-family: ui-monospace, monospace;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.area:focus {
+  border-color: #111;
+  outline: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  color: #555;
+  font-size: 13px;
+}
+
+.upload {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border: 1.5px solid #111;
+  border-radius: 8px;
+  color: #111;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.error {
+  color: #b03a2e;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.light,
+.dark {
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.light {
+  border: 1.5px solid #111;
+  background: #fff;
+  color: #111;
+}
+
+.dark {
+  border: 0;
+  background: #111;
+  color: #fff;
+}

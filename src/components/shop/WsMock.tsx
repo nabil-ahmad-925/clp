@@ -16,6 +16,8 @@ export type SpotDesign = {
   curve?: boolean;
   gfx?: { icon: string; dx: number; dy: number; s: number; r: number; color: string } | null;
   roster?: { name: string; num: string } | null;
+  /** The logo printed in one colour ('#RRGGBB'), not as uploaded. */
+  lcol?: string;
 };
 
 /**
@@ -62,8 +64,10 @@ export default function WsMock({
   const cx = px + t.dx;
   const cy = py + t.dy;
   const aw = w0 * (word ? 2.1 : 1.8);
-  const fg = light ? '#111111' : '#FFFFFF';
-  const tcol = design.tcol || fg;
+  const ink = light ? '#111111' : '#FFFFFF';
+  // A wordmark in its one colour when it's printed in one; text keeps its own colour.
+  const fg = design.lcol || ink;
+  const tcol = design.tcol || ink;
   const text = show && design.text && !design.hideText ? design.text : '';
   const gfx = show && design.gfx ? design.gfx : null;
   const roster = show && design.roster ? design.roster : null;
@@ -87,15 +91,23 @@ export default function WsMock({
       {a && (
         <g transform={`rotate(${t.r} ${cx} ${cy})`}>
           {a.kind === 'img' && a.src ? (
-            <image href={a.src} x={cx - lw / 2} y={cy - lw / 2} width={lw} height={lw} preserveAspectRatio="xMidYMid meet" style={design.nobg ? { mixBlendMode: 'multiply' } : undefined} />
+            <>
+              {design.lcol && (
+                <filter id={`one${uid}`}>
+                  <feFlood floodColor={design.lcol} />
+                  <feComposite in2="SourceAlpha" operator="in" />
+                </filter>
+              )}
+              <image href={a.src} x={cx - lw / 2} y={cy - lw / 2} width={lw} height={lw} preserveAspectRatio="xMidYMid meet" filter={design.lcol ? `url(#one${uid})` : undefined} style={design.nobg && !design.lcol ? { mixBlendMode: 'multiply' } : undefined} />
+            </>
           ) : word ? (
             <text x={cx} y={cy} textAnchor="middle" dominantBaseline="central" fill={fg} fontFamily={WS_FONTS.block[1]} fontWeight={800} fontStyle="italic" fontSize={fs} style={{ textTransform: 'uppercase', letterSpacing: '0.02em' }}>
               {(a.word ?? '').toUpperCase()}
             </text>
           ) : (
             <>
-              <circle cx={cx} cy={cy} r={lw / 2} fill={a.bg ?? '#111111'} stroke="#FFFFFF" strokeWidth="0.6" />
-              <text x={cx} y={cy} textAnchor="middle" dominantBaseline="central" fill="#FFFFFF" fontFamily={WS_FONTS.block[1]} fontWeight={800} fontStyle="italic" fontSize={fs}>
+              <circle cx={cx} cy={cy} r={lw / 2} fill={design.lcol ?? a.bg ?? '#111111'} stroke={design.lcol ? 'none' : '#FFFFFF'} strokeWidth="0.6" />
+              <text x={cx} y={cy} textAnchor="middle" dominantBaseline="central" fill={design.lcol ? fill : '#FFFFFF'} fontFamily={WS_FONTS.block[1]} fontWeight={800} fontStyle="italic" fontSize={fs}>
                 {a.mono}
               </text>
             </>
