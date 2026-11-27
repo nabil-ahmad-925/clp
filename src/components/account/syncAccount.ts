@@ -2,10 +2,12 @@ import { cartChanged, getCart, joinAccountCart, switchCartId } from '@/content/c
 import { forgetAgreement, joinAgreement } from '@/content/expectationsAgreement';
 import { forgetSubscriptions } from '@/components/partners/subscribe/subscriptionStore';
 import { forgetFavorites, joinFavorites, loadFavorites } from '@/components/shop/favoritesSync';
+import { joinStudioDrafts } from '@/content/wsStudio';
+import { forgetStudioDrafts } from '@/content/wsStudioDrafts';
 
 /**
  * What a guest keeps in this browser (their cart, their favorites, the partner pages they subscribed to, their "I agree"
- * on the Expectations & Commitment) and the account they sign in to. Signing in joins the guest's to the account's, and
+ * on the Expectations & Commitment, their design studio drafts) and the account they sign in to. Signing in joins the guest's to the account's, and
  * from then on the account's are used (on every device). Signing out leaves them with the account and starts this
  * browser afresh, so the next person here doesn't see them.
  *
@@ -38,12 +40,13 @@ function signedOut() {
   forgetFavorites();
   forgetSubscriptions();
   forgetAgreement();
+  forgetStudioDrafts();
   writeOwner('');
   void showCart();
 }
 
 async function signedIn(userId: string) {
-  await Promise.all([joinAccountCart(), joinFavorites(), joinAgreement()]);
+  await Promise.all([joinAccountCart(), joinFavorites(), joinAgreement(), joinStudioDrafts()]);
   writeOwner(userId);
   void showCart();
 }

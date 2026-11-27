@@ -322,7 +322,7 @@ export default function ShopBulk() {
         {wsIt ? (
           <>
             <section className={s.thinBand} data-header-tone="light" />
-            <WholesaleItem key={wsIt.id} item={wsIt} all={ALL} notify={catalog.data.notify} suggestAlt={Boolean(catalog.data.suggestAlt)} shares={catalog.data.shares} studio={studio} ws={ws} loc={loc} onSent={(r) => reqs.setItems((list) => [r, ...list.filter((x) => x.id !== r.id)])} onShowRequests={() => router.push(shopHref({ view: 'bulk', reqs: '1' }))} reorderId={get('reorder')} />
+            <WholesaleItem key={wsIt.id} item={wsIt} all={ALL} notify={catalog.data.notify} suggestAlt={Boolean(catalog.data.suggestAlt)} shares={catalog.data.shares} studio={studio} ws={ws} loc={loc} onSent={(r) => reqs.setItems((list) => [r, ...list.filter((x) => x.id !== r.id)])} onShowRequests={() => router.push(shopHref({ view: 'bulk', reqs: '1' }))} reorderId={get('reorder')} studioAt={get('studio')} />
           </>
         ) : it ? (
           <BulkItemPage
