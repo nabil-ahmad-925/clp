@@ -189,3 +189,10 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* A custom project's questions from CLP and the client's answers (RequestProject). */
+.ask { border-top: 1px solid #ecebe7; padding-top: 10px; margin-top: 10px; display: grid; gap: 6px; font-size: 14px; }
+.ask p { margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
+.answer { display: grid; gap: 8px; }
+.answer textarea, .answer input { width: 100%; box-sizing: border-box; border: 1px solid #cfcdc6; border-radius: 6px; padding: 8px 10px; font: 14px 'Open Sans', sans-serif; }
+.answer button { justify-self: start; }

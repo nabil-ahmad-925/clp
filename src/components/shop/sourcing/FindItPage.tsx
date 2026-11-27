@@ -9,6 +9,10 @@ import type { StudioBrand } from '../useStudio';
 import FindItForm from './FindItForm';
 import FindingSteps, { FIND_STEPS } from './FindingSteps';
 import { useFindIt } from './useFindIt';
+import { useState } from 'react';
+import ProjectForm from './project/ProjectForm';
+import { useProject } from './project/useProject';
+import p from './project/project.module.css';
 import f from './findIt.module.css';
 
 /**
@@ -18,7 +22,11 @@ import f from './findIt.module.css';
  */
 export default function FindItPage({ studio, what, loc, onSent }: { studio: StudioBrand; what: string; loc: string; onSent: (r: BulkRequest) => void }) {
   const x = useFindIt(studio, { what, loc }, onSent);
-  const r = x.sent;
+  // Start a Custom Project (project/): the client's intake for something made from an idea, beside Find It for Me.
+  const pj = useProject(studio, { what, loc }, onSent);
+  const [tab, setTab] = useState<'find' | 'project'>('find');
+  const r = x.sent ?? pj.sent;
+  const isProject = Boolean(pj.sent);
   return (
     <>
       <section className={s.thinBand} data-header-tone="light" />
@@ -34,11 +42,15 @@ export default function FindItPage({ studio, what, loc, onSent }: { studio: Stud
           <div className={f.form}>
             <div className={f.head}>
               <span className={f.kicker}>CAN’T FIND IT?</span>
-              <h1 className={f.title}>{r ? 'We’re Finding It for You' : 'Tell Us What You Need'}</h1>
+              <h1 className={f.title}>{r ? (isProject ? 'Your Project Is With Us' : 'We’re Finding It for You') : tab === 'project' ? 'Start a Custom Project' : 'Tell Us What You Need'}</h1>
               <p className={f.lead}>
                 {r
-                  ? `Thanks. Your request ${r.ref ?? ''} for ${r.qty} × ${r.sourcing?.what ?? r.itemName} is with our sourcing team.`
-                  : 'Send a photo or a link, how many and when. We’ll find it through our makers, suppliers and the web, and send you one simple quote.'}
+                  ? isProject
+                    ? `Thanks. Your project ${r.ref ?? ''} (${r.qty} × ${r.sourcing?.what ?? r.itemName}) is with our team. We review it, ask for anything missing, then send the brief to suitable makers.${r.sourcing?.project?.nda?.wanted ? (r.sourcing.project.nda.signed ? ' Your NDA is signed.' : ' We send you our NDA to sign before anything goes to makers.') : ''}`
+                    : `Thanks. Your request ${r.ref ?? ''} for ${r.qty} × ${r.sourcing?.what ?? r.itemName} is with our sourcing team.`
+                  : tab === 'project'
+                    ? 'Have an idea, even a new invention? Tell us what it is, what it’s for and how many. We get the right information up front and send you one quote.'
+                    : 'Send a photo or a link, how many and when. We’ll find it through our makers, suppliers and the web, and send you one simple quote.'}
               </p>
             </div>
             {r ? (
@@ -56,7 +68,17 @@ export default function FindItPage({ studio, what, loc, onSent }: { studio: Stud
                 </span>
               </div>
             ) : (
-              <FindItForm x={x} />
+              <>
+                <div className={p.tabs} role="tablist" aria-label="What you need">
+                  <button type="button" role="tab" aria-selected={tab === 'find'} onClick={() => setTab('find')}>
+                    Find a Product
+                  </button>
+                  <button type="button" role="tab" aria-selected={tab === 'project'} onClick={() => setTab('project')}>
+                    Start a Custom Project
+                  </button>
+                </div>
+                {tab === 'project' ? <ProjectForm x={pj} /> : <FindItForm x={x} />}
+              </>
             )}
           </div>
           <aside className={f.aside} aria-label="How it works">

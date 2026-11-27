@@ -158,15 +158,18 @@ export default function AddYourLogo({
       )}
       {cur?.kind === 'img' && <FileCheck a={cur} />}
 
-      <div className={l.more}>
-        <span>
-          <strong>Need more?</strong>
-          <span>Text, graphics, names and numbers in the full design studio.</span>
-        </span>
-        <button type="button" onClick={() => onStudio('edit')}>
-          Design in Studio
-        </button>
-      </div>
+      {/* The full studio is for approved partners (and CLP) only: guests and members don't see it. */}
+      {studio.partner && (
+        <div className={l.more}>
+          <span>
+            <strong>Need more?</strong>
+            <span>Text, graphics, names and numbers in the full design studio.</span>
+          </span>
+          <button type="button" onClick={() => onStudio('edit')}>
+            Design in Studio
+          </button>
+        </div>
+      )}
     </div>
   );
 }

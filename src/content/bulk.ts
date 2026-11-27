@@ -189,8 +189,8 @@ export type RequestSample = {
   decidedAt?: string;
 };
 /** What a requester does with their quote request or order (My quote requests). */
-export type RequestAction = 'approve-quote' | 'ask-changes' | 'decline' | 'new-artwork' | 'approve-proof' | 'proof-changes' | 'submit-payment' | 'add-file' | 'approve-sample' | 'sample-changes' | 'approve-file-change' | 'decline-file-change' | 'authorize-fixes' | 'accept-service' | 'decline-service' | 'confirm-delivered' | 'ask-clp-make' | 'send-to-designer';
-export type RequestActionInput = { note?: string; logo?: string; link?: string; kind?: PayKind; method?: PayMethod; reference?: string; sentOn?: string; fileKey?: FileKey; name?: string; data?: string; text?: string; sampleId?: string; on?: boolean; serviceId?: string; email?: string };
+export type RequestAction = 'approve-quote' | 'ask-changes' | 'decline' | 'new-artwork' | 'approve-proof' | 'proof-changes' | 'submit-payment' | 'add-file' | 'approve-sample' | 'sample-changes' | 'approve-file-change' | 'decline-file-change' | 'authorize-fixes' | 'accept-service' | 'decline-service' | 'confirm-delivered' | 'ask-clp-make' | 'send-to-designer' | 'project-reply';
+export type RequestActionInput = { note?: string; logo?: string; link?: string; kind?: PayKind; method?: PayMethod; reference?: string; sentOn?: string; fileKey?: FileKey; name?: string; data?: string; text?: string; sampleId?: string; on?: boolean; serviceId?: string; email?: string; askId?: string };
 /** A production file category (clp-api shared/file-specs.mjs), or one CLP asked for (`ask-…`). */
 export type FileKey = 'vector' | 'png' | 'small' | `ask-${string}` | 'stitch' | 'threads' | 'inks' | 'yarns' | 'print' | 'roster' | 'mockup' | 'back' | 'logos' | 'fonts' | 'refs';
 /** What an uploaded file really is (clp-api shared/file-info.mjs): vector or raster, pixel size and DPI, too small to print well. */

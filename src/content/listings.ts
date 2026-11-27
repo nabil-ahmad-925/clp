@@ -170,6 +170,7 @@ const TITLE_SPORT = /^(Baseball (?:&|and) Softball|Basketball|Esports|Fútbol ?\
  * A listing page's heading as the hero shows it, whatever the page data's own break: up to the category's "&" on the
  * first line and the rest on the second ("Fútbol (Soccer) Dieting &", "Nutrition Nearby"); a category without one has
  * the sport on the first line ("Basketball", "Branded Activations Nearby"); one line when no sport leads it.
+ * Fútbol's Volunteering & Open Play keeps its "&" on the second line ("Fútbol (Soccer) Volunteering", "& Open Play Nearby").
  */
 export const listingTitleLines = (title: string[]) => {
   const text = title.join(' ').replace(/\s+/g, ' ').trim();
@@ -177,6 +178,7 @@ export const listingTitleLines = (title: string[]) => {
   if (!m) return [text];
   const sport = m[1].replace('Fútbol(', 'Fútbol (').replace(' and ', ' & ');
   const amp = m[2].indexOf(' & ');
+  if (amp >= 0 && sport.startsWith('Fútbol') && m[2].startsWith('Volunteering & ')) return [`${sport} ${m[2].slice(0, amp)}`, m[2].slice(amp + 1)];
   if (amp >= 0) return [`${sport} ${m[2].slice(0, amp)} &`, m[2].slice(amp + 3)];
   // No "&": the category's first word joins the sport ("Golf Branded", "Activations Nearby").
   const [first, ...rest] = m[2].split(' ');

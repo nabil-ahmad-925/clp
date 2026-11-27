@@ -18,6 +18,7 @@ import RequestReorder from './RequestReorder';
 import RequestShipping from './RequestShipping';
 import WsMock from './WsMock';
 import RequestFinding from './sourcing/RequestFinding';
+import RequestProject from './sourcing/RequestProject';
 import w from './wholesale.module.css';
 import RequestTrack from './RequestTrack';
 import RequestsLoading from './RequestsLoading';
@@ -211,6 +212,7 @@ function RequestCard({ r, item: it, partner, ws, onChange, onContact }: { r: Bul
           </div>
         )}
         <RequestFinding r={r} />
+        <RequestProject r={r} busy={Boolean(busy)} act={(action, input) => void act(action, input)} />
         <RequestCheckpoints r={r} />
         <RequestPay r={r} />
         {/* Files are asked for once it's found and quoted. */}

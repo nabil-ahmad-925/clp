@@ -1,4 +1,5 @@
 import { call } from './partnerPages';
+import type { ProjectInput } from './projectNda';
 
 /**
  * "Can't Find It?" (clp-api shared/sourcing.mjs): a client asks CLP to find something Wholesale doesn't list. It's a
@@ -16,8 +17,12 @@ export type ClientSourcing = {
   /** CLP needs a little more time to find the right match. */
   searching?: boolean;
   steps: { label: string; done: boolean }[];
+  /** A custom project (clp-api shared/project.mjs clientProject): what they gave, CLP's questions, the NDA's state. */
+  project?: ClientProject;
 };
-export type SourcingInput = { what: string; budgetMin?: number; budgetMax?: number; photo?: string; link?: string };
+export type ProjectAsk = { id: string; note: string; at: string; reply?: { text: string; link?: string; at: string } };
+export type ClientProject = Omit<ProjectInput, 'files' | 'nda'> & { files: { kind: string; name: string; url: string }[]; asks: ProjectAsk[]; nda: { wanted: boolean; signed?: boolean; signedAt?: string; signedName?: string; waiting?: boolean } };
+export type SourcingInput = { what: string; budgetMin?: number; budgetMax?: number; photo?: string; link?: string; project?: ProjectInput };
 
 /** Still being found: CLP hasn't replied with its quote yet (content/requestStatus.ts). */
 export { findingIt } from './requestStatus';
