@@ -1,0 +1,86 @@
+/* The soccer kit builder's own parts (the design's #bd18 kit rules); the shared ones are in builder.module.css. */
+.ktg{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #F0EEE9}
+.og+.ktg{margin-top:14px}
+.ktg>span{flex:1;min-width:0}
+.ktg b{display:block;font-size:14.5px}
+.ktg small{display:block;font-size:13px;color:#555;line-height:1.4}
+.kpt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpt button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px 9px;border:1.5px solid #E0DFDA;border-radius:10px;background:#fff;cursor:pointer;color:#111;min-width:0}
+.kpt button:hover{border-color:#9C9A94}
+.kpt button.on{border:2px solid #111;padding:7.5px 5.5px 8.5px;background:#FBFAF7}
+.kpt .im{width:100%;height:64px;display:flex;align-items:center;justify-content:center;border-radius:6px;background:#F4F3F0}
+.kpt .im svg{height:58px;width:auto}
+.kpt b{font-size:13px;line-height:1.25;text-align:center}
+.kpt em{font-style:normal;font-size:12px;font-weight:700;color:#14522F}
+.kpt em.up{color:#111}
+.kws{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.kw{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 10px;border:1.5px solid #E0DFDA;border-radius:8px;background:#fff;cursor:pointer;color:#111;text-align:left;font-size:13px;font-weight:600;min-width:0}
+.kw.on{border:2px solid #111;padding:5.5px 9.5px}
+.kw .dots{display:flex;flex:none}
+.kw .dots i{width:14px;height:14px;border-radius:50%;margin-left:-4px;box-shadow:0 0 0 1.5px #fff,inset 0 0 0 1px rgba(0,0,0,.2)}
+.kw .dots i:first-child{margin-left:0}
+.kw .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kzs{border:1px solid #E5E5E2;border-radius:10px;overflow:hidden}
+.kz+.kz{border-top:1px solid #F0EEE9}
+.kz.on{background:#FBFAF7}
+.kzh{display:grid;grid-template-columns:28px 86px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;background:none;cursor:pointer;text-align:left;color:#111}
+.kzh i{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
+.kzh b{font-size:14px}
+.kzh span{font-size:13px;color:#555;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kzh em{font-style:normal;font-size:13px;font-weight:700;color:#111}
+.kz .bsw{padding:2px 12px 12px}
+.klogos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.klogos button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border:1.5px solid #E0DFDA;border-radius:10px;background:#fff;cursor:pointer;color:#111;min-width:0}
+.klogos button.on{border:2px solid #111;padding:9.5px 5.5px;background:#FBFAF7}
+.klogos small{font-size:12px;color:#444;text-align:center;line-height:1.25}
+.ktw{border:1px solid #E5E5E2;border-radius:10px;overflow:hidden}
+.krt{width:100%;border-collapse:collapse;font-size:13.5px}
+.krt th{font-size:12px;text-align:left;font-weight:700;color:#444;padding:8px 6px;background:#F7F6F3}
+.krt td{padding:4px 4px;vertical-align:middle}
+.krt tr+tr td{border-top:1px solid #F0EEE9}
+.krt tr.msg td{border-top:0;padding:0 4px 6px}
+.krt td.n{width:22px;text-align:center;color:#555;font-size:12px}
+.krt td.c{text-align:center;width:34px}
+.krt td.c input{width:17px;height:17px;accent-color:#111}
+.krt input:not([type=checkbox]),.krt select{width:100%;height:34px;border:1.5px solid #CFCFCB;border-radius:6px;padding:0 7px;font:600 13.5px 'Open Sans',sans-serif;color:#111;background:#fff;box-sizing:border-box;min-width:0}
+.krt td:nth-child(3){width:58px}
+.krt td:nth-child(4){width:74px}
+.krt .bad{border-color:#B3261E!important;background:#FDF3F2!important}
+.krt .warn{border-color:#B07A12!important}
+.krt tr.pv td.n{color:#111;font-weight:800}
+.krt td.a{white-space:nowrap;width:64px;text-align:right}
+.krt td.a button{width:28px;height:28px;border:0;border-radius:6px;background:none;cursor:pointer;color:#444;font-size:18px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.krt td.a button:hover{background:#F4F3F0;color:#111}
+.krt .msg span{font-size:12.5px;font-weight:600}
+.krt .msg .r{color:#8C1D13}
+.krt .msg .w{color:#6B4A07}
+.kra{display:flex;gap:8px;margin-top:10px}
+.kra .btn2{height:38px;font-size:14px;padding:0 14px}
+.kpaste{margin-top:10px;padding:12px;border-radius:10px;background:#F7F6F3}
+.kpaste label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+.kpaste textarea{width:100%;box-sizing:border-box;border:1.5px solid #CFCFCB;border-radius:8px;padding:8px 10px;font:14px 'Open Sans',sans-serif;resize:vertical}
+.kgk{position:absolute;right:20px;top:18px;width:140px;padding:10px 10px 8px;border-radius:12px;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.12);text-align:center}
+.kgk b{display:block;font-size:12.5px;margin-bottom:2px}
+.kgk svg{width:100%;height:auto;display:block}
+.kgk span{display:block;font-size:12px;font-weight:600;color:#14522F;margin-top:2px}
+.kgk.w span{color:#8C1D13}
+.kpp{position:absolute;left:20px;top:18px;display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:#333;max-width:220px}
+.kpp select{height:36px;border-radius:8px;border:1.5px solid #CFCFCB;background:#fff;padding:0 8px;font:600 13.5px 'Open Sans',sans-serif;color:#111;max-width:220px}
+.krv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.krv>div{border-radius:10px;background:#F4F3F0;padding:6px 6px 4px;text-align:center}
+.krv svg{width:100%;height:auto;display:block}
+.krv span{font-size:12px;font-weight:700;color:#444}
+.kgk,.kpp,.lin{z-index:6}
+.kw .t{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2;overflow-wrap:anywhere}
+.v17sw{width:40px;height:22px;border-radius:11px;border:0;background:#8D877C;position:relative;cursor:pointer;padding:0;flex:none;vertical-align:middle}
+.v17sw i{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.v17sw.on{background:#1E6B3F}
+.v17sw.on i{left:21px}
+.v17sw:focus-visible{outline:2px solid #2D6BFF;outline-offset:2px}
+.klogos img{width:40px;height:40px;object-fit:contain}
+@media (max-width:760px){.kgk{width:96px;right:10px;top:10px}.kpp{left:10px;top:10px;max-width:150px}.kpp select{max-width:150px}}
+.kup{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid #E5E5E2;border-radius:10px;background:#fff}
+.kup img{width:72px;height:72px;flex:none;object-fit:contain;border-radius:8px;background:#F4F3F0}
+.kup b{display:block;font-size:14px;overflow-wrap:anywhere}
+.kup small{display:block;font-size:13px;color:#555}
+.kacts{display:flex;gap:14px;margin-top:6px;font-size:13.5px}

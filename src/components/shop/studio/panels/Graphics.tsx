@@ -1,5 +1,6 @@
 'use client';
 
+import { shown } from '../engine/shown';
 import { useState } from 'react';
 import { cx } from '../cx';
 import { addGfx, type Ctx } from '../actions';
@@ -11,7 +12,7 @@ export default function Graphics({ c }: { c: Ctx }) {
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('All');
   const k = q.toLowerCase().trim();
-  const list = lib.graphics.filter((g) => (cat === 'All' || g.c === cat) && (!k || `${g.n} ${g.c} ${g.tags}`.toLowerCase().includes(k)));
+  const list = shown(lib).graphics.filter((g) => (cat === 'All' || g.c === cat) && (!k || `${g.n} ${g.c} ${g.tags}`.toLowerCase().includes(k)));
   return (
     <>
       <h4>Graphics</h4>

@@ -1,5 +1,8 @@
 'use client';
 
+import { shown } from '../engine/shown';
+import LicenseCode from './LicenseCode';
+import { brandFonts } from '../brandFonts';
 import { AssetMark } from '../../WsMock';
 import { cx } from '../cx';
 import { addArt, addLicensed, setSel, type Ctx } from '../actions';
@@ -22,7 +25,10 @@ function LicensedTile({ c, l }: { c: Ctx; l: Licensed }) {
       aria-label={`${no ? 'Not available on this product: ' : 'Add '}${l.n}`}
       onClick={() => (no ? c.toast(`${l.n} isn’t licensed for ${c.data.areas.type.toLowerCase()}`) : addLicensed(c, l.id))}
     >
-      {l.t === 'badge' ? (
+      {l.src ? (
+        // eslint-disable-next-line @next/next/no-img-element -- the licensed artwork CLP uploaded
+        <img src={l.src} alt="" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
+      ) : l.t === 'badge' ? (
         <span style={{ width: 52, height: 52, borderRadius: '50%', background: l.bg, color: '#fff', display: 'grid', placeItems: 'center', font: 'italic 800 13px Montserrat,sans-serif' }}>{l.w}</span>
       ) : (
         <span style={{ font: 'italic 800 13px Montserrat,sans-serif' }}>{l.w}</span>
@@ -34,7 +40,7 @@ function LicensedTile({ c, l }: { c: Ctx; l: Licensed }) {
 
 export default function Brand({ c }: { c: Ctx }) {
   const kit = c.brand.kit;
-  const fonts = kit.fonts.filter((n) => c.data.library.fonts.some((f) => f.id === n));
+  const fonts = brandFonts(kit.fonts).filter((n) => shown(c.data.library).fonts.some((f) => f.id === n));
   const sel = c.st.sel;
   const logos = c.ws.assets.filter((a) => a.kind !== 'img' || a.status !== 'review');
   return (
@@ -83,6 +89,7 @@ export default function Brand({ c }: { c: Ctx }) {
           </div>
         </>
       )}
+      {c.brand.partner && <LicenseCode />}
       <p className={cx('d3sm')}>Only art you’re allowed to use shows here. Its rules (products, methods, size, placement) are checked live in Print check, and royalties are added to the price.</p>
     </>
   );

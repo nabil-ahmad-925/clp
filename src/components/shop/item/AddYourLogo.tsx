@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type DragEvent } from 'react';
+import { useState, type ChangeEvent, type DragEvent } from 'react';
 import { LOCN, money, type WsAsset, type WsItem } from '@/content/wholesale';
 import { ACCEPT, AssetChip, AssetStatus, useUpload } from '../BrandAssets';
 import type { StudioBrand } from '../useStudio';
@@ -63,6 +63,16 @@ export default function AddYourLogo({
     if (!ACCEPT.split(',').includes(file.type)) return setTypeError(`“${file.name}” isn’t a PNG, JPG, WebP or SVG. Save it as one of those and drop it again.`);
     setTypeError('');
     void uploadFile(file);
+  };
+  // Browsing checks the type the same way (the file picker's filter can be switched to All Files).
+  const browse = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file && !ACCEPT.split(',').includes(file.type)) {
+      e.target.value = '';
+      return setTypeError(`“${file.name}” isn’t a PNG, JPG, WebP or SVG. Save it as one of those and pick it again.`);
+    }
+    setTypeError('');
+    void upload(e);
   };
   const priceOf = (s: string) => (!showPrice ? '' : s === first ? 'Included' : used.includes(s) ? `+${extra}/ea` : `Add for +${extra}/ea`);
 
@@ -130,7 +140,7 @@ export default function AddYourLogo({
         onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setDrag(false)}
         onDrop={drop}
       >
-        <input type="file" accept={ACCEPT} hidden disabled={busy} onChange={(e) => (setTypeError(''), upload(e))} />
+        <input type="file" accept={ACCEPT} hidden disabled={busy} onChange={browse} />
         <span className={l.dropIcon} aria-hidden>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 16V5M7 10l5-5 5 5M5 19h14" />

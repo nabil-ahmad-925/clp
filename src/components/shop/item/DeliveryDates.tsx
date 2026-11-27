@@ -27,7 +27,7 @@ function useLeft(until: Date | null) {
 }
 
 /** Ordering after today's cut-off would miss the in-hands date: the cut-off to beat (else null). */
-function cutoffToKeep(item: WsItem, zip: string, inHands: string, p: DeliveryPlan) {
+function cutoffToKeep(item: WsItem & { measure?: number }, zip: string, inHands: string, p: DeliveryPlan) {
   const v = verdictOf(p, inHands);
   if (v.k !== 'ok' && v.k !== 'tight') return null;
   const cut = cutoffToday();
@@ -50,7 +50,8 @@ export default function DeliveryDates({
   inHandsError,
   pieces,
 }: {
-  item: WsItem;
+  /** With made to measure's collection window (`measure`, business days) when it has one. */
+  item: WsItem & { measure?: number };
   /** Deliver To (useDeliveryAddress): its fields and the in-hands date make one form. */
   address: DeliveryAddressState;
   /** The address's ZIP (or the shop's place) the dates are for. */
@@ -105,6 +106,7 @@ function Plan({ item, p, zip, inHands }: { item: WsItem; p: DeliveryPlan; zip: s
   const v = verdictOf(p, inHands);
   const arrive = longDay(p.arrives[1]);
   const steps: [string, string, string, string][] = [
+    ...(p.measured ? [['Measurements', `In by ${longDay(p.measured)}`, 'Each person measures from their private link', ''] as [string, string, string, string]] : []),
     ['Proof', p.proofBy ? `Approve by ${longDay(p.proofBy)}` : 'Not needed', p.proofBy ? 'Free digital proof' : 'Nothing to decorate', p.proofBy ? 'k' : ''],
     ['Production', range(p.make), item.stock === 'in' ? `${item.deco[0] ?? 'Packed'} · from stock` : `Made to order${item.deco[0] ? ` · ${item.deco[0]}` : ''}`, ''],
     ['Ships', range(p.ships), item.src === 'direct' ? 'from our maker' : 'from the warehouse', ''],

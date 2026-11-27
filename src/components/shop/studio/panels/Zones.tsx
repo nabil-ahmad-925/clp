@@ -29,6 +29,9 @@ function HexInput({ c, z, value }: { c: Ctx; z: Zone; value: string }) {
 export default function Zones({ c }: { c: Ctx }) {
   const cur = c.st.tpl!;
   const lib = c.data.library;
+  // CLP's own template names its zones (Design library); the design's say Primary, Secondary, Accent, Trim.
+  const names = lib.templates.find((t) => t.id === cur.tid)?.zones;
+  const zn = (z: (typeof ZONES)[number]) => names?.[ZONES.indexOf(z)] || z;
   const way = (i: number) => {
     const w = lib.colorways[i];
     c.st.edit((d) => Object.keys(d.els).forEach((k) => (d.els[k] = d.els[k].map((e) => (e.k === 'tpl' && e.z ? { ...e, fill: w.zones[e.z] } : e)))));
@@ -53,7 +56,7 @@ export default function Zones({ c }: { c: Ctx }) {
       {ZONES.map((z) => (
         <div key={z} className={cx('d3zone')}>
           <div className={cx('d3zh')}>
-            <b>{z}</b>
+            <b>{zn(z)}</b>
             <HexInput key={cur.cols[z]} c={c} z={z} value={cur.cols[z]} />
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -65,7 +68,7 @@ export default function Zones({ c }: { c: Ctx }) {
         </div>
       ))}
       <div className={cx('d2sub')}>Pattern scale</div>
-      <Seg list={lib.scales} cur={String(cur.p)} pick={(p) => applyTemplate(c, cur.t, +p, cur.cols)} />
+      <Seg list={lib.scales} cur={String(cur.p)} pick={(p) => applyTemplate(c, cur.t, +p, cur.cols, cur.tid)} />
       <p className={cx('d3sm')}>Each zone is its own locked layer on every panel, so the print file stays layered.</p>
       <button type="button" className={cx('d3btn l w')} style={{ marginTop: 12 }} onClick={() => (removeTemplate(c), c.toast('Template removed · undo brings it back'))}>
         Remove Template

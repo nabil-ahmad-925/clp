@@ -1,4 +1,5 @@
 import catalog from './data/bulkCatalog.json';
+import { licenseCodes } from './wsLicenses';
 import { cartId } from './cart';
 import { PartnerApiError, call, read, retryBusy } from './partnerPages';
 import { partnerCall } from './partnerSession';
@@ -266,7 +267,8 @@ export const guestRequestAction = (id: string, action: RequestAction, input: Req
 /** A signed-in partner's designs, quote requests and orders. */
 // A read: tried again while the API is busy (its Lambdas turn parallel calls away), like the guest's.
 export const myDesigns = () => retryBusy(() => partnerCall<{ items: BulkRequest[] }>('/my/designs')).then((r) => r.items);
-export const createDesign = (input: BulkInput) => partnerCall<{ item: BulkRequest }>('/my/designs', { method: 'POST', body: JSON.stringify(input) }).then((r) => r.item);
+// The invite codes they entered go along: the API checks licensed art in the design against them (content/wsLicenses.ts).
+export const createDesign = (input: BulkInput) => partnerCall<{ item: BulkRequest }>('/my/designs', { method: 'POST', body: JSON.stringify({ ...input, licenseCodes: licenseCodes() }) }).then((r) => r.item);
 export const updateDesign = (id: string, input: BulkInput) =>
   partnerCall<{ item: BulkRequest }>(`/my/designs/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(input) }).then((r) => r.item);
 /** A partner approves or declines their quote, asks for changes, or sends new artwork. */

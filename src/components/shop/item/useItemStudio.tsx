@@ -21,9 +21,10 @@ import type { Wholesale } from '../wholesaleStore';
 const TOOL: Record<string, Tool | 'auto'> = { edit: 'auto', text: 'text', gfx: 'graphics', roster: 'roster', upload: 'uploads', brand: 'brand', templates: 'layouts', layers: 'auto', check: 'auto' };
 const NEXT = { use: 'Your studio design is on this page. Pick sizes, then request a quote.', quote: 'Your studio design is ready. Check the sizes and delivery details, then request your quote.' };
 
-type In = { item: WsItem; all: WsItem[]; ws: Wholesale; brand: StudioBrand; save: StudioSave; color: string; sizes: string[]; typed: Record<string, string>; setQty: (q: Record<string, string>) => void; studioAt: string };
+/** `blocked`: the item is made in its product builder (or quote only), or that isn't known yet: no studio. */
+type In = { item: WsItem; all: WsItem[]; ws: Wholesale; brand: StudioBrand; save: StudioSave; color: string; sizes: string[]; typed: Record<string, string>; setQty: (q: Record<string, string>) => void; studioAt: string; blocked: boolean };
 
-export function useItemStudio({ item, all, ws, brand, save, color, sizes, typed, setQty, studioAt }: In) {
+export function useItemStudio({ item, all, ws, brand, save, color, sizes, typed, setQty, studioAt, blocked }: In) {
   const router = useRouter();
   const [open, setOpen] = useState<false | Tool | 'auto'>(studioAt ? 'auto' : false);
   const [next, setNext] = useState('');
@@ -42,7 +43,7 @@ export function useItemStudio({ item, all, ws, brand, save, color, sizes, typed,
     setTimeout(() => document.getElementById('ws-quote')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
   };
   const to = (itemId: string, key: string) => router.push(shopHref({ view: 'bulk', item: itemId, studio: key || '1' }));
-  const node = open ? (
+  const node = open && !blocked ? (
     <Studio
       item={item}
       all={all}

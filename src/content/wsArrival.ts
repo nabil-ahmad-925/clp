@@ -137,9 +137,10 @@ const peakAdd = (d: Date) => {
   return md >= '11-20' && md <= '12-24' ? 1 : 0;
 };
 
-type Routed = Pick<WsItem, 'lead' | 'stock' | 'src' | 'back' | 'deco'>;
+/** `measure`: made to measure's collection window, business days people have to measure before the proof (none: 0). */
+type Routed = Pick<WsItem, 'lead' | 'stock' | 'src' | 'back' | 'deco'> & { measure?: number };
 /** The dates for one order of it: proof (none for an undecorated item), production, shipping and arrival, each [earliest, latest]. */
-export type DeliveryPlan = { start: Date; proofBy: Date | null; make: [Date, Date]; ships: [Date, Date]; arrives: [Date, Date]; ground: [number, number] };
+export type DeliveryPlan = { start: Date; /** Made to measure: the day measurements are in. */ measured: Date | null; proofBy: Date | null; make: [Date, Date]; ships: [Date, Date]; arrives: [Date, Date]; ground: [number, number] };
 
 export function planOf(item: Routed, place: string, now = new Date()): DeliveryPlan | null {
   const lead = leadDays(item.lead);
@@ -150,6 +151,9 @@ export function planOf(item: Routed, place: string, now = new Date()): DeliveryP
     const back = onOrAfter(fromIso(item.back));
     if (back > start) start = back;
   }
+  // Made to measure: everyone's measurements first (the design's dlPlan 'meas' leg), then the proof.
+  const measured = item.measure ? addBusinessDays(start, item.measure) : null;
+  if (measured) start = measured;
   const proofBy = item.deco.length ? addBusinessDays(start, PROOF_DAYS) : null;
   const from = proofBy ?? start;
   let ground = groundDays(place);
@@ -157,6 +161,7 @@ export function planOf(item: Routed, place: string, now = new Date()): DeliveryP
   const ships: [Date, Date] = [addBusinessDays(from, lead[0]), addBusinessDays(from, lead[1])];
   return {
     start,
+    measured,
     proofBy,
     make: [addBusinessDays(from, 1), ships[1]],
     ships,

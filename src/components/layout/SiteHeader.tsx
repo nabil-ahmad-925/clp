@@ -64,7 +64,7 @@ export default function SiteHeader() {
 
   return (
     <>
-      <header id="site-header" className={[styles.header, styles[variant], dark && styles.dark, menuOpen && styles.menuOpen].filter(Boolean).join(' ')}>
+      <header id="site-header" className={[styles.header, styles[variant], dark && styles.dark, menuOpen && styles.menuOpen, brand?.shop && styles.aligned].filter(Boolean).join(' ')}>
         <div className={styles.inner}>
           <div className={styles.brandGroup}>
             <Link href="/" className={styles.logo} aria-label={site.name}>

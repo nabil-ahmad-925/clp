@@ -1,0 +1,25 @@
+/* Favorites lists (the design's 4 · "Favorites become lists": .fv-pop, .fv-h, .fv-l, .fv-n, .fv-f, #toast .tv). */
+/* Over the site header (9999) and Quick Look (10000), as the design's sits over its own pages. */
+.pop { position: fixed; z-index: 10001; width: 300px; max-width: calc(100vw - 24px); background: #fff; border-radius: 12px; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.24); border: 1px solid #e5e5e2; font-family: 'Open Sans', sans-serif; color: #111; text-align: left; }
+.h { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 8px; }
+.h b { font: 800 17px Montserrat, sans-serif; }
+.h button { width: 32px; height: 32px; border-radius: 50%; border: 0; background: none; font-size: 22px; line-height: 1; cursor: pointer; color: #111; }
+.h button:hover { background: #f0eee9; }
+.l { max-height: 240px; overflow: auto; padding: 0 8px; }
+.l label { display: flex; align-items: center; gap: 12px; padding: 10px 8px; border-radius: 8px; cursor: pointer; font-size: 15px; }
+.l label:hover { background: #f7f6f3; }
+.l input { width: 18px; height: 18px; margin: 0; accent-color: #111; flex: none; }
+.l label span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.l label small { color: #555; font-size: 13px; }
+.n { padding: 6px 16px 0; }
+.n > button { border: 0; background: none; padding: 8px 0; font: 700 15px 'Open Sans', sans-serif; color: #111; cursor: pointer; }
+.n > button:hover { color: #73592a; }
+.n form { display: flex; gap: 8px; padding: 4px 0; }
+.n input { flex: 1; min-width: 0; height: 40px; border-radius: 8px; border: 1.5px solid #cfcfcb; padding: 0 12px; font: 400 15px 'Open Sans', sans-serif; color: #111; background: #fff; }
+.n input:focus { outline: 0; border-color: #111; box-shadow: 0 0 0 3px rgba(220, 189, 125, 0.55); }
+.n form button { height: 40px; padding: 0 14px; border-radius: 8px; border: 0; background: #111; color: #fff; font: 700 14px 'Open Sans', sans-serif; cursor: pointer; }
+.f { display: flex; justify-content: flex-end; padding: 12px 16px 14px; margin-top: 8px; border-top: 1px solid #ecebe7; }
+.f button { height: 40px; padding: 0 22px; border-radius: 6px; border: 0; background: #111; color: #fff; font: 700 15px 'Open Sans', sans-serif; cursor: pointer; }
+/* The design's .toast (bottom centre, ink) with its action (#toast .tv). */
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 10002; max-width: calc(100vw - 32px); background: #111; color: #fff; padding: 10px 16px; border-radius: 10px; font: 600 13px 'Open Sans', sans-serif; }
+.toast a, .toast button { margin-left: 12px; border: 0; background: none; padding: 0; color: #dcbd7d; font: 700 13px 'Open Sans', sans-serif; text-decoration: none; cursor: pointer; }

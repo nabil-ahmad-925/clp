@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { WsItem } from '@/content/wholesale';
+import { accountReady } from '../../account/syncAccount';
 import { deleteStudioDesign, myStudioDesign, myStudioDesigns, saveStudioDesign, type StudioDoc, type StudioRow } from '@/content/wsStudio';
 import { dropLocalDraft, keepLocalDraft, localDraft, localDrafts, onLocalDrafts } from '@/content/wsStudioDrafts';
 import type { SavedDraft } from './actions';
@@ -34,11 +35,22 @@ export function useStudioSave(item: WsItem, partner: boolean, want = '') {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const flight = useRef<Promise<void> | null>(null);
 
-  // A partner's saved design for this item (the latest), loaded once.
+  // Signed in after the page opened (or the session was read a moment late): the guest's copy is joined to the account
+  // by sign-in, and the account's is loaded below.
+  const [mode, setMode] = useState(partner);
+  if (mode !== partner) {
+    setMode(partner);
+    setDoc(partner ? null : localDraft(item.id));
+    setSaved(partner ? 0 : (localDraft(item.id)?.updated ?? 0));
+    setLoading(partner);
+  }
+
+  // A partner's saved design for this item (the latest), loaded once sign-in has joined a guest's drafts.
   useEffect(() => {
     if (!partner) return;
     let live = true;
-    (want ? Promise.resolve({ items: [{ id: want, updatedAt: '' }] }) : myStudioDesigns('', item.id))
+    accountReady()
+      .then(() => (want ? { items: [{ id: want, updatedAt: '' }] } : myStudioDesigns('', item.id)))
       .then(async (r) => {
         const row = r.items[0];
         if (!row || !live) return;
@@ -102,7 +114,17 @@ export function useStudioSave(item: WsItem, partner: boolean, want = '') {
     timer.current = null;
     await push();
   }, [push]);
-  useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
+  // Leaving with a change still waiting (the studio closed, the page hidden): send it now instead of dropping it.
+  useEffect(() => {
+    const out = () => {
+      if (!timer.current) return;
+      clearTimeout(timer.current);
+      timer.current = null;
+      void push();
+    };
+    window.addEventListener('pagehide', out);
+    return () => (window.removeEventListener('pagehide', out), out());
+  }, [push]);
 
   const refresh = useCallback(() => {
     if (!partner) return;

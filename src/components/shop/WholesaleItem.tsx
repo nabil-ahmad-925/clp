@@ -24,11 +24,11 @@ import {
   type WsItem,
 } from '@/content/wholesale';
 import { mockupPng } from './Mockup';
-import { SaveModal } from './WholesaleCard';
+import { useSaveTo } from './favorites/useSaveTo';
+import FavToast from './favorites/favToast';
 import WholesaleStudio from './WholesaleStudio';
 import { useDeliveryAddress } from './useDeliveryAddress';
 import { guestImage, preloadGuestImage } from './guestUploads';
-import { FabricSwatch } from './WsPhotos';
 import NotifyBack from './NotifyBack';
 import SimilarInStock from './SimilarInStock';
 import { ConditionNote } from './WsDetails';
@@ -46,6 +46,15 @@ import { useReorder } from './item/useReorder';
 import { useItemStudio } from './item/useItemStudio';
 import SentBox from './item/SentBox';
 import StudioCard from './item/StudioCard';
+import ColorStep from './item/ColorStep';
+import SpecsStep from './item/specs/SpecsStep';
+import { useItemSpecs } from './item/specs/useItemSpecs';
+import DesignStep from './item/DesignStep';
+import QuoteBox from './item/QuoteBox';
+import BuilderGallery from './item/BuilderGallery';
+import BuilderPrice from './item/BuilderPrice';
+import { useItemBuilder } from './item/useItemBuilder';
+import { builderPayload } from './item/builderPayload';
 import { quoteButton } from './item/quoteButton';
 import { useStudioPrice } from './item/useStudioPrice';
 import { studioPayload, studioUsed } from './item/studioPayload';
@@ -129,7 +138,7 @@ export default function WholesaleItem({
   const [contact, setContact] = useState({ name: studio.user?.name ?? '', organization: '', email: studio.user?.email ?? '', inHands: '' });
   // Where it goes: the full address (a signed-in client's saved ones, or a new one), started from the shop's place.
   const delivery = useDeliveryAddress(Boolean(studio.user), shipTo);
-  const [saving, setSaving] = useState(false);
+  const saveTo = useSaveTo(ws, item);
   const [busy, setBusy] = useState<BulkKind | ''>('');
   const [error, setError] = useState('');
   const [inHandsError, setInHandsError] = useState('');
@@ -172,7 +181,11 @@ export default function WholesaleItem({
   const sizes = item.sizes.length ? item.sizes : ['Qty'];
   // The design studio's design (this browser's for a guest, the account's for a partner) and the studio itself.
   const studioSave = useStudioSave(item, partner, studioAt === '1' ? '' : studioAt);
-  const studioUi = useItemStudio({ item, all, ws, brand: studio, save: studioSave, color, sizes, typed, setQty, studioAt });
+  // Its product builder when CLP gave it one (item/useItemBuilder.tsx): the builder, not the studio or a logo.
+  const bld = useItemBuilder({ item, brand: studio, setQty, studioAt });
+  // Build to Your Specs (item/specs): an item made from scratch replaces Item Color with its spec options (never with a builder).
+  const specsUi = useItemSpecs(bld.data && !bld.on ? bld.data.specs : undefined);
+  const studioUi = useItemStudio({ item, all, ws, brand: studio, save: studioSave, color, sizes, typed, setQty, studioAt, blocked: bld.data ? bld.mode !== 'studio' : !bld.failed });
   // In use, the studio design is what's sent (the simple logo below isn't).
   const designed = studioUi.inUse && studioUsed(studioSave.doc);
   // A size not offered in the picked color counts for nothing.
@@ -181,8 +194,9 @@ export default function WholesaleItem({
   const enough = total >= item.min;
   const inColor = availFor(item, color);
   const over = item.stock === 'in' && total > inColor;
-  const used = designed ? [] : usedLocs(item, design);
-  const uniq = designed ? [] : [...new Set(locs.map((l) => design.art[l]).filter(Boolean))].map((id) => ws.asset(id)).filter((a): a is WsAsset => Boolean(a));
+  const simple = !designed && bld.mode === 'studio';
+  const used = simple ? usedLocs(item, design) : [];
+  const uniq = !simple ? [] : [...new Set(locs.map((l) => design.art[l]).filter(Boolean))].map((id) => ws.asset(id)).filter((a): a is WsAsset => Boolean(a));
   // A guest's artwork starts uploading as soon as it's on the design: Request a quote then waits for little or nothing.
   const pending = uniq.filter((a) => a.kind === 'img' && a.src).map((a) => a.src!).join('|');
   useEffect(() => {
@@ -194,12 +208,12 @@ export default function WholesaleItem({
   // Each print spot used counts (the same logo front and back is two spots, as the spot cards price it).
   // A studio design is priced by the studio's rule (its spots, names & numbers, setup, design help).
   const studioPrice = useStudioPrice(item, studioSave.doc, total, designed);
-  const amount = (studioPrice ? studioPrice.total : amountOf(item, total, Math.max(1, used.length))) + extrasOf(item, color, qty, answers);
+  const amount = (bld.price ? bld.price.grand : studioPrice ? studioPrice.total : amountOf(item, total, Math.max(1, used.length))) + extrasOf(item, color, qty, answers) + specsUi.each * total;
   const missing = optionMissing(item, answers);
   // Where it goes (the delivery address's ZIP, else the shop's place) and when it'd arrive there.
   const savedAddress = delivery.book?.addresses.find((x) => x.id === delivery.choice);
   const zip = (savedAddress ?? delivery.draft).postalCode || zipOf(shipTo);
-  const about = aboutWords(planOf(item, zip));
+  const about = aboutWords(planOf({ ...item, measure: bld.measureDays }, zip));
   const counts = [palette.length > 1 ? `${palette.length} colors` : '', item.sizes.length > 1 ? `${item.sizes.length} sizes` : ''].filter(Boolean).join(' · ');
   // The cards' source line, as the design's kicker ("NIKE · NAME BRAND", "DISTRIBUTOR PARTNER · IN STOCK" only while it is).
   const tagLine = sourceLine(item).toUpperCase();
@@ -222,7 +236,9 @@ export default function WholesaleItem({
 
   // The checks before sending, as the board's box shows them.
   const checks: [string, string, string, string][] = [];
-  if (designed && !uniq.length) checks.push(['✓', '#1E7A45', 'Designed in the studio', 'Your studio design and its mockups go with the request. We send a proof before anything is made.']);
+  if (bld.used) checks.push(['✓', '#1E7A45', 'Designed in the builder', 'Your design, its front and back pictures and the sizes go with the request. We send a proof before anything is made.']);
+  else if (bld.mode === 'quote') checks.push(['✓', '#1E7A45', 'Quote only', 'Our team designs it with you after your request.']);
+  else if (designed && !uniq.length) checks.push(['✓', '#1E7A45', 'Designed in the studio', 'Your studio design and its mockups go with the request. We send a proof before anything is made.']);
   else if (!uniq.length) checks.push(['!', '#999999', 'Choose artwork', 'Pick a logo from your brand assets or upload a file.']);
   else if (pend.length) checks.push(['!', '#B03A2E', `${pend.map((a) => a.name).join(', ')} needs approval`, 'New artwork gets a quick check from our team, usually within 1 business day. Send your quote request now and we check it with it.']);
   else checks.push(['✓', '#1E7A45', 'Artwork approved', `${uniq.map((a) => a.name).join(', ')} · ${used.length} ${used.length === 1 ? 'print spot' : 'print spots'}`]);
@@ -236,6 +252,8 @@ export default function WholesaleItem({
     setError('');
     if (!enough) return setError(`Add at least ${item.min} pieces.`);
     if (missing) return setError(`Answer ${missing} first.`);
+    const specsMissing = specsUi.check();
+    if (specsMissing) return setError(specsMissing);
     if (!partner && (!contact.name.trim() || !EMAIL.test(contact.email.trim()))) return setError('Enter your name and a valid email for the quote.');
     const address = kind === 'saved' ? null : delivery.check();
     if (kind !== 'saved' && !address) return setError('Enter the full delivery address with its ZIP code.');
@@ -261,20 +279,27 @@ export default function WholesaleItem({
           return '';
         }
       };
-      const shots = used.length ? used : designed ? [] : [loc];
-      const [urls, pics, sp] = await Promise.all([Promise.all(imgs.map((a) => guestImage(a.src!))), Promise.all(shots.map(picture)), studioPayload(item, studioSave.doc, partner, ws.asset)]);
+      const shots = used.length ? used : simple ? [loc] : [];
+      const [urls, pics, sp, bp] = await Promise.all([
+        Promise.all(imgs.map((a) => guestImage(a.src!))),
+        Promise.all(shots.map(picture)),
+        designed ? studioPayload(item, studioSave.doc, partner, ws.asset) : null,
+        bld.used && bld.data && bld.save.doc ? builderPayload(item, bld.data, bld.save.doc, partner) : null,
+      ]);
       const logo = urls[0] ?? '';
       // The first spot's mockup is the request's picture; every spot's goes with its print spot for CLP and the maker.
-      const mockup = pics.find(Boolean) ?? sp?.mockups[0]?.url ?? '';
+      const mockup = pics.find(Boolean) ?? sp?.mockups[0]?.url ?? bp?.mockups[0]?.url ?? '';
       const fileOf = new Map(imgs.map((a, i) => [a.id, urls[i] ?? '']));
       const placements = used.length ? placementsOf(item, design, ws.asset, (id) => fileOf.get(id) ?? '', Object.fromEntries(shots.map((l, i) => [l, pics[i]]))) : null;
       const sizeLine = sizes.filter((z) => Number(qty[z]) > 0).map((z) => (z === 'Qty' ? `${qty[z]}` : `${z} ${qty[z]}`)).join(' · ');
       const colorName = palette.find(([c]) => c === color)?.[1] ?? color;
       const brief = [
-        `${item.name} (${item.brand}) · ${colorName} · ${total} pieces${sizeLine && sizes.length > 1 ? ` (${sizeLine})` : ''}`,
+        `${item.name} (${item.brand}) · ${bp || specsUi.specs ? '' : `${colorName} · `}${total} pieces${sizeLine && sizes.length > 1 ? ` (${sizeLine})` : ''}`,
         ro.ref ? `Reorder of ${ro.ref} (started from that order’s art and sizes)` : '',
         sp ? sp.line : '',
-        used.length || !sp ? `Design: ${designSummary(item, design, ws.asset, players.length) || 'no artwork yet'}` : '',
+        bp ? bp.line : '',
+        specsUi.specs ? specsUi.line() : '',
+        used.length || (!sp && !bp) ? `Design: ${designSummary(item, design, ws.asset, players.length) || 'no artwork yet'}` : '',
         Object.keys(design.ros).some((l) => design.ros[l]) ? `Names & numbers: ${players.map((p) => `${p.name} ${p.num}`).join(', ')}` : '',
         optionsText(item, answers) ? `Options: ${optionsText(item, answers)}` : '',
         noPrice ? `Price on request (${item.deco[0]})` : `${kind === 'order' ? 'Order' : 'Estimate'}: ${money(amount)} (${money(amount / total)}/ea, ${item.deco[0]})`,
@@ -292,7 +317,7 @@ export default function WholesaleItem({
         mode: 'design' as const,
         brief: brief.slice(0, 2000),
         // The API keeps a design as plain settings: here the item colour, the uploaded logo, the Wholesale item and its spots.
-        design: { base: /^#[0-9A-Fa-f]{6}$/.test(color) ? color : '#111111', logo, logoOn: Boolean(logo), wholesaleItem: item.id, ...(placements ? { placements } : {}), ...(sp ? { studio: sp.studio, studioMockups: sp.mockups } : {}) } as unknown as StudioDesign,
+        design: { base: /^#[0-9A-Fa-f]{6}$/.test(color) ? color : '#111111', logo, logoOn: Boolean(logo), wholesaleItem: item.id, ...(placements ? { placements } : {}), ...(sp ? { studio: sp.studio, studioMockups: sp.mockups } : {}), ...(bp ? { builder: bp.builder, builderMockups: bp.mockups } : {}), ...(specsUi.specs ? { specs: specsUi.payload() } : {}) } as unknown as StudioDesign,
         mockup,
         ...(partner
           ? address
@@ -332,8 +357,17 @@ export default function WholesaleItem({
   };
 
   // The box's one button: Request a Quote (everyone), ready once the minimum is in.
-  const quote = quoteButton(item, { enough, partner, art: uniq.length > 0 || designed, pending: pend.length > 0, over });
+  const quote = quoteButton(item, { enough, partner, art: uniq.length > 0 || designed || bld.used || bld.mode === 'quote', pending: pend.length > 0, over });
 
+
+  const saveFav = (
+      <button type="button" className={w.saveFav} aria-pressed={fav} aria-expanded={saveTo.isOpen} onClick={saveTo.open}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill={fav ? '#B03A2E' : 'none'} stroke={fav ? '#B03A2E' : '#111111'} strokeWidth="2" strokeLinejoin="round" aria-hidden>
+          <path d="M12 21 3.5 12.7A5 5 0 0 1 12 6a5 5 0 0 1 8.5 6.7z" />
+        </svg>
+        {fav ? 'Saved' : 'Save'}
+      </button>
+  );
 
   return (
     <>
@@ -349,8 +383,11 @@ export default function WholesaleItem({
         </nav>
         <div className={w.itemGrid}>
           <div className={w.itemLeft}>
-            <ItemGallery
-              item={item}
+            {bld.on && bld.T && bld.data ? (
+              <BuilderGallery T={bld.T} data={bld.data} draft={bld.save.doc} save={saveFav} />
+            ) : (
+              <ItemGallery
+                item={item}
               locs={locs}
               loc={loc}
               onLoc={setLoc}
@@ -361,15 +398,9 @@ export default function WholesaleItem({
               spot={(l) => spotOf(design, l, player)}
               mockRef={mockRef}
               used={used}
-              save={
-                <button type="button" className={w.saveFav} aria-pressed={fav} onClick={() => setSaving(true)}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill={fav ? '#B03A2E' : 'none'} stroke={fav ? '#B03A2E' : '#111111'} strokeWidth="2" strokeLinejoin="round" aria-hidden>
-                    <path d="M12 21 3.5 12.7A5 5 0 0 1 12 6a5 5 0 0 1 8.5 6.7z" />
-                  </svg>
-                  {fav ? 'Saved' : 'Save'}
-                </button>
-              }
+              save={saveFav}
             />
+            )}
           </div>
 
           <div className={w.itemRight}>
@@ -392,7 +423,7 @@ export default function WholesaleItem({
                 </div>
               )}
               <ConditionNote item={item} />
-              <span className={w.itemDesc}>{counts ? `${counts}. ` : ''}Add your logo the way you choose.</span>
+              <span className={w.itemDesc}>{bld.on ? `${item.sizes.length > 1 ? `${item.sizes.length} sizes. ` : ''}Choose every part in the builder and see it as you go.` : `${counts ? `${counts}. ` : ''}Add your logo the way you choose.`}</span>
               {canSell && (
                 <div className={w.modes} role="group" aria-label="How you want it">
                   <button type="button" aria-pressed={!sell} onClick={() => setMode('ws')}>
@@ -421,44 +452,27 @@ export default function WholesaleItem({
                   </div>
                   <span className={w.retailNote}>{program.note}</span>
                 </>
+              ) : bld.on ? (
+                <BuilderPrice item={item} T={bld.T} partner={partner} />
               ) : (
                 <WsItemPrice item={item} total={total} />
               )}
             </div>
 
-            <div className={w.step}>
-              <span className={w.stepHead}>
-                <span className={w.stepN}>1</span>
-                <strong>Item Color</strong>
-              </span>
-              <div className={w.colorChips}>
-                <FabricSwatch item={item} />
-                {palette.map(([c, name]) => (
-                  <button key={c} type="button" className={w.colorChip} aria-pressed={color === c} onClick={() => {
-                    if (sh.fixed) setMetal(c);
-                    else ws.update({ ic: c });
-                  }}>
-                    <span style={{ background: c }} />
-                    {name}
-                  </button>
-                ))}
-              </div>
-            </div>
+            {/* A product builder sets the colors and sizes itself: its steps are the design, then notes and details. */}
+            {!bld.on && (specsUi.specs ? <SpecsStep sp={specsUi} /> : <ColorStep item={item} palette={palette} color={color} pick={(c) => (sh.fixed ? setMetal(c) : ws.update({ ic: c }))} />)}
 
-            {/* Anyone designs here (a guest, a member, a partner): their artwork goes with the request. */}
-            <div className={w.step}>
-              <span className={w.stepHead}>
-                <span className={w.stepN}>2</span>
-                <strong>Add Your Logo</strong>
-              </span>
-              {designed && studioSave.doc ? (
-                <StudioCard item={item} doc={studioSave.doc} asset={ws.asset} onEdit={() => studioUi.open()} onDrop={studioUi.drop} />
-              ) : (
-                <AddYourLogo item={item} locs={locs} loc={loc} onLoc={setLoc} design={design} change={change} ws={ws} studio={studio} onStudio={(tool) => (tool === 'brand' ? setStudioOpen(tool) : studioUi.open(tool))} showPrice={!noPrice && !sell} />
-              )}
-            </div>
+            {/* Anyone designs here (a guest, a member, a partner): their artwork, studio or builder design goes with the request. */}
+            <DesignStep
+              n={bld.on ? 1 : 2}
+              item={item}
+              bld={bld}
+              partner={partner}
+              studioCard={designed && studioSave.doc ? <StudioCard item={item} doc={studioSave.doc} asset={ws.asset} onEdit={() => studioUi.open()} onDrop={studioUi.drop} /> : null}
+              logo={<AddYourLogo item={item} locs={locs} loc={loc} onLoc={setLoc} design={design} change={change} ws={ws} studio={studio} onStudio={(tool) => (tool === 'brand' ? setStudioOpen(tool) : studioUi.open(tool))} showPrice={!noPrice && !sell} />}
+            />
 
-            {!sell && (
+            {!sell && !bld.on && (
               <div className={w.step}>
                 <span className={w.stepHead}>
                   <span className={w.stepN}>3</span>
@@ -489,7 +503,7 @@ export default function WholesaleItem({
             {!sell && (
               <div className={w.step}>
                 <span className={w.stepHead}>
-                  <span className={w.stepN}>4</span>
+                  <span className={w.stepN}>{bld.on ? 2 : 4}</span>
                   <strong>Notes for Our Designers</strong>
                 </span>
                 <textarea className={w.textarea} rows={3} maxLength={1500} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Placement details, names and numbers, deadline, event date…" />
@@ -523,7 +537,7 @@ export default function WholesaleItem({
             {!partner && (
               <div className={w.step}>
                 <span className={w.stepHead}>
-                  <span className={w.stepN}>5</span>
+                  <span className={w.stepN}>{bld.on ? 3 : 5}</span>
                   <strong>Your details</strong>
                 </span>
                 <div className={w.fields}>
@@ -547,7 +561,7 @@ export default function WholesaleItem({
 
             {!sell && (
               <DeliveryDates
-                item={item}
+                item={{ ...item, measure: bld.measureDays }}
                 address={delivery}
                 zip={zip}
                 inHands={contact.inHands}
@@ -612,29 +626,7 @@ export default function WholesaleItem({
             ) : done ? (
               <SentBox done={done} total={total} item={item} partner={partner} onShowRequests={onShowRequests} />
             ) : (
-              <div id="ws-quote" className={w.action}>
-                {studioUi.next && <span className={w.fine}>{studioUi.next}</span>}
-                {checks.map(([i, bg, t, d]) => (
-                  <span key={t} className={w.check}>
-                    <span style={{ background: bg }}>{i}</span>
-                    <span>
-                      <strong>{t}</strong>
-                      <span>{d}</span>
-                    </span>
-                  </span>
-                ))}
-                {error && (
-                  <span className={w.error} role="alert">
-                    {error}
-                  </span>
-                )}
-                <span className={w.actionBtns}>
-                  <button type="button" className={w.primary} disabled={Boolean(busy) || !quote.ready} onClick={() => quote.ready && send('quote')}>
-                    {busy ? 'Sending…' : quote.label}
-                  </button>
-                </span>
-                <span className={w.fine}>{quote.fine}</span>
-              </div>
+              <QuoteBox next={bld.next || studioUi.next} checks={checks} error={error} busy={Boolean(busy)} label={quote.label} ready={quote.ready} fine={quote.fine} send={() => send('quote')} />
             )}
           </div>
         </div>
@@ -643,7 +635,8 @@ export default function WholesaleItem({
 
       <WsRelated item={item} all={all} ws={ws} />
 
-      {saving && <SaveModal item={item} ws={ws} onClose={() => setSaving(false)} />}
+      {saveTo.node}
+      <FavToast />
       {rosterOpen && (
         <RosterPaste
           sizes={item.sizes}
@@ -657,6 +650,7 @@ export default function WholesaleItem({
         />
       )}
       {studioUi.node}
+      {bld.node}
       {studioOpen && (
         <WholesaleStudio
           item={item}

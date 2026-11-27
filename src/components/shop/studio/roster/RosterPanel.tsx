@@ -1,5 +1,6 @@
 'use client';
 
+import { shown } from '../engine/shown';
 import { cx } from '../cx';
 import type { Ctx } from '../actions';
 import type { RosterCfg } from '../engine/types';
@@ -69,7 +70,8 @@ export default function RosterPanel({ c }: { c: Ctx }) {
         <select value={fontOf(lib.fonts, cfg.font).id} disabled={R.locked} onChange={(e) => set({ font: e.target.value })}>
           {GROUPS.map((g) => (
             <optgroup key={g} label={g}>
-              {lib.fonts
+              {shown(lib)
+                .fontsWith(fontOf(lib.fonts, cfg.font).id)
                 .filter((f) => f.group === g)
                 .map((f) => (
                   <option key={f.id}>{f.id}</option>

@@ -4,10 +4,13 @@ import { forgetSubscriptions } from '@/components/partners/subscribe/subscriptio
 import { forgetFavorites, joinFavorites, loadFavorites } from '@/components/shop/favoritesSync';
 import { joinStudioDrafts } from '@/content/wsStudio';
 import { forgetStudioDrafts } from '@/content/wsStudioDrafts';
+import { joinBuilderDrafts } from '@/content/wsBuilder';
+import { forgetLicenseCodes } from '@/content/wsLicenses';
+import { forgetBuilderDrafts } from '@/content/wsBuilderDrafts';
 
 /**
  * What a guest keeps in this browser (their cart, their favorites, the partner pages they subscribed to, their "I agree"
- * on the Expectations & Commitment, their design studio drafts) and the account they sign in to. Signing in joins the guest's to the account's, and
+ * on the Expectations & Commitment, their design studio and product builder drafts) and the account they sign in to. Signing in joins the guest's to the account's, and
  * from then on the account's are used (on every device). Signing out leaves them with the account and starts this
  * browser afresh, so the next person here doesn't see them.
  *
@@ -41,17 +44,22 @@ function signedOut() {
   forgetSubscriptions();
   forgetAgreement();
   forgetStudioDrafts();
+  forgetBuilderDrafts();
+  forgetLicenseCodes();
   writeOwner('');
   void showCart();
 }
 
 async function signedIn(userId: string) {
-  await Promise.all([joinAccountCart(), joinFavorites(), joinAgreement(), joinStudioDrafts()]);
+  await Promise.all([joinAccountCart(), joinFavorites(), joinAgreement(), joinStudioDrafts(), joinBuilderDrafts()]);
   writeOwner(userId);
   void showCart();
 }
 
 let running: Promise<void> | null = null;
+
+/** Settles once this browser is in line with the account (a guest's drafts joined to it on sign-in). */
+export const accountReady = () => running ?? Promise.resolve();
 
 /** Brings this browser in line with who's signed in (`userId`, '' for nobody). Failures are tried again on the next page. */
 export function syncAccount(userId: string) {

@@ -242,7 +242,7 @@
   font-size: 13.5px;
 }
 
-.page .roBtn {
+.roBtn {
   display: inline-flex;
   align-items: center;
   height: 38px;
@@ -256,7 +256,7 @@
   text-decoration: none;
 }
 
-.page .roBtn:hover {
+.roBtn:hover {
   background: #111;
   color: #fff;
 }

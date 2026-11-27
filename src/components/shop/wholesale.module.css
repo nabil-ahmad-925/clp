@@ -1662,19 +1662,6 @@
   background: rgba(0, 0, 0, 0.45);
 }
 
-.saveBox {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 440px;
-  padding: 26px;
-  border-radius: 16px;
-  background: #fff;
-  color: #111;
-}
-
 .saveHead {
   display: flex;
   align-items: flex-start;
@@ -1694,87 +1681,6 @@
 .saveHead > span > span {
   color: #666;
   font-size: 14px;
-}
-
-.folders {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.folder {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: 50px;
-  padding: 0 14px;
-  border: 1.5px solid #e5e5e2;
-  border-radius: 10px;
-  background: #fff;
-  color: #111;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-}
-
-.folder[aria-pressed='true'] {
-  border-color: #111;
-}
-
-.folderBox {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border: 1.5px solid #111;
-  border-radius: 6px;
-  background: #fff;
-  color: #fff;
-  font-size: 13px;
-}
-
-.folder[aria-pressed='true'] .folderBox {
-  background: #111;
-}
-
-.folderName {
-  flex: 1;
-}
-
-.folderN {
-  color: #888;
-  font-size: 13px;
-}
-
-.newFolder {
-  display: flex;
-  gap: 8px;
-}
-
-.newFolder input {
-  flex: 1;
-  min-width: 0;
-  height: 46px;
-  padding: 0 12px;
-  border: 1px solid #ddddda;
-  border-radius: 8px;
-  font: inherit;
-  font-size: 15px;
-}
-
-.newFolder button {
-  height: 46px;
-  padding: 0 16px;
-  border: 1.5px solid #111;
-  border-radius: 8px;
-  background: #fff;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
 }
 
 .doneDark {

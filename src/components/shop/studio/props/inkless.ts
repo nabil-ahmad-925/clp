@@ -1,2 +1,5 @@
-/** Methods that print no ink: emboss is relief in the item's own color, laser is one engraved tone. */
-export const NO_INK = ['emboss', 'laser'];
+/**
+ * Methods that print no ink: laser is one engraved tone. Emboss keeps its colors (a die-cast piece's raised metal
+ * edges, each area filled with enamel, up to 6 colors).
+ */
+export const NO_INK = ['laser'];

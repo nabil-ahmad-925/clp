@@ -13,7 +13,7 @@ export type CheckCtx = ArtCtx & { look: Look; itemColor: string; type: string; q
 
 const POLY = ['poly', 'mesh', 'knit', 'vinyl', 'meshv', 'oxford'];
 const MIN_CAP: Record<string, number> = { emb: 0.25, puff: 0.5, htv: 0.3, patch: 0.15, knit: 0.4, emboss: 0.2 };
-const MAX_COLORS: Record<string, number> = { emb: 9, puff: 3, htv: 3, foil: 1, emboss: 1, laser: 1, patch: 12, knit: 6, screen: 8 };
+const MAX_COLORS: Record<string, number> = { emb: 9, puff: 3, htv: 3, foil: 1, emboss: 6, laser: 1, patch: 12, knit: 6, screen: 8 };
 const money = (n: number) => `$${n % 1 ? n.toFixed(2) : n}`;
 
 export function viewIssues(v: View, all: El[], c: CheckCtx): Issue[] {
@@ -60,8 +60,8 @@ export function viewIssues(v: View, all: El[], c: CheckCtx): Issue[] {
         if (cap < minCap) out.push([k === 'emb' || k === 'puff' ? 'r' : 'w', `${nameOf(e, c)}: letters are ${cap.toFixed(2)} in tall, ${M.name.toLowerCase()} needs at least ${minCap} in.`]);
       });
     const maxC = MAX_COLORS[k];
-    // Emboss and laser print no ink: their colors don't count (the notes below say so).
-    if (maxC && nC > maxC && k !== 'emboss' && k !== 'laser') out.push(['w', `${nC} colors but ${M.name.toLowerCase()} allows ${maxC}${k === 'foil' ? ' (extra colors print as ink)' : ''}.`]);
+    // Laser prints no ink: its colors don't count (the note below says so).
+    if (maxC && nC > maxC && k !== 'laser') out.push(['w', `${nC} colors but ${M.name.toLowerCase()} allows ${maxC}${k === 'foil' ? ' (extra colors print as ink)' : ''}.`]);
     if (k === 'screen' && nC) out.push(['i', `${nC} spot ${nC > 1 ? 'colors' : 'color'}: one screen each ($25 setup per color, waived on reorders).`]);
     if ((k === 'emb' || k === 'puff' || k === 'patch' || k === 'knit') && imgs.length) out.push(['w', 'Photos and gradients can’t be stitched. Our digitizer converts them to solid thread colors.']);
     if ((k === 'emb' || k === 'puff') && base.some((e) => e.k === 'gfx' && /halftone|distress/.test(e.g ?? ''))) out.push(['w', 'Halftone dots and distress textures don’t stitch well. Use solid shapes.']);
@@ -73,7 +73,7 @@ export function viewIssues(v: View, all: El[], c: CheckCtx): Issue[] {
       if (!v.wrap && base.some((e) => e.k !== 'img' && /^#F{6}$/i.test(e.fill || (e.k === 'art' ? '' : '#FFFFFF')))) out.push(['w', 'White doesn’t print in sublimation. Those areas show the fabric color.']);
     }
     if (k === 'htv' && imgs.length) out.push(['r', 'Photos can’t be cut from vinyl. Use DTF for photos.']);
-    if (k === 'emboss') out.push(['i', 'Colors are ignored: emboss is relief in the item’s own color.']);
+    if (k === 'emboss') out.push(['i', 'Raised metal edges around each color, every area filled with enamel (up to 6 colors).']);
     if (k === 'laser') {
       out.push(['i', 'Laser is one tone: colors show as the etched surface.']);
       if (imgs.length) out.push(['w', 'Photos are converted to line art for engraving.']);

@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { useState, type CSSProperties } from 'react';
-import { createPortal } from 'react-dom';
 import { colorFor, firstLoc, stockOf, tagOf, type WsItem } from '@/content/wholesale';
 import type { Wholesale } from './wholesaleStore';
 import WsMock from './WsMock';
@@ -12,6 +11,7 @@ import { useWsDisplay } from './wsDisplayStore';
 import { CONDITION_WORDS } from '@/content/wsItemFields';
 import { availWord, sourceLine } from '@/content/wsCardWords';
 import { arrivalLine } from '@/content/wsArrival';
+import { useSaveTo } from './favorites/useSaveTo';
 import QuickLook from './QuickLook';
 import c from './wsCard.module.css';
 import w from './wholesale.module.css';
@@ -25,11 +25,10 @@ const Heart = ({ on }: { on: boolean }) => (
 /**
  * A catalog item as the Wholesale board's card (the Nov 24 design): its mockup in the item colour with the logo in use
  * (unless mockups are off), its tag, who it comes from, name, minimum, decoration and stock, when it ships, its price
- * from and colors, and View Item. Hovering it offers Quick Look. The heart saves it to a favorites list. As a list row
+ * from and colors, and View Item. Hovering it offers Quick Look. The heart opens Save to… (its lists). As a list row
  * it ends with the price, the heart and Customize. Brands › Shop Display decides which of these show.
  */
 export default function WholesaleCard({ item, href, ws, list = false, place = '' }: { item: WsItem; href: string; ws: Wholesale; list?: boolean; /** Where it ships (the search's place): the arrival line reads its ZIP or state. */ place?: string }) {
-  const [saving, setSaving] = useState(false);
   const [looking, setLooking] = useState(false);
   const d = useWsDisplay();
   const mocked = ws.mock && d.logo;
@@ -38,9 +37,11 @@ export default function WholesaleCard({ item, href, ws, list = false, place = ''
   const [tag, direct] = tagOf(item);
   const [stock, dot] = stockOf(item);
   const fav = ws.isFav(item.id);
+  // The heart's Save to… drop-down (favorites/SaveTo.tsx).
+  const saveTo = useSaveTo(ws, item);
   const mock = <WsMock item={item} loc={firstLoc(item)} asset={ws.asset(ws.lg)} color={colorFor(item, ws.ic)} show={mocked} className={w.cardSvgFull} />;
   const heart = (
-    <button type="button" className={list ? w.heartRow : w.heart} aria-label={`Save ${item.name} to favorites`} aria-pressed={fav} onClick={() => setSaving(true)}>
+    <button type="button" className={list ? w.heartRow : w.heart} aria-label={`Save ${item.name} to a list`} aria-pressed={fav} aria-expanded={saveTo.isOpen} onClick={saveTo.open}>
       <Heart on={fav} />
     </button>
   );
@@ -56,7 +57,7 @@ export default function WholesaleCard({ item, href, ws, list = false, place = ''
     </>
   );
   const price = d.price ? <CardPrice item={item} /> : null;
-  const modal = saving && <SaveModal item={item} ws={ws} onClose={() => setSaving(false)} />;
+  const modal = saveTo.node;
   if (list) {
     return (
       <div className={w.row}>
@@ -126,58 +127,6 @@ export default function WholesaleCard({ item, href, ws, list = false, place = ''
   );
 }
 const DOTS = 4;
-
-/** Save to favorites (the board's): tick the folders it goes in, or make a new folder for it. */
-export function SaveModal({ item, ws, onClose }: { item: WsItem; ws: Wholesale; onClose: () => void }) {
-  const [name, setName] = useState('');
-  const mine = ws.favs[item.id] ?? [];
-  const count = (fid: string) => Object.values(ws.favs).filter((f) => f.includes(fid)).length;
-  const toggle = (fid: string) => ws.update((s) => ({ favs: { ...s.favs, [item.id]: (s.favs[item.id] ?? []).includes(fid) ? (s.favs[item.id] ?? []).filter((x) => x !== fid) : [...(s.favs[item.id] ?? []), fid] } }));
-  const create = () => {
-    const n = name.trim();
-    if (!n) return;
-    const id = `f${Date.now()}`;
-    ws.update((s) => ({ folders: [...s.folders, { id, name: n.slice(0, 40) }], favs: { ...s.favs, [item.id]: [...(s.favs[item.id] ?? []), id] } }));
-    setName('');
-  };
-  return createPortal(
-    <div className={w.scrim} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={w.saveBox} role="dialog" aria-modal="true" aria-label="Save to favorites">
-        <div className={w.saveHead}>
-          <span>
-            <strong>Save to favorites</strong>
-            <span>{item.name}</span>
-          </span>
-          <button type="button" className={w.panelClose} aria-label="Close" onClick={onClose}>
-            ×
-          </button>
-        </div>
-        <div className={w.folders}>
-          {ws.folders.map((f) => {
-            const on = mine.includes(f.id);
-            return (
-              <button key={f.id} type="button" className={w.folder} aria-pressed={on} onClick={() => toggle(f.id)}>
-                <span className={w.folderBox}>{on ? '✓' : ''}</span>
-                <span className={w.folderName}>{f.name}</span>
-                <span className={w.folderN}>{count(f.id)} saved</span>
-              </button>
-            );
-          })}
-        </div>
-        <div className={w.newFolder}>
-          <input value={name} maxLength={40} aria-label="New folder name" placeholder="New folder, e.g. Fall tournament" onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && create()} />
-          <button type="button" onClick={create}>
-            + Create
-          </button>
-        </div>
-        <button type="button" className={w.doneDark} onClick={onClose}>
-          Done
-        </button>
-      </div>
-    </div>,
-    document.body,
-  );
-}
 
 /** The board's dark card at the end of the catalog: anything we don't list, made from scratch. */
 export function CustomCard({ href, list = false }: { href: string; list?: boolean }) {

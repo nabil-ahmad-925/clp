@@ -30,7 +30,8 @@ function assetSvg(a: { kind: string; mono?: string; bg?: string; word?: string; 
 
 const licensedAsset = (lib: Library, id?: string) => {
   const l = lib.licensed.find((x) => x.id === id);
-  return l ? { kind: l.t === 'badge' ? 'badge' : 'word', mono: l.w, bg: l.bg, word: l.w } : null;
+  if (!l) return null;
+  return l.src ? { kind: 'img', src: l.src } : { kind: l.t === 'badge' ? 'badge' : 'word', mono: l.w, bg: l.bg, word: l.w };
 };
 
 export function artSvg(e: El, c: ArtCtx): string {
@@ -65,7 +66,12 @@ export function aspectOf(e: El, c: ArtCtx): number {
 export function nameOf(e: El, c: ArtCtx): string {
   if (e.k === 'text') return `“${String(e.text ?? '').split('\n').join(' ')}”`;
   if (e.k === 'gfx') return c.lib.graphics.find((x) => x.id === e.g)?.n ?? 'Graphic';
-  if (e.k === 'tpl') return `${c.lib.templates.find((x) => x.id === e.t)?.n ?? 'Template'} · ${e.z}`;
+  if (e.k === 'tpl') {
+    // CLP's own template (Design library) by its name and zone names; the design's by the pattern's.
+    const own = e.tid ? c.lib.templates.find((x) => x.id === e.tid) : undefined;
+    const zi = ['Primary', 'Secondary', 'Accent', 'Trim'].indexOf(e.z ?? '');
+    return `${own?.n ?? c.lib.templates.find((x) => x.id === e.t)?.n ?? 'Template'} · ${own?.zones?.[zi] || e.z}`;
+  }
   if (e.k === 'img') return e.file || 'Upload';
   if (e.lib) return c.lib.licensed.find((l) => l.id === e.lib)?.n ?? 'Licensed art';
   return c.asset(e.a ?? '')?.name ?? 'Art';

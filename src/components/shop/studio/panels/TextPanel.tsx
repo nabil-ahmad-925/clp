@@ -1,5 +1,6 @@
 'use client';
 
+import { shown } from '../engine/shown';
 import { cx } from '../cx';
 import { addStyle, addText, type Ctx } from '../actions';
 import { fontOf, textSvg } from '../engine/text';
@@ -20,7 +21,7 @@ export default function TextPanel({ c }: { c: Ctx }) {
       <h4>Text</h4>
       <div className={cx('d2sub')}>Text styles</div>
       <div className={cx('d3sty')}>
-        {lib.textStyles.map((s) => {
+        {shown(lib).textStyles.map((s) => {
           const svg = textSvg({ id: 'p', k: 'text', x: 0, y: 0, w: 1, rot: 0, ...lib.textBase, ...s.p, text: s.t, fill: '#111111' }, lib.fonts).svg.replace('preserveAspectRatio="none"', 'preserveAspectRatio="xMidYMid meet"');
           return (
             <button key={s.id} type="button" title={`Add ${s.n}`} onClick={() => addStyle(c, s.id)}>

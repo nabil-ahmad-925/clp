@@ -1,5 +1,6 @@
 'use client';
 
+import { shown } from '../engine/shown';
 import { useState } from 'react';
 import { cx } from '../cx';
 import { setSel, type Ctx } from '../actions';
@@ -62,7 +63,7 @@ export default function TextProps({ c, e }: { c: Ctx; e: El }) {
       </p>
       <div className={cx('d2sub')}>Style</div>
       <div className={cx('d3chips')}>
-        {lib.textStyles.map((s) => (
+        {shown(lib).textStyles.map((s) => (
           <button key={s.id} type="button" onClick={() => (set({ ...lib.textBase, ...s.p }), c.toast(`${s.n} applied`))}>
             {s.n}
           </button>
@@ -73,7 +74,8 @@ export default function TextProps({ c, e }: { c: Ctx; e: El }) {
         {GROUPS.map((g) => (
           <div key={g} style={{ display: 'contents' }}>
             <div className={cx('d3fg')}>{g.toUpperCase()}</div>
-            {lib.fonts
+            {shown(lib)
+              .fontsWith(cur)
               .filter((f) => f.group === g)
               .map((f) => (
                 <button key={f.id} type="button" role="option" aria-selected={cur === f.id} className={cx(cur === f.id && 'on')} onClick={() => set({ font: f.id })}>

@@ -144,7 +144,8 @@ export function useStudio(): StudioBrand {
       (page) => {
         if (!live) return;
         // No page in the answer (an account still setting up): their name, no kit, never stuck loading.
-        const kit = { ...EMPTY_KIT, ...(page?.brand ?? {}) };
+        // A kit CLP turned off (Design library) isn't offered in the design tool.
+        const kit = page?.brand?.off ? EMPTY_KIT : { ...EMPTY_KIT, ...(page?.brand ?? {}) };
         setLoaded({
           userId: user.userId,
           kit,

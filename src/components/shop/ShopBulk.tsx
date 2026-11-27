@@ -34,6 +34,7 @@ import DeliveryAddress from './DeliveryAddress';
 import { useDeliveryAddress } from './useDeliveryAddress';
 import { uploadImage } from '@/content/partnerSession';
 import { shopHref } from '@/content/storefront';
+import FavToast from './favorites/favToast';
 import { SRC, WS_DECOS, type WsItem, type WsSource } from '@/content/wholesale';
 import { SOURCE_OPTIONS, sourceKeys, sourceValue, stockPass } from '@/content/wsCardWords';
 import SourceCards from './SourceCards';
@@ -51,7 +52,6 @@ import { BrandAssetsBar } from './BrandAssets';
 import WholesaleCard, { CustomCard } from './WholesaleCard';
 import OrderPage from './orders/OrderPage';
 import OrdersPage from './orders/OrdersPage';
-import { ordersHref } from './orders/links';
 import WholesaleItem from './WholesaleItem';
 import { guestImage, preloadGuestImage } from './guestUploads';
 import FindItPage from './sourcing/FindItPage';
@@ -237,6 +237,7 @@ export default function ShopBulk() {
   if (payId) {
     return (
       <div className={b.bulk}>
+        <FavToast />
         <section className={s.thinBand} data-header-tone="light" />
         <PayPage id={payId} items={reqs.items} partner={partner} loaded={reqs.loaded} onChange={(r) => reqs.setItems((list) => list.map((x) => (x.id === r.id ? r : x)))} />
         {drawers}
@@ -432,6 +433,7 @@ export default function ShopBulk() {
 
   return (
     <div className={b.bulk}>
+      <FavToast />
       <section className={b.hero} data-header-tone="light">
         <div className={b.heroInner}>
           <div className={s.headCenter}>
@@ -480,9 +482,6 @@ export default function ShopBulk() {
           <Link href={shopHref({ view: 'bulk', reqs: '1' })} className={w.favBtn}>
             Quote Requests
             <CountBadge n={reqs.items.filter((r) => r.kind !== 'saved').length} loading={!reqs.loaded} alert={reqs.items.some(wsNeedsYou)} />
-          </Link>
-          <Link href={ordersHref()} className={w.favBtn}>
-            Orders
           </Link>
           </span>
         </div>

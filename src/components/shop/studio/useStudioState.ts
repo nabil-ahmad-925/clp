@@ -108,7 +108,7 @@ export function useStudioState(data: StudioData, draft: Draft | null, start: { c
     if (!all.length) return null;
     const cols = {} as Record<Zone, string>;
     (['Primary', 'Secondary', 'Accent', 'Trim'] as Zone[]).forEach((z) => (cols[z] = all.find((x) => x.z === z)?.fill ?? data.library.colorways[0].zones[z]));
-    return { t: all[0].t!, p: all[0].p ?? 0, cols };
+    return { t: all[0].t!, tid: all[0].tid, p: all[0].p ?? 0, cols };
   }, [s.doc.els, data.library.colorways]);
   return { s, set, edit, live, mark: record, undo, redo, canUndo: steps.back > 0, canRedo: steps.ahead > 0, view, els, sel, tpl, wrap };
 }

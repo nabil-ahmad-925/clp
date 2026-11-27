@@ -169,6 +169,8 @@ export const fetchMyPartnerPage = () =>
 
 /** The brand kit a partner keeps in the admin: team colours and logos, and (locked) the only options their designs may use. */
 export type BrandKit = {
+  /** Turned off in CLP's Design library: the design tool doesn't offer it. */
+  off?: boolean;
   colors: string[];
   logos: { label: string; src: string }[];
   locked: boolean;

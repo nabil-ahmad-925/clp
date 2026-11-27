@@ -14,6 +14,7 @@ import RequestCheckpoints from './RequestCheckpoints';
 import RequestPay from './RequestPay';
 import RequestSamples from './RequestSamples';
 import RequestStage from './RequestStage';
+import RequestReorder from './RequestReorder';
 import RequestShipping from './RequestShipping';
 import WsMock from './WsMock';
 import RequestFinding from './sourcing/RequestFinding';
@@ -217,6 +218,7 @@ function RequestCard({ r, item: it, partner, ws, onChange, onContact }: { r: Bul
         <RequestStage r={r} busy={busy} act={(action, input) => void act(action, input)} />
         <RequestSamples r={r} busy={busy} act={(action, input) => void act(action, input)} />
         <RequestShipping r={r} busy={busy} act={(action, input) => void act(action, input)} />
+        <RequestReorder r={r} partner={partner} />
         {r.status === 'changes' && (
           <div className={w.reqFile}>
             <span>

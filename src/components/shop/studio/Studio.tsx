@@ -62,7 +62,7 @@ function Skeleton({ close, failed, retry }: { close: () => void; failed: string;
 }
 
 export default function Studio(p: Props) {
-  const { data, failed, retry } = useStudioData(p.item.id);
+  const { data, failed, retry } = useStudioData(p.item.id, p.brand.partner);
   const defs = useMemo(() => decorationDefs(), []);
   useEffect(() => {
     const was = document.body.style.overflow;

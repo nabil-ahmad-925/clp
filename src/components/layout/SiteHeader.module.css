@@ -273,3 +273,18 @@
     padding: 0 18px;
   }
 }
+
+/* The shop's pages (Wholesale, the store): the logo and menu line up with the page's content below, as the design's
+   header does (.whd .in: the content's 1440px, its 48px sides; 16px on a phone, as the shop's .section). */
+.aligned .inner {
+  box-sizing: border-box;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 48px;
+}
+
+@media (max-width: 767px) {
+  .aligned .inner {
+    padding: 0 16px;
+  }
+}

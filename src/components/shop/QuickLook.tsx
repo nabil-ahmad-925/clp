@@ -9,7 +9,7 @@ import { breaksOf, colorFor, money, type WsItem } from '@/content/wholesale';
 import { colorName } from '@/content/wsColors';
 import { LOCN, SHAPES } from '@/content/wsDrawing';
 import { hiddenPriceWords, priceHidden } from '@/content/wsItemFields';
-import { SaveModal } from './WholesaleCard';
+import { useSaveTo } from './favorites/useSaveTo';
 import type { Wholesale } from './wholesaleStore';
 import WsMock from './WsMock';
 import { useWsDisplay } from './wsDisplayStore';
@@ -27,7 +27,10 @@ export default function QuickLook({ item, href, ws, place = '', onClose }: { ite
   const views = Object.keys((SHAPES[item.shape] ?? SHAPES.tee).P).slice(0, VIEWS);
   const [view, setView] = useState(views[0] ?? 'front');
   const [color, setColor] = useState(() => colorFor(item, ws.ic));
-  const [saving, setSaving] = useState(false);
+  const saveTo = useSaveTo(ws, item);
+  // Escape closes the Save to… drop-down first (read here without re-running the effect, which would move focus).
+  const saveOpen = useRef(false);
+  useEffect(() => void (saveOpen.current = saveTo.isOpen));
   const close = useRef<HTMLButtonElement>(null);
   const asset = ws.asset(ws.lg);
   const mocked = ws.mock && d.logo;
@@ -36,7 +39,7 @@ export default function QuickLook({ item, href, ws, place = '', onClose }: { ite
   const dot = availDot(item);
   useEffect(() => {
     close.current?.focus();
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && !saving && onClose();
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && !saveOpen.current && onClose();
     window.addEventListener('keydown', key);
     const was = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -44,7 +47,7 @@ export default function QuickLook({ item, href, ws, place = '', onClose }: { ite
       window.removeEventListener('keydown', key);
       document.body.style.overflow = was;
     };
-  }, [onClose, saving]);
+  }, [onClose]);
   const counts = [item.colors.length > 1 ? `${item.colors.length} colors` : '', item.sizes.length > 1 ? `${item.sizes.length} sizes` : ''].filter(Boolean).join(' · ');
   const facts: [string, string][] = [
     ['Sizes', sizeRange(item)],
@@ -107,9 +110,9 @@ export default function QuickLook({ item, href, ws, place = '', onClose }: { ite
               <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
             ))}
           </dl>
-          <button type="button" className={q.save} onClick={() => setSaving(true)}>
+          <button type="button" className={q.save} aria-pressed={ws.isFav(item.id)} aria-expanded={saveTo.isOpen} onClick={saveTo.open}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill={ws.isFav(item.id) ? '#B03A2E' : 'none'} stroke={ws.isFav(item.id) ? '#B03A2E' : '#111'} strokeWidth="2" aria-hidden><path d="M12 21 3.5 12.7A5 5 0 0 1 12 6a5 5 0 0 1 8.5 6.7z" /></svg>
-            Save to a List
+            {ws.isFav(item.id) ? 'Saved to a List' : 'Save to a List'}
           </button>
           <span className={q.btns}>
             <Link href={href} className={q.dark} onClick={onClose}>View Full Details</Link>
@@ -117,7 +120,7 @@ export default function QuickLook({ item, href, ws, place = '', onClose }: { ite
           </span>
         </div>
       </div>
-      {saving && <SaveModal item={item} ws={ws} onClose={() => setSaving(false)} />}
+      {saveTo.node}
     </div>,
     document.body,
   );

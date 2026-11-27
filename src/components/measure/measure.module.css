@@ -1,0 +1,95 @@
+/* Made to measure (the design's .mt-*, #mt19): the form, its guide, the team panel and the private-link page. */
+.f{display:grid;gap:12px;font-family:'Open Sans',sans-serif;color:#111}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sp{flex:1}
+.tl{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:#333}
+.seg{display:inline-grid;grid-auto-flow:column;gap:4px;padding:4px;border-radius:9px;background:#F1F0EC}
+.seg button{border:0;background:none;padding:7px 12px;border-radius:7px;font:700 13px 'Open Sans',sans-serif;color:#333;cursor:pointer;white-space:nowrap}
+.seg button.on{background:#111;color:#fff}
+.gb{height:34px;padding:0 12px;border-radius:7px;border:1.5px solid #111;background:#fff;font:700 13px 'Open Sans',sans-serif;cursor:pointer;color:#111}
+.bs{padding:10px 14px;border-radius:10px;background:#F3EBD9;color:#3E3112}
+.bs b{font-size:13.5px}
+.bs ul{margin:4px 0 0;padding-left:18px;font-size:13px;line-height:1.55}
+.fl{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start;padding:12px;border:1px solid #E5E3DD;border-radius:10px;background:#fff}
+.fl.bad{border-color:#C9796F}
+.fl svg{width:96px;height:96px;background:#F7F6F3;border-radius:8px}
+.fl label{display:block;font-weight:700;font-size:14px;color:#111}
+.fl label small{font-weight:600;font-size:12px;color:#5F5B53;margin-left:6px}
+.hw{font-size:12.5px;color:#555;line-height:1.45;margin:3px 0 8px}
+.iw{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fl input,.fl select{height:38px;width:110px;min-width:0;border:1px solid #CFCDC6;border-radius:7px;padding:0 10px;font:600 15px 'Open Sans',sans-serif;color:#111;background:#fff;box-sizing:border-box}
+.fl select{width:auto}
+.fl input.ft{width:64px}
+.fl.bad input{border-color:#B3261E;background:#FDF3F2}
+.u{font-size:13px;color:#555;font-weight:600}
+.er{font-size:12.5px;color:#8C1D13;font-weight:600;margin-top:6px}
+.wn{font-size:12.5px;color:#6B3A0E;font-weight:600;margin-top:6px}
+.ib{display:block;margin-top:8px;border:0;background:none;padding:0;font:700 12.5px 'Open Sans',sans-serif;color:#111;text-decoration:underline;cursor:pointer}
+.inf{margin:8px 0 0;display:grid;gap:3px;font-size:12.5px}
+.inf div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px}
+.inf dt{font-weight:700}
+.inf dd{margin:0;color:#444}
+.fitL{font-weight:700;font-size:14px;margin-bottom:6px}
+.fit{display:flex;gap:6px;flex-wrap:wrap}
+.fit button{height:34px;padding:0 12px;border:1.5px solid #D6D4CD;border-radius:999px;background:#fff;font:600 13px 'Open Sans',sans-serif;cursor:pointer;color:#111}
+.fit button.on{background:#111;color:#fff;border-color:#111}
+.ns{padding:12px;border-radius:10px;background:#F7F6F3;font-size:13.5px;color:#333;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ns select{height:36px;border:1px solid #CFCDC6;border-radius:7px;padding:0 8px;font:600 14px 'Open Sans',sans-serif;background:#fff}
+.gh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gh b{font:800 17px Montserrat,sans-serif}
+.gf{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;padding:12px;border:1px solid #ECEAE4;border-radius:10px}
+.gf svg{width:84px;height:84px}
+.gf b{font-size:15px}
+.gf p{margin:4px 0 6px;font-size:13.5px;line-height:1.5;color:#333}
+.gs{display:grid;gap:8px;font-size:13px}
+.gs b{font-size:14px}
+.gs table{width:100%;border-collapse:collapse;font-size:12.5px}
+.gs th,.gs td{padding:5px 6px;border-bottom:1px solid #ECEAE4;text-align:left}
+.gs p{margin:0;color:#555}
+
+/* The team panel (in the builder's Sizes step) */
+.mtop{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.mtop b{font-size:15px}
+.mtop label{font-size:13px;font-weight:600;display:flex;gap:8px;align-items:center}
+.mtop input{height:34px;border:1px solid #CFCDC6;border-radius:7px;padding:0 8px;font:14px 'Open Sans',sans-serif}
+.pr{height:8px;border-radius:4px;background:#ECEAE4;overflow:hidden;margin-top:6px}
+.pr i{display:block;height:100%;background:#1D7A45}
+.note{font-size:12.5px;color:#555;line-height:1.5;margin:8px 0 0}
+.team{display:grid;gap:8px;margin-top:10px}
+.p{display:grid;gap:8px;padding:10px 12px;border:1px solid #E5E3DD;border-radius:10px;background:#fff}
+.p b{font-size:14px;color:#111}
+.p .s{display:block;font-size:12.5px;color:#555;margin-top:2px;overflow-wrap:anywhere}
+.a{display:flex;gap:6px;flex-wrap:wrap}
+.a:empty{display:none}
+.a button,.bar button{height:32px;padding:0 11px;border:1.5px solid #D6D4CD;border-radius:7px;background:#fff;font:700 12.5px 'Open Sans',sans-serif;color:#111;cursor:pointer}
+.a button.k,.bar button.k{background:#111;border-color:#111;color:#fff}
+.a button:disabled,.bar button:disabled{opacity:.5;cursor:default}
+.st{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#F1F0EC;color:#444;margin-left:6px;vertical-align:1px}
+.st.sOk{background:#EAF4EE;color:#14522F}
+.st.sB{background:#E9EEF8;color:#1F3F7A}
+.st.sW{background:#FBF1E6;color:#6B3A0E}
+.add{display:grid;grid-template-columns:minmax(0,1.3fr) 64px minmax(0,1.4fr) auto;gap:6px;margin-top:10px}
+.add input{height:36px;border:1px solid #CFCDC6;border-radius:7px;padding:0 9px;font:14px 'Open Sans',sans-serif;min-width:0}
+.add button{height:36px;padding:0 12px;border:0;border-radius:7px;background:#111;color:#fff;font:700 13px 'Open Sans',sans-serif;cursor:pointer}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.blk{margin-top:12px;padding:10px 12px;border-radius:9px;background:#FBF1E6;color:#6B3A0E;font-size:13.5px;line-height:1.45}
+.bad2{margin-top:10px;font-size:13px;color:#8C1D13;font-weight:600}
+.link{border:0;background:none;padding:0;font:inherit;font-weight:700;cursor:pointer;color:#111;text-decoration:underline}
+.bone{height:58px;border-radius:10px;background:linear-gradient(90deg,#F1F0EC 25%,#E7E5DF 50%,#F1F0EC 75%);background-size:200% 100%;animation:sh 1.2s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+
+/* The private link page (the design's #mt19 phone card) */
+.page{min-height:100vh;background:#E9E7E1;padding:96px 12px 40px}
+.ph{max-width:460px;margin:0 auto;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.15)}
+.pb{background:#111;color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px}
+.pb b{font:800 18px Montserrat,sans-serif;letter-spacing:.02em}
+.pb span{font-size:12px;color:#D9B77E;letter-spacing:.14em;font-weight:700}
+.pc{padding:18px}
+.pc h1{font:800 22px Montserrat,sans-serif;margin:0 0 6px;color:#111}
+.pc>p{font-size:14px;color:#444;margin:0 0 14px;line-height:1.5}
+.pc .fl{grid-template-columns:80px minmax(0,1fr)}
+.pc .fl svg{width:80px;height:80px}
+.go{width:100%;height:48px;border:0;border-radius:8px;background:#111;color:#fff;font:700 16px 'Open Sans',sans-serif;margin-top:14px;cursor:pointer}
+.go:disabled{opacity:.6;cursor:default}
+.ok{padding:14px;border-radius:10px;background:#EAF4EE;color:#14522F;font-size:14px;line-height:1.5}
+@media (max-width:560px){.fl{grid-template-columns:64px minmax(0,1fr)}.fl svg,.pc .fl svg{width:64px;height:64px}.pc .fl{grid-template-columns:64px minmax(0,1fr)}.add{grid-template-columns:minmax(0,1fr) 64px}.add input:nth-child(3){grid-column:1/-1}.add button{grid-column:1/-1}}

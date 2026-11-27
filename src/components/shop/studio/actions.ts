@@ -161,7 +161,8 @@ export function layout(c: Ctx, id: string) {
 }
 
 /** A template on every panel (the design's d3ApplyTpl): one locked layer per color zone, under the art. */
-export function applyTemplate(c: Ctx, t: string, p: number, cols: Record<Zone, string>) {
+/** `tid`: CLP's own template it's picked as (Design library), kept for its name and zone names; `t` is its pattern. */
+export function applyTemplate(c: Ctx, t: string, p: number, cols: Record<Zone, string>, tid?: string) {
   const views = c.data.areas.views;
   c.st.edit(
     (d) => {
@@ -169,7 +170,7 @@ export function applyTemplate(c: Ctx, t: string, p: number, cols: Record<Zone, s
         const rest = (d.els[v.id] ?? []).filter((e) => e.k !== 'tpl');
         const vh = (100 * v.h) / v.w;
         const z = tplGen(t, 100, vh, v.name, p);
-        d.els[v.id] = ZONES.filter((k) => z[k]).map((k) => ({ id: newId(), k: 'tpl', t, p, z: k, pn: v.name, vh, fill: cols[k], x: 0.5, y: 0.5, w: 1, rot: 0, lock: true }) as El).concat(rest);
+        d.els[v.id] = ZONES.filter((k) => z[k]).map((k) => ({ id: newId(), k: 'tpl', t, ...(tid ? { tid } : {}), p, z: k, pn: v.name, vh, fill: cols[k], x: 0.5, y: 0.5, w: 1, rot: 0, lock: true }) as El).concat(rest);
       });
     },
     { sel: null },

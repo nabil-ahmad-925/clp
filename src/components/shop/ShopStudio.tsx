@@ -1,6 +1,7 @@
 'use client';
 /* eslint-disable @next/next/no-img-element -- the partner's own logo (their upload or file), shown as it is. */
 
+import { oldBrandFonts } from './studio/brandFonts';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
@@ -82,7 +83,7 @@ function freshDesign(item: BulkItem, brand: StudioBrand): StudioDesign {
     dx: 0,
     dy: 0,
     text: '',
-    font: k.locked && k.fonts.length ? k.fonts[0] : 'mont',
+    font: k.locked && k.fonts.length ? oldBrandFonts(k.fonts)[0] : 'mont',
     textColor: '',
     textPlace: 'below',
     textScale: 1,
@@ -216,7 +217,7 @@ function Studio({ item, designId, brand, go }: { item: BulkItem; designId: strin
 
   // Brand guidelines: only the kit's options.
   const allowedColors = locked && kit.colors.length ? kit.colors : null;
-  const fonts = FONTS.filter((f) => !locked || !kit.fonts.length || kit.fonts.includes(f.id));
+  const fonts = FONTS.filter((f) => !locked || !kit.fonts.length || oldBrandFonts(kit.fonts).includes(f.id));
   const patterns = PATTERNS.filter((p) => !locked || !kit.patterns.length || kit.patterns.includes(p.id));
   const places = PLACES.filter((p) => !locked || !kit.places.length || kit.places.includes(p.id));
   const templates = useMemo(() => {

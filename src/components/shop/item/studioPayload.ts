@@ -53,7 +53,7 @@ export function viewMockup(item: WsItem, data: StudioData, d: StudioDoc, v: View
   return mockSvg(v, d.doc.els[v.id] ?? [], { lib: data.library, asset }, boxOf(v, item.shape), itemSvg(item.shape, d.color, patOf(data.library, d.look.mat)), ro);
 }
 
-async function picture(svg: string, partner: boolean) {
+export async function picture(svg: string, partner: boolean) {
   try {
     const el = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement as unknown as SVGSVGElement;
     const png = await mockupPng(el, partner ? 1200 : 800);

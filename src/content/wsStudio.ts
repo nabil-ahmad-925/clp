@@ -2,6 +2,7 @@ import { createDesign, deleteDesign, type BulkInput, type StudioDesign } from '.
 import { mfg } from './manufacturingApi';
 import { call, retryBusy } from './partnerPages';
 import { partnerCall } from './partnerSession';
+import { licenseCodes } from './wsLicenses';
 import { dropLocalDraft, localDrafts } from './wsStudioDrafts';
 import type { StudioData } from '@/components/shop/studio/engine/types';
 import type { Draft } from '@/components/shop/studio/useStudioState';
@@ -30,7 +31,7 @@ const input = (itemId: string, min: number, d: StudioDoc): BulkInput =>
 /** Saves it as theirs: a new saved design, or the one it already is. */
 export async function saveStudioDesign(id: string, itemId: string, min: number, d: StudioDoc) {
   if (!id) return (await createDesign(input(itemId, min, d))).id;
-  await partnerCall(`/my/designs/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(input(itemId, min, d)) });
+  await partnerCall(`/my/designs/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ ...input(itemId, min, d), licenseCodes: licenseCodes() }) });
   return id;
 }
 

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Icon from '../Icon';
 import { cx } from '../cx';
 import { applyTemplate, type Ctx } from '../actions';
+import { shown } from '../engine/shown';
 import { tplPreview } from '../engine/templates';
 import Uploads from './Uploads';
 import AiDesigns from './AiDesigns';
@@ -26,18 +27,24 @@ export function TemplateGrid({ c }: { c: Ctx }) {
   const cols = cur?.cols ?? lib.colorways[0].zones;
   return (
     <div className={cx('d3tt')}>
-      {lib.templates.map((t) => (
-        <button
-          key={t.id}
-          type="button"
-          className={cx(cur?.t === t.id && 'on')}
-          aria-label={`${t.n} template`}
-          onClick={() => (applyTemplate(c, t.id, cur?.p ?? 0, { ...cols }), c.toast(`${t.n} applied to every panel`))}
-        >
-          <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: tplPreview(t.id, cur?.t === t.id ? cur.p : 0, cols) }} />
-          {t.n}
-        </button>
-      ))}
+      {shown(lib).templates.map((t) => {
+        // CLP's own template: its pattern, in its colorway until the buyer changes colors.
+        const base = t.base ?? t.id;
+        const on = Boolean(cur) && (cur!.tid ? cur!.tid === t.id : !t.base && cur!.t === t.id);
+        const own = t.base ? (lib.colorways[t.way ?? 0] ?? lib.colorways[0]).zones : cols;
+        return (
+          <button
+            key={t.id}
+            type="button"
+            className={cx(on && 'on')}
+            aria-label={`${t.n} template`}
+            onClick={() => (applyTemplate(c, base, cur?.p ?? 0, { ...(t.base && !on ? own : cols) }, t.base ? t.id : undefined), c.toast(`${t.n} applied to every panel`))}
+          >
+            <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: tplPreview(base, on ? cur!.p : 0, t.base && !on ? own : cols) }} />
+            {t.n}
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -65,7 +72,7 @@ export default function Templates({ c }: { c: Ctx }) {
           </>
         ) : (
           <>
-            <div className={cx('d2sub')}>{c.data.library.templates.length} templates</div>
+            <div className={cx('d2sub')}>{shown(c.data.library).templates.length} templates</div>
             <TemplateGrid c={c} />
             <p className={cx('d3sm')}>Each template covers every panel (front, back, sleeves, collar) and has 4 color zones you can change.</p>
           </>
