@@ -1559,6 +1559,27 @@
     gap: 12px 10px;
   }
 
+  /* An item page section's heading with its link ("Shop all", "See all headwear"): the link stays on one line. */
+  .relHead strong {
+    font-size: 20px;
+  }
+
+  .relHead a {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  /* The item page's quote box: its one button's label on a single line ("Add at Least 12 to Request a Quote"). */
+  .action {
+    padding: 18px 16px;
+  }
+
+  .actionBtns .primary {
+    padding: 0 10px;
+    font-size: clamp(12.5px, 3.9vw, 16px);
+    white-space: nowrap;
+  }
+
   /* The price flows as text ("From $2,400.00 /ea"), wrapping at its spaces. */
   .price {
     display: block;
@@ -3798,6 +3819,23 @@
   color: #8a6f33;
   font-size: 13px;
   font-weight: 700;
+}
+
+/* A phone: the words, then the chips (each on one line), then See Retail Pricing under them. */
+@media (max-width: 560px) {
+  .sellCard {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .sellCardGo {
+    align-self: flex-start;
+  }
+
+  .sellTags span {
+    white-space: nowrap;
+  }
 }
 
 /* The Sell to your members box (in place of the order box). */

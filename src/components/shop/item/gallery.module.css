@@ -176,22 +176,6 @@
   object-fit: cover;
 }
 
-.thumbLabel {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  padding: 3px 4px;
-  background: rgba(255, 255, 255, 0.88);
-  color: #111;
-  font-size: 11.5px;
-  font-weight: 700;
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .hidden {
   display: none;
 }
@@ -201,15 +185,11 @@
   font-size: 14px;
 }
 
-/* A phone: the design's row of equal square thumbnails (five across, no labels; each keeps its aria-label). */
+/* A phone: the design's row of equal square thumbnails, five across. */
 @media (max-width: 560px) {
   .thumbs {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 8px;
-  }
-
-  .thumbLabel {
-    display: none;
   }
 
   .nav {

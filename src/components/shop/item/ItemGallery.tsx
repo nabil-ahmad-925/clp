@@ -163,7 +163,6 @@ export default function ItemGallery({
                   <WsMock item={item} loc={l} asset={asset(l)} color={v.color ?? color} design={spot(l)} show={show} className={g.svg} />
                 )}
               </span>
-              <span className={g.thumbLabel}>{v.label}</span>
             </button>
           );
         })}

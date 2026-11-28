@@ -116,6 +116,11 @@
   width: 100%;
   height: 100%;
 }
+/* Not the icons in its buttons (Save's heart keeps its own 18px, as on every other item). */
+.main button svg {
+  width: auto;
+  height: auto;
+}
 .thumbs {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
