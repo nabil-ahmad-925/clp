@@ -118,7 +118,7 @@ function Plan({ item, p, zip, inHands }: { item: WsItem; p: DeliveryPlan; zip: s
         {steps.map(([k, when, how, tone]) => (
           <li key={k} data-tone={tone}>
             <i aria-hidden />
-            <b>{k}</b>
+            <b title={k}>{k}</b>
             <span>{when}</span>
             <em>{how}</em>
           </li>

@@ -36,7 +36,7 @@ export default function TopBar({ c, price, saved, menu, setMenu, go, help, save,
     <>
       <span className={cx('t')}>
         <small>DESIGN STUDIO</small>
-        <b>{c.item.name}</b>
+        <b title={c.item.name}>{c.item.name}</b>
       </span>
       <button type="button" className={cx('d2ib')} disabled={!st.canUndo} onClick={st.undo} aria-label="Undo" title="Undo (Ctrl+Z)">
         <Icon k="undo" s={18} />

@@ -93,7 +93,7 @@ export default function WholesaleCard({ item, href, ws, list = false, place = ''
           <span className={c.art}>{mock}</span>
           <CardPhotos item={item} plain={!mocked} />
           {d.tag && (
-            <span className={c.tag} data-direct={direct}>
+            <span className={c.tag} data-direct={direct} title={tag}>
               {tag}
             </span>
           )}

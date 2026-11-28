@@ -37,8 +37,8 @@ export default function SponsoredStrip({ items, factsOf, onOpen }: StripProps) {
             </span>
             <span className={styles.stripBody}>
               <span className={styles.label}>SPONSORED</span>
-              {(item.partner?.name || item.subtitle) && <span className={styles.stripProvider}>{item.partner?.name || item.subtitle}</span>}
-              <span className={styles.stripTitle}>{item.title}</span>
+              {(item.partner?.name || item.subtitle) && <span className={styles.stripProvider} title={item.partner?.name || item.subtitle}>{item.partner?.name || item.subtitle}</span>}
+              <span className={styles.stripTitle} title={item.title}>{item.title}</span>
               <span className={styles.stripFoot}>
                 <span>{when}</span>
                 <span className={styles.stripCta}>Learn More</span>

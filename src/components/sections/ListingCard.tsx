@@ -187,9 +187,9 @@ export default function ListingCard({ card, facts, view, variant = 'listing', on
         {waitlist && <span className={styles.soldOut}>SOLD OUT · WAITLIST OPEN</span>}
       </div>
       <div className={styles.body}>
-        {(card.partner?.name || card.subtitle) && <span className={styles.provider}>{card.partner?.name || card.subtitle}</span>}
+        {(card.partner?.name || card.subtitle) && <span className={styles.provider} title={card.partner?.name || card.subtitle}>{card.partner?.name || card.subtitle}</span>}
         {tag && <span className={`${styles.opportunity} ${tag.open ? styles.opportunityOpen : ''}`}>{tag.label}</span>}
-        <h3 className={styles.title}>{card.title}</h3>
+        <h3 className={styles.title} title={card.title}>{card.title}</h3>
         {waitlist && (
           <span className={styles.spots}>
             {place ? `✓ You’re #${place.position} on the waitlist` : `Sold out · ${soldOut!.waiting} on the waitlist`}
@@ -198,13 +198,13 @@ export default function ListingCard({ card, facts, view, variant = 'listing', on
         {(facts.months || facts.city) && (
           <div className={styles.facts}>
             {facts.months && (
-              <span className={styles.fact}>
+              <span className={styles.fact} title={facts.months}>
                 <CalendarIcon />
                 {facts.months}
               </span>
             )}
             {facts.city && (
-              <span className={styles.fact}>
+              <span className={styles.fact} title={facts.city}>
                 <PinIcon />
                 {facts.city}
               </span>

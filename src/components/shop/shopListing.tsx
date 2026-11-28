@@ -304,8 +304,8 @@ export function ProductCard({ product, store, eager, view = 'grid' }: { product:
         {exclusive && <span className={s.exclTag}>CLP EXCLUSIVE</span>}
       </span>
       <span className={`${lc.body} ${s.productCardBody}`}>
-        <span className={`${lc.provider} ${s.productCardStore}`}>{exclusive ? 'Compete Like Pros' : (store?.name ?? '')}</span>
-        <span className={`${lc.title} ${s.productCardTitle}`}>{product.title}</span>
+        <span className={`${lc.provider} ${s.productCardStore}`} title={exclusive ? 'Compete Like Pros' : store?.name}>{exclusive ? 'Compete Like Pros' : (store?.name ?? '')}</span>
+        <span className={`${lc.title} ${s.productCardTitle}`} title={product.title}>{product.title}</span>
         <span className={s.productCardInfo}>{infoOf(product, store)}</span>
         {view === 'list' ? (
           <span className={lc.footer}>

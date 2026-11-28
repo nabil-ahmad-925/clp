@@ -354,8 +354,8 @@ export function PartnerCard({
         </span>
       </span>
       <span className={c.body}>
-        <span className={c.kind}>{type.label}</span>
-        <span className={c.name}>{p.name}</span>
+        <span className={c.kind} title={type.label}>{type.label}</span>
+        <span className={c.name} title={p.name}>{p.name}</span>
         {p.category && <span className={c.line}>{p.category}</span>}
         {p.area && (
           <span className={c.fact}>
