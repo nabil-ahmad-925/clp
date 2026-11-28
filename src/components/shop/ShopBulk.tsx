@@ -39,7 +39,7 @@ import { SRC, WS_DECOS, type WsItem, type WsSource } from '@/content/wholesale';
 import { SOURCE_OPTIONS, sourceKeys, sourceValue, stockPass } from '@/content/wsCardWords';
 import SourceCards from './SourceCards';
 import { isListed } from '@/content/wsItemFields';
-import { categoryNow, inCollectionOrder, passTags, sportWords } from '@/content/wsTaxonomy';
+import { categoryNow, goneTarget, inCollectionOrder, passTags, sportWords } from '@/content/wsTaxonomy';
 import Mockup, { mockupPng, saveFile } from './Mockup';
 import PartnerSignIn from './PartnerSignIn';
 import PayPage from './pay/PayPage';
@@ -49,6 +49,7 @@ import RequestSamples from './RequestSamples';
 import RequestStage from './RequestStage';
 import { useBulkRequests } from './useBulkRequests';
 import MockupBar from './mockup/MockupBar';
+import GoneRedirect from './item/GoneRedirect';
 import WholesaleCard, { CustomCard } from './WholesaleCard';
 import OrderPage from './orders/OrderPage';
 import OrdersPage from './orders/OrdersPage';
@@ -319,6 +320,9 @@ export default function ShopBulk() {
   if (itemId) {
     const wsIt = byId(itemId);
     const it = wsIt ? undefined : bulkItem(itemId);
+    // Taken off the site with Remove & Redirect: its address goes on to what CLP chose.
+    const gone = wsIt || it ? null : goneTarget(catalog.data, itemId);
+    if (gone) return <GoneRedirect to={gone} loc={loc} />;
     return (
       <div className={b.bulk}>
         {wsIt ? (

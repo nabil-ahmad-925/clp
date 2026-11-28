@@ -7,11 +7,19 @@ import type { WsItem } from './wholesale';
 export type WsTag = { id: string; name: string };
 export type WsCollection = { id: string; name: string; slug: string; channels: string[]; /** Its live items, in its order. */ items: string[] };
 export type WsDisplay = { tile: 'white' | 'warm'; hover: 'second' | 'back' | 'none'; tag: boolean; min: boolean; stock: boolean; price: boolean; logo: boolean };
-export type WsTaxonomy = { sports?: WsTag[]; uses?: WsTag[]; collections?: WsCollection[]; links?: Record<string, string>; display?: WsDisplay };
+/** A product taken off the site for good (Supplier Updates › Remove & Redirect) → the product or category its address goes to now ({} = nowhere). */
+export type WsGone = Record<string, { item?: string; cat?: string }>;
+export type WsTaxonomy = { sports?: WsTag[]; uses?: WsTag[]; collections?: WsCollection[]; links?: Record<string, string>; gone?: WsGone; display?: WsDisplay };
 export const DEFAULT_DISPLAY: WsDisplay = { tile: 'warm', hover: 'none', tag: true, min: true, stock: true, price: true, logo: true };
 
 /** A category as it's called now (an old link's is followed to where it went). */
 export const categoryNow = (c: WsTaxonomy | null, name: string) => c?.links?.[name] ?? name;
+/** Where a removed product's old address goes now: the product or category CLP chose, else null (it's just gone). */
+export function goneTarget(c: WsTaxonomy | null, id: string): { item: string } | { wcat: string } | null {
+  const to = c?.gone?.[id];
+  if (to?.item && to.item !== id) return { item: to.item };
+  return to?.cat ? { wcat: to.cat } : null;
+}
 /** The collections shown on Wholesale. */
 export const shownCollections = (c: WsTaxonomy | null) => (c?.collections ?? []).filter((x) => x.channels.includes('wholesale'));
 export const collectionOf = (c: WsTaxonomy | null, slug: string) => (slug ? shownCollections(c).find((x) => x.slug === slug) : undefined);
