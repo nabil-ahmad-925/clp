@@ -11,7 +11,15 @@ import { setWsDisplay } from './wsDisplayStore';
  * favoritesSync.ts). Every page using it updates together.
  */
 export type WsFolder = { id: string; name: string };
-export type WsState = { lg: string; ic: string; mock: boolean; ups: WsAsset[]; folders: WsFolder[]; favs: Record<string, string[]> };
+export type LogoSize = 'S' | 'M' | 'L';
+export type WsState = { lg: string; ic: string; mock: boolean; lsz: LogoSize; ups: WsAsset[]; folders: WsFolder[]; favs: Record<string, string[]> };
+/** Mockup with › Logo size: how big the logo shows on every card and Quick Look (the design's 0.8, 1 and 1.25). */
+export const LOGO_SIZES: [LogoSize, string, number][] = [
+  ['S', 'Small', 80],
+  ['M', 'Medium', 100],
+  ['L', 'Large', 125],
+];
+export const logoScale = (z: LogoSize | undefined) => LOGO_SIZES.find(([k]) => k === z)?.[2] ?? 100;
 
 const KEY = 'clp-wholesale';
 const EVENT = 'clp-wholesale-change';
@@ -19,6 +27,7 @@ const DEFAULTS: WsState = {
   lg: 'crest',
   ic: '#7A1F2B',
   mock: true,
+  lsz: 'M',
   ups: [],
   folders: [{ id: 'f1', name: 'My favorites' }],
   favs: {},

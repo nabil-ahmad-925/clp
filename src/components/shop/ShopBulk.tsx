@@ -48,7 +48,7 @@ import RequestPay from './RequestPay';
 import RequestSamples from './RequestSamples';
 import RequestStage from './RequestStage';
 import { useBulkRequests } from './useBulkRequests';
-import { BrandAssetsBar } from './BrandAssets';
+import MockupBar from './mockup/MockupBar';
 import WholesaleCard, { CustomCard } from './WholesaleCard';
 import OrderPage from './orders/OrderPage';
 import OrdersPage from './orders/OrdersPage';
@@ -190,10 +190,8 @@ export default function ShopBulk() {
     onChange: (v) => set({ [keyOf(k)]: v }),
     count: (v) => countWith(k, v),
   });
+  // The design's order: All Sources, All Brands, All Decorations, All Products (the bar keeps it, keepOrder).
   const chips = [
-    chip('cat', 'All Products', 'Product Type', <LuShapes />, 'products', (catalog.data?.categories ?? []).map((x) => [x, x])),
-    chip('brand', 'All Brands', 'Brand', <LuTag />, 'brands', (catalog.data?.brands ?? []).map((x) => [x, x])),
-    chip('deco', 'All Decorations', 'Decoration', <LuPalette />, 'decorations', WS_DECOS.filter((d) => ALL.some((i) => i.deco.includes(d))).map((x) => [x, x])),
     // One "All Sources": where it comes from, or how it's stocked (the design's v14). The address keeps src and stock.
     {
       id: 'src',
@@ -206,6 +204,9 @@ export default function ShopBulk() {
       onChange: (v: string) => set(sourceKeys(v)),
       count: (v: string) => ALL.filter((i) => passWith({ ...f, ...sourceKeys(v) }, i)).length,
     },
+    chip('brand', 'All Brands', 'Brand', <LuTag />, 'brands', (catalog.data?.brands ?? []).map((x) => [x, x])),
+    chip('deco', 'All Decorations', 'Decoration', <LuPalette />, 'decorations', WS_DECOS.filter((d) => ALL.some((i) => i.deco.includes(d))).map((x) => [x, x])),
+    chip('cat', 'All Products', 'Product Type', <LuShapes />, 'products', (catalog.data?.categories ?? []).map((x) => [x, x])),
     ...tagChips(catalog.data, chip),
   ];
 
@@ -453,11 +454,13 @@ export default function ShopBulk() {
       <ShopSearch q={q} loc={loc} places={[]} placeholder="Search jerseys, socks, tents, medals…" label="Wholesale" onSearch={(nq, nloc) => set({ q: nq, loc: nloc })} />
 
       <section ref={topRef} className={`${b.wrap} ${w.catalog}`} data-listing="">
-        <BrandAssetsBar studio={studio} ws={ws} />
+        <MockupBar studio={studio} ws={ws} />
         {!any && (
           <SourceCards items={ALL.filter((i) => isListed(i, false))} brands={catalog.data?.brands ?? []} onPick={(next) => set(next)} />
         )}
         <ListToolbar
+          keepOrder
+          className={w.wsBar}
           chips={chips}
           sort={{ value: sort, options: WS_SORTS, onChange: (v) => set({ sort: v === 'rec' ? '' : v }) }}
           view={view}

@@ -69,11 +69,11 @@
 .heroTitle {
   margin: 0;
   color: var(--white);
-  font-family: var(--font-display);
-  font-size: 64px;
-  font-weight: 400;
+  font-family: var(--font-montserrat), Montserrat, sans-serif;
+  font-size: 52px;
+  font-weight: 800;
   line-height: 1.1;
-  letter-spacing: 0;
+  letter-spacing: -0.015em;
   text-transform: none;
 }
 
@@ -369,7 +369,7 @@
   box-sizing: border-box;
   max-width: 1440px;
   margin: 0 auto;
-  padding: 32px 48px 0;
+  padding: 24px 48px 0;
 }
 
 .grid {
@@ -601,39 +601,45 @@ button.item {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 48px;
+  gap: 56px;
   overflow: hidden;
-  padding: 64px 56px;
-  border-radius: 20px;
-  background:
-    radial-gradient(ellipse 60% 70% at 50% 0%, rgba(220, 189, 125, 0.14), rgba(220, 189, 125, 0) 70%),
-    #0a0a0a;
+  padding: 84px 56px 72px;
+  border-radius: 22px;
+  background: radial-gradient(120% 80% at 50% 0%, #2a2418 0%, #0a0a0a 55%);
   color: var(--white);
 }
 
-/* The heading, centred: the title, its line, then the gold label. */
+/* The heading, centred: the title, its line, then the gold label (the design's .c-how). */
 .howHead {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
   text-align: center;
 }
 
 .howTitle {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 44px;
-  font-weight: 400;
+  font-family: var(--font-montserrat), Montserrat, sans-serif;
+  font-size: 40px;
+  font-weight: 800;
   line-height: 1.1;
+  letter-spacing: -0.015em;
 }
 
 .howText {
-  max-width: 560px;
+  max-width: 720px;
   margin: 0;
-  color: #bdbdbd;
-  font-size: 16px;
+  color: #ccc;
+  font-size: 18px;
   line-height: 1.6;
+}
+
+.howHead > span:last-child {
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 4px;
 }
 
 /* Four steps in a row, a gold line joining their numbers behind them. */
@@ -649,11 +655,11 @@ button.item {
 
 .steps::before {
   position: absolute;
-  top: 24px;
+  top: 32px;
   right: 12.5%;
   left: 12.5%;
   height: 1px;
-  background: linear-gradient(90deg, rgba(220, 189, 125, 0.15), rgba(220, 189, 125, 0.6), rgba(220, 189, 125, 0.15));
+  background: #5a4c2e;
   content: '';
 }
 
@@ -670,29 +676,27 @@ button.item {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
+  width: 64px;
+  height: 64px;
   margin-bottom: 10px;
   border-radius: 50%;
   background: #dcbd7d;
-  box-shadow: 0 0 0 8px #0a0a0a;
-  color: #0a0a0a;
-  font-family: var(--font-heading);
-  font-size: 18px;
+  color: #111;
+  font-size: 24px;
   font-weight: 800;
 }
 
 /* How it works (on black): its steps' titles. The form's step titles share the name and stay dark. */
 .step .stepTitle {
   color: var(--white);
-  font-size: 17px;
+  font-size: 22px;
 }
 
 .stepText {
-  max-width: 240px;
-  color: #a8a8a8;
-  font-size: 14px;
-  line-height: 1.55;
+  max-width: 300px;
+  color: #bbb;
+  font-size: 16px;
+  line-height: 1.6;
 }
 
 /* ---- The item popup ---- */

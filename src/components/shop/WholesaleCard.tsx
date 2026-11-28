@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { useState, type CSSProperties } from 'react';
 import { colorFor, firstLoc, stockOf, tagOf, type WsItem } from '@/content/wholesale';
-import type { Wholesale } from './wholesaleStore';
-import WsMock from './WsMock';
+import { logoScale, type Wholesale } from './wholesaleStore';
+import WsMock, { mockBacking } from './WsMock';
 import { CardPhotos } from './WsPhotos';
 import { CardPrice } from './WsPrice';
 import { useWsDisplay } from './wsDisplayStore';
@@ -39,9 +39,10 @@ export default function WholesaleCard({ item, href, ws, list = false, place = ''
   const fav = ws.isFav(item.id);
   // The heart's Save to… drop-down (favorites/SaveTo.tsx).
   const saveTo = useSaveTo(ws, item);
-  const mock = <WsMock item={item} loc={firstLoc(item)} asset={ws.asset(ws.lg)} color={colorFor(item, ws.ic)} show={mocked} className={w.cardSvgFull} />;
+  // Mockup with › Logo size scales the logo on every card.
+  const mock = <WsMock item={item} loc={firstLoc(item)} asset={ws.asset(ws.lg)} color={colorFor(item, ws.ic)} show={mocked} design={{ tf: { dx: 0, dy: 0, s: logoScale(ws.lsz), r: 0 } }} className={w.cardSvgFull} />;
   const heart = (
-    <button type="button" className={list ? w.heartRow : w.heart} aria-label={`Save ${item.name} to a list`} aria-pressed={fav} aria-expanded={saveTo.isOpen} onClick={saveTo.open}>
+    <button type="button" className={list ? w.heartRow : c.heart} aria-label={`Save ${item.name} to a list`} aria-pressed={fav} aria-expanded={saveTo.isOpen} onClick={saveTo.open}>
       <Heart on={fav} />
     </button>
   );
@@ -84,22 +85,23 @@ export default function WholesaleCard({ item, href, ws, list = false, place = ''
   }
   const when = arrivalLine(item, place);
   const facts = [item.condition ? CONDITION_WORDS[item.condition] : '', ...(d.min ? [`Min ${item.min}`, item.deco[0]] : []), d.stock ? availWord(item) : ''].filter(Boolean).join(' · ');
+  const backing = mockBacking(item, colorFor(item, ws.ic));
   return (
-    <div className={w.cardWrap}>
-      <Link href={href} className={`${w.card} ${c.card}`}>
-        <span className={w.cardMock} data-white={white} style={tile}>
-          {mock}
+    <div className={c.wrap}>
+      <Link href={href} className={c.card}>
+        <span className={c.img} data-white={white} style={{ ...tile, ...(backing ? { background: backing } : {}) }}>
+          <span className={c.art}>{mock}</span>
           <CardPhotos item={item} plain={!mocked} />
           {d.tag && (
-            <span className={w.tag} data-direct={direct}>
+            <span className={c.tag} data-direct={direct}>
               {tag}
             </span>
           )}
         </span>
-        <span className={w.cardText}>
+        <span className={c.body}>
           <span className={c.kicker}>{sourceLine(item)}</span>
-          <strong className={w.cardName}>{item.name}</strong>
-          {facts && <span className={w.cardInfo}>{facts}</span>}
+          <strong className={c.name}>{item.name}</strong>
+          {facts && <span className={c.facts}>{facts}</span>}
           {d.stock && when && <span className={c.when}>{when}</span>}
           <span className={c.priceRow}>
             {price}

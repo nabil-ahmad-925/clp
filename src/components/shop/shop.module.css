@@ -2716,6 +2716,57 @@
   gap: 10px;
 }
 
+/* Phones: the shop's products two a row (the experiences' grid goes to one), each card a step smaller to fit. */
+@media (max-width: 540px) {
+  .productGrid.productGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 10px;
+  }
+
+  .productGrid .productCardBody {
+    gap: 6px;
+    padding: 12px;
+  }
+
+  .productGrid .productCardStore {
+    font-size: 11.5px;
+  }
+
+  .productGrid .productCardTitle {
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+
+  .productGrid .productCardInfo {
+    font-size: 12.5px;
+  }
+
+  .productGrid .productCardPrice strong {
+    font-size: 15px;
+  }
+
+  .productGrid .productCardCta {
+    height: 38px;
+    font-size: 13px;
+  }
+
+  .productGrid .newTag,
+  .productGrid .exclTag {
+    top: 8px;
+    padding: 3px 6px;
+    font-size: 9.5px;
+    letter-spacing: 0.8px;
+  }
+
+  .productGrid .newTag {
+    left: 8px;
+  }
+
+  .productGrid .exclTag {
+    right: 8px;
+  }
+}
+
 /* A section's View All, centred under its cards. */
 .viewAllRow {
   margin-top: 12px;

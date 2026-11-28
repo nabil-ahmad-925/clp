@@ -20,6 +20,13 @@ export type SpotDesign = {
   lcol?: string;
 };
 
+/** The mockup's backing when the item is light (grey, so a white item shows), else none (the tile colour). */
+export function mockBacking(item: PhotoItem, color: string) {
+  const sh = SHAPES[item.shape];
+  const fill = sh.fixed ? (METALS.some(([c]) => c === color) ? color : sh.fixed) : color;
+  return isLightColor(fill) ? '#E6E4DE' : undefined;
+}
+
 /**
  * The Wholesale board's mockup: the item drawn in its colour on a 100×100 canvas, with the logo (a badge, a wordmark
  * or an image), text (straight or curved), a graphic and names & numbers on one print spot. All SVG, so the studio

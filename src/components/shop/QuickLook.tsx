@@ -10,7 +10,7 @@ import { colorName } from '@/content/wsColors';
 import { LOCN, SHAPES } from '@/content/wsDrawing';
 import { hiddenPriceWords, priceHidden } from '@/content/wsItemFields';
 import { useSaveTo } from './favorites/useSaveTo';
-import type { Wholesale } from './wholesaleStore';
+import { logoScale, type Wholesale } from './wholesaleStore';
 import WsMock from './WsMock';
 import { useWsDisplay } from './wsDisplayStore';
 import q from './quickLook.module.css';
@@ -34,6 +34,8 @@ export default function QuickLook({ item, href, ws, place = '', onClose }: { ite
   const close = useRef<HTMLButtonElement>(null);
   const asset = ws.asset(ws.lg);
   const mocked = ws.mock && d.logo;
+  // Mockup with › Logo size, as on the cards.
+  const size = { tf: { dx: 0, dy: 0, s: logoScale(ws.lsz), r: 0 } };
   const about = aboutWords(planOf(item, place));
   const stock = `${availWord(item)} · ${about ? `arrives in ${about}` : 'date confirmed on quote'}`;
   const dot = availDot(item);
@@ -61,14 +63,14 @@ export default function QuickLook({ item, href, ws, place = '', onClose }: { ite
         <button ref={close} type="button" className={q.close} aria-label="Close" onClick={onClose}>×</button>
         <div className={q.media}>
           <div className={q.stage}>
-            <WsMock item={item} loc={view} asset={asset} color={color} show={mocked} className={q.mock} label={`${item.name}, ${LOCN[view] ?? view}`} />
+            <WsMock item={item} loc={view} asset={asset} color={color} show={mocked} design={size} className={q.mock} label={`${item.name}, ${LOCN[view] ?? view}`} />
             <span className={q.caption}>{[LOCN[view] ?? view, mocked && asset ? asset.name : ''].filter(Boolean).join(' · ')}</span>
           </div>
           {views.length > 1 && (
             <div className={q.thumbs}>
               {views.map((v) => (
                 <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
-                  <WsMock item={item} loc={v} asset={asset} color={color} show={mocked} className={q.thumb} />
+                  <WsMock item={item} loc={v} asset={asset} color={color} show={mocked} design={size} className={q.thumb} />
                   <span>{LOCN[v] ?? v}</span>
                 </button>
               ))}

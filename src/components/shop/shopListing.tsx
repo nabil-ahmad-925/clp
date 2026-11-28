@@ -138,6 +138,8 @@ export function ListToolbar<S extends string>({
   view,
   onView,
   end,
+  keepOrder = false,
+  className,
 }: {
   chips: ListChip[];
   price?: ListPrice;
@@ -145,6 +147,10 @@ export function ListToolbar<S extends string>({
   view?: ResultsView;
   onView?: (view: ResultsView) => void;
   end?: ReactNode;
+  /** The filters in the order given (a design that sets it), not A to Z. */
+  keepOrder?: boolean;
+  /** A page's own look for the bar (Wholesale's taller pills). */
+  className?: string;
 }) {
   const [open, setOpen] = useState<string | null>(null);
   // Filters always read in Title Case, whatever the data says: the filters A to Z by name (their panel's heading),
@@ -152,7 +158,7 @@ export function ListToolbar<S extends string>({
   const shown = chips
     .filter((c) => c.options.length > 0)
     .map((c) => ({ ...c, options: c.options.map((o) => ({ ...o, label: titleCase(o.label) })).sort((a, b) => a.label.localeCompare(b.label)) }))
-    .sort((a, b) => a.heading.localeCompare(b.heading));
+    .sort((a, b) => (keepOrder ? 0 : a.heading.localeCompare(b.heading)));
   // Price shows when the list's prices differ, in its A to Z place.
   const priced = price && price.bounds[1] > price.bounds[0] ? price : undefined;
   const priceAt = shown.filter((c) => c.heading.localeCompare('Price') < 0).length;
@@ -187,7 +193,7 @@ export function ListToolbar<S extends string>({
     />
   );
   return (
-    <div className={t.bar}>
+    <div className={className ? `${t.bar} ${className}` : t.bar}>
       <div className={t.barRow}>
         <div className={t.filters}>
           {/* The pills A to Z, Price in its place. */}
@@ -297,9 +303,9 @@ export function ProductCard({ product, store, eager, view = 'grid' }: { product:
         {isNewProduct(product) && <span className={s.newTag}>NEW</span>}
         {exclusive && <span className={s.exclTag}>CLP EXCLUSIVE</span>}
       </span>
-      <span className={lc.body}>
-        <span className={lc.provider}>{exclusive ? 'Compete Like Pros' : (store?.name ?? '')}</span>
-        <span className={lc.title}>{product.title}</span>
+      <span className={`${lc.body} ${s.productCardBody}`}>
+        <span className={`${lc.provider} ${s.productCardStore}`}>{exclusive ? 'Compete Like Pros' : (store?.name ?? '')}</span>
+        <span className={`${lc.title} ${s.productCardTitle}`}>{product.title}</span>
         <span className={s.productCardInfo}>{infoOf(product, store)}</span>
         {view === 'list' ? (
           <span className={lc.footer}>
@@ -310,7 +316,7 @@ export function ProductCard({ product, store, eager, view = 'grid' }: { product:
           <>
             {price}
             <span className={lc.facilityFooter}>
-              <span className={`${lc.cta} ${lc.ctaWide}`}>View Item</span>
+              <span className={`${lc.cta} ${lc.ctaWide} ${s.productCardCta}`}>View Item</span>
             </span>
           </>
         )}
@@ -319,10 +325,10 @@ export function ProductCard({ product, store, eager, view = 'grid' }: { product:
   );
 }
 
-/** Cards in the experiences' grid (four a row) or list. */
+/** Cards in the experiences' grid (four a row, two on phones) or list. */
 export function CardGrid({ view = 'grid', children }: { view?: ResultsView; children: ReactNode }) {
   return (
-    <div key={view} className={view === 'list' ? t.listingList : t.listingGrid}>
+    <div key={view} className={view === 'list' ? t.listingList : `${t.listingGrid} ${s.productGrid}`}>
       {children}
     </div>
   );

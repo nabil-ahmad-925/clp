@@ -450,8 +450,10 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 40px 20px;
-  padding-top: 8px;
+  /* Every row a card's height, so Can't find it? matches a card even alone in the last row. */
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+  gap: 28px 24px;
 }
 
 .card {
@@ -571,18 +573,18 @@
   font-size: 17px;
 }
 
-/* Can't find it? (the grid's last card): its text and button together, centred in the card. */
+/* Can't find it? (the design's .c-cant, the grid's last card): its text and button centred in the card. */
 .customCard {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 14px;
   text-align: center;
-  min-height: 100%;
-  padding: 28px;
+  height: 100%;
+  padding: 44px 36px;
   box-sizing: border-box;
-  border-radius: 12px;
+  border-radius: 14px;
   background: #0a0a0a;
   color: #fff;
   text-decoration: none;
@@ -591,38 +593,41 @@
 .customText {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
 }
 
 .customKicker {
   color: #dcbd7d;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
-  letter-spacing: 2px;
+  letter-spacing: 2.4px;
 }
 
 .customTitle {
-  font-family: var(--font-playfair), 'Playfair Display', Georgia, serif;
-  font-size: 30px;
-  line-height: 1.15;
+  font-family: var(--font-montserrat), Montserrat, sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
 }
 
 .customLine {
-  color: #bbb;
-  font-size: 14px;
-  line-height: 1.55;
+  color: #ccc;
+  font-size: 16px;
+  line-height: 1.6;
 }
 
 .customBtn {
   display: inline-flex;
   align-self: center;
   align-items: center;
-  height: 44px;
-  padding: 0 18px;
-  border-radius: 22px;
+  height: 50px;
+  margin-top: 6px;
+  padding: 0 24px;
+  border-radius: 25px;
   background: #dcbd7d;
   color: #000;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
 }
 
@@ -1546,10 +1551,20 @@
   }
 }
 
-@media (max-width: 480px) {
+/* Phones keep two cards a row (the cards shrink their type, wsCard.module.css); Can't find it? takes the whole row. */
+@media (max-width: 560px) {
   .grid,
-  .relGrid {
-    grid-template-columns: minmax(0, 1fr);
+  .relGrid,
+  .favGrid {
+    gap: 12px 10px;
+  }
+
+  .grid {
+    grid-auto-rows: auto;
+  }
+
+  .grid .customCard {
+    grid-column: 1 / -1;
   }
 }
 
@@ -1618,20 +1633,20 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-top: -6px;
+  margin-top: 0;
 }
 
 .favBtn {
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 16px;
+  gap: 10px;
+  height: 46px;
+  padding: 0 20px;
   border: 1px solid #ddddda;
-  border-radius: 20px;
+  border-radius: 23px;
   background: #fff;
   color: #111;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   text-decoration: none;
 }
@@ -1641,8 +1656,8 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  min-width: 22px;
-  height: 22px;
+  min-width: 24px;
+  height: 24px;
   padding: 0 6px;
   border-radius: 11px;
   background: #111;
@@ -3098,11 +3113,7 @@
   }
 }
 
-@media (max-width: 760px) {
-  .favGrid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
+
 
 /* ---- Quote Requests (the board's page) ---- */
 .countBtns {
@@ -4013,4 +4024,39 @@
   color: #444;
   font-size: 13px;
   line-height: 1.5;
+}
+
+/* The Wholesale filter bar (the design's .c-sel / .c-vw): 50px pills, a 210px sort, a 52px grid / list switch. The
+   shared filter components are styled from here so other lists keep their own sizes. */
+.wsBar [class*='FilterChip-module__'][class*='__wrap'] {
+  height: 50px;
+  border-radius: 25px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.wsBar button[class*='FilterChip-module__'][class*='__chip'] {
+  padding: 0 18px;
+}
+
+.wsBar button[class*='FilterChip-module__'][class*='__sort'] {
+  justify-content: space-between;
+  min-width: 210px;
+  height: 50px;
+  padding: 0 18px;
+  border-radius: 25px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.wsBar [class*='ViewToggle-module__'][class*='__viewToggle'] {
+  height: 52px;
+  padding: 0 4px;
+  border-radius: 26px;
+}
+
+.wsBar button[class*='ViewToggle-module__'][class*='__viewBtn'] {
+  width: 52px;
+  height: 42px;
+  border-radius: 21px;
 }
