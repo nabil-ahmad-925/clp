@@ -201,10 +201,15 @@
   font-size: 14px;
 }
 
+/* A phone: the design's row of equal square thumbnails (five across, no labels; each keeps its aria-label). */
 @media (max-width: 560px) {
   .thumbs {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 8px;
+  }
+
+  .thumbLabel {
+    display: none;
   }
 
   .nav {

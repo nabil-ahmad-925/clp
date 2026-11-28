@@ -48,6 +48,7 @@ import { storeHref } from '@/content/storefront';
 import type { DirectoryItem } from '@/content/types';
 import lc from '@/components/sections/ListingCard.module.css';
 import t from '@/components/sections/TeamDirectory.module.css';
+import grid from '@/components/sections/ListingCardGrid.module.css';
 import pf from '@/components/sections/PostFilter.module.css';
 import s from './partnerPage.module.css';
 import PartnerContent, { contentCount } from './content/PartnerContent';
@@ -769,7 +770,7 @@ function Experiences({ page, items, onOpen, waitOf }: { page: PartnerPageData; i
       )}
 
       {shown.length > 0 && (
-        <div key={view} className={view === 'list' ? t.listingList : t.listingGrid}>
+        <div key={view} className={view === 'list' ? t.listingList : `${t.listingGrid} ${grid.twoUp}`}>
           {shown.map((l, i) => {
             const card = cardOf(l);
             return (

@@ -12,6 +12,7 @@ import PillSelect from '@/components/ui/PillSelect';
 import { PARTNER_CATEGORIES, PARTNER_SPORTS, PARTNER_TYPES, loadLivePartners, partnerHref, partnerType, type PartnerCardData } from '@/content/partnerPages';
 import { partnerWays, partnershipsDisclaimer } from '@/content/partnerships';
 import t from '@/components/sections/TeamDirectory.module.css';
+import grid from '@/components/sections/ListingCardGrid.module.css';
 import BecomePartner from './BecomePartner';
 import { PartnerCard } from './PartnerDirectory';
 import rows from '@/components/faq/FaqRows.module.css';
@@ -223,7 +224,7 @@ export default function PartnershipsView() {
       {listing ? (
         <section className={`${s.wrap} ${s.results}`}>
           {!items ? (
-            <div className={t.listingGrid} aria-hidden>
+            <div className={`${t.listingGrid} ${grid.twoUp}`} aria-hidden>
               {Array.from({ length: 8 }, (_, i) => (
                 <div key={i} className={`${t.skeleton} ${t.listingSkeleton}`} />
               ))}
@@ -232,7 +233,7 @@ export default function PartnershipsView() {
             <Empty category={filters.cats.length === 1 && !list.some((p) => p.partnerCategories.includes(filters.cats[0])) ? catLabel(filters.cats[0]) : undefined} onClear={clearAll} />
           ) : (
             // The partners' cards as on the categories' listings.
-            <div className={t.listingGrid}>
+            <div className={`${t.listingGrid} ${grid.twoUp}`}>
               {shown.map((p, i) => (
                 <PartnerCard key={p.slug} partner={p} eager={i < 4} featured={featuredAnywhere(p)} />
               ))}

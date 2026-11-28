@@ -333,9 +333,57 @@
   }
 }
 
+/* A phone: two cards a page (as the listings' two to a row), smaller. */
 @media (max-width: 480px) {
+  .track {
+    margin: 0 -5px;
+  }
+
   .slide {
-    flex-basis: 85%;
+    flex-basis: 50%;
+    padding: 0 5px;
+  }
+
+  .media {
+    height: 120px;
+  }
+
+  .logo {
+    bottom: -20px;
+    left: 10px;
+    width: 44px;
+    height: 44px;
+    border-width: 2px;
+    border-radius: 9px;
+    font-size: 12px;
+  }
+
+  .body {
+    gap: 4px;
+    padding: 28px 12px 14px;
+  }
+
+  .name {
+    font-size: 15px;
+    overflow-wrap: break-word;
+  }
+
+  .meta,
+  .more,
+  .partner .rating,
+  .partner .hosted {
+    font-size: 12px;
+  }
+
+  /* The rating over the experiences hosted: no bar between. */
+  .partner .stats {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .partner .stats > * + *::before {
+    display: none;
   }
 }
 

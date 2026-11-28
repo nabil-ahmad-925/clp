@@ -417,3 +417,15 @@
 .root .d2cv:has(.d2pv),.root .d2cv:has(.d2pf),.root .d2cv:has(.d3ros){display:block;min-height:0;height:auto;overflow:visible}
 .root{grid-template-rows:auto auto minmax(420px,auto) auto auto auto}
 }
+/* Phones: the title with Close on its right, undo, redo and Request a Quote on one row (Use This Design is in its
+   menu), then the modes. The tools scroll sideways. */
+@media (max-width:560px){
+.root .d2tb .t{flex:1 1 calc(100% - 56px);order:0}
+.root .d2tb .d3x{order:1}
+.root .d2tb .d2ib:not(.d3x){order:2}
+.root .d2tb > .d2bt2{display:none}
+.root .d2tb .d3pri{order:3;margin-left:auto}
+.root .d2rail{scroll-snap-type:x proximity;scrollbar-width:none}
+.root .d2rail::-webkit-scrollbar{display:none}
+.root .d2rail button{flex:0 0 64px;min-height:58px;font-size:10.5px;scroll-snap-align:start}
+}

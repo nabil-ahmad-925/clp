@@ -63,3 +63,19 @@
 [data-listing] .viewOn:hover {
   color: var(--white);
 }
+
+/* Phones: the same height as the Filters button beside it (MobileFilters' 32px trigger). */
+@media (max-width: 767px) {
+  [data-listing] .viewToggle {
+    height: 32px;
+    padding: 0 2px;
+    border-radius: 999px;
+  }
+
+  [data-listing] .viewBtn {
+    width: 34px;
+    height: 26px;
+    border-radius: 999px;
+    font-size: 16px;
+  }
+}

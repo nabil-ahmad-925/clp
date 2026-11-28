@@ -326,70 +326,110 @@
   }
 }
 
-/* The last card: becoming a partner (the original's "Your Brand Should Be Here"). */
-.join {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  border: 0;
-  text-align: center;
-  cursor: pointer;
-  gap: 12px;
-  min-height: 420px;
-  padding: 28px 24px;
-  border-radius: 10px;
-  background: #0a0a0a;
-  color: var(--white);
-  font-family: var(--font-body);
-  text-decoration: none;
-  transition: box-shadow 0.2s ease;
+/*
+ * Phones only (desktop and tablet stay as they are): a narrow card (two to a row, as the shop's) goes compact.
+ */
+@media (max-width: 767px) {
+  .card {
+    container: partner-card / inline-size;
+  }
 }
 
-/* In the list: a row's height. */
-.joinRow {
-  min-height: 0;
+@container partner-card (max-width: 260px) {
+  .badge,
+  .featuredTag {
+    top: 8px;
+    padding: 4px 6px;
+    font-size: 9.5px;
+    letter-spacing: 0.05em;
+  }
+
+  .badge {
+    left: 8px;
+    gap: 3px;
+  }
+
+  .featuredTag {
+    right: 8px;
+  }
+
+  .logo {
+    bottom: -20px;
+    left: 10px;
+    width: 44px;
+    height: 44px;
+    border-width: 2px;
+    border-radius: 9px;
+    font-size: 12px;
+  }
+
+  .mono {
+    font-size: 40px;
+  }
+
+  .card:not(.list) .body {
+    gap: 4px;
+    padding: 28px 12px 12px;
+  }
+
+  .kind {
+    overflow: hidden;
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .name {
+    font-size: 15px;
+    overflow-wrap: break-word;
+  }
+
+  .line,
+  .fact {
+    font-size: 12px;
+  }
+
+  .tag {
+    padding: 3px 6px;
+    font-size: 11px;
+  }
+
+  .rating {
+    font-size: 13px;
+  }
+
+  .rating span,
+  .stats > * + *::before {
+    display: none;
+  }
+
+  .stats {
+    gap: 2px 8px;
+  }
+
+  .hosted,
+  .fresh {
+    font-size: 12px;
+  }
+
+  .footerWide {
+    gap: 8px;
+    padding-top: 10px;
+  }
+
+  .ctaWide {
+    height: auto;
+    min-height: 38px;
+    padding: 6px 8px;
+    font-size: 13px;
+    line-height: 1.2;
+    text-align: center;
+  }
 }
 
-.join:hover {
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
-}
-
-.join:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 2px;
-}
-
-.joinKicker {
-  color: var(--gold);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.joinTitle {
-  font-family: var(--font-heading);
-  font-size: 30px;
-  font-weight: 800;
-  line-height: 1.1;
-  text-transform: uppercase;
-}
-
-.joinLine {
-  color: #bbb;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.joinCta {
-  align-self: center;
-  margin-top: 8px;
-  padding: 11px 18px;
-  border-radius: 6px;
-  background: var(--gold);
-  color: #111;
-  font-size: 14px;
-  font-weight: 700;
+/* The narrowest cards (a 320px phone): long words in the name fit. */
+@container partner-card (max-width: 170px) {
+  .name {
+    font-size: 14px;
+  }
 }

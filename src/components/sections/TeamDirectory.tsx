@@ -36,12 +36,14 @@ import ClaimModal from './ClaimModal';
 import RequestModal from './RequestModal';
 import DirectoryRow, { type RowFacts } from './DirectoryRow';
 import DirectorySearch, { NO_SEARCH, fold, useSharedSearch, type Place, type Search } from './DirectorySearch';
-import ListingCard, { SponsoredStrip } from './ListingCard';
+import ListingCard from './ListingCard';
+import SponsoredStrip from './SponsoredStrip';
 import { useWaitlists } from './useWaitlists';
 import WaitlistModal from './WaitlistModal';
 import PartnerSpotlight from './PartnerSpotlight';
 import TeamCard from './TeamCard';
 import styles from './TeamDirectory.module.css';
+import grid from './ListingCardGrid.module.css';
 
 type Props = {
   layout: DirectoryLayout;
@@ -864,7 +866,7 @@ export default function TeamDirectory({ layout, filters: pageFilters, items: bui
 
   /** A listing page's cards (grid or list), new ones fading in. */
   const listingCards = (items: DirectoryItem[], offset: number) => (
-    <div key={display} className={display === 'list' ? styles.listingList : styles.listingGrid}>
+    <div key={display} className={display === 'list' ? styles.listingList : `${styles.listingGrid} ${grid.twoUp}`}>
       {items.map((item, i) => (
         <div key={item.id} className={`${styles.listingItem} ${isNew(item.id) ? styles.listItemIn : ''}`}>
           <ListingCard
@@ -897,7 +899,7 @@ export default function TeamDirectory({ layout, filters: pageFilters, items: bui
     if (loading) {
       // The grid's two full rows: eight cards, trimmed by the CSS to six, four or two as the columns drop.
       return (
-        <div className={display === 'list' ? styles.listingList : styles.listingGrid} aria-hidden>
+        <div className={display === 'list' ? styles.listingList : `${styles.listingGrid} ${grid.twoUp}`} aria-hidden>
           {Array.from({ length: display === 'list' ? placeholders : 8 }, (_, i) => (
             <div key={i} className={`${styles.skeleton} ${display === 'list' ? styles.listingSkeletonRow : styles.listingSkeleton}`} />
           ))}

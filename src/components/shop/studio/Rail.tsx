@@ -18,12 +18,32 @@ const TOOLS: [Tool, string][] = [
   ['products', 'Products'],
 ];
 
+/**
+ * Phones and small tablets (900px and under, where the open panel sits below the canvas): scroll the studio to the
+ * panel just picked, under the sticky top bar, so the tap shows something. Wider screens keep the panel beside the canvas.
+ */
+function revealPanel(from: HTMLElement) {
+  if (!window.matchMedia('(max-width: 900px)').matches) return;
+  const root = from.closest<HTMLElement>(`.${cx('root')}`);
+  requestAnimationFrame(() => {
+    const panel = root?.querySelector<HTMLElement>(`.${cx('d2lp')}`);
+    if (!root || !panel) return;
+    const bar = root.querySelector<HTMLElement>(`.${cx('d2tb')}`)?.offsetHeight ?? 0;
+    const top = root.scrollTop + panel.getBoundingClientRect().top - root.getBoundingClientRect().top - bar - 8;
+    root.scrollTo({ top, behavior: 'smooth' });
+  });
+}
+
 export default function Rail({ c }: { c: Ctx }) {
   const cur = c.st.s.tool === 'templates' && !c.st.wrap ? 'brand' : c.st.s.tool;
   return (
     <nav className={cx('d2rail')} aria-label="Tools">
       {TOOLS.filter(([k]) => k !== 'templates' || c.st.wrap).map(([k, n]) => (
-        <button key={k} type="button" className={cx(cur === k && 'on')} aria-pressed={cur === k} onClick={() => c.st.set({ tool: k, ...(k === 'roster' ? { mode: 'design' as const } : {}) })}>
+        <button key={k} type="button" className={cx(cur === k && 'on')} aria-pressed={cur === k} onClick={(e) => {
+            c.st.set({ tool: k, ...(k === 'roster' ? { mode: 'design' as const } : {}) });
+            revealPanel(e.currentTarget);
+          }}
+        >
           <Icon k={k} s={20} />
           {n}
         </button>

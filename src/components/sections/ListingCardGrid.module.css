@@ -1,0 +1,17 @@
+/*
+ * The listing cards' grid (ListingCard): TeamDirectory's .listingGrid, kept at two columns on a phone as the shop's
+ * product grid is, instead of dropping to one. The card itself goes compact when narrow (ListingCard's container
+ * query). The class is doubled to win over .listingGrid's own media rules, which load from another module.
+ */
+@media (max-width: 540px) {
+  .twoUp.twoUp {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 10px;
+  }
+
+  /* Loading: two full rows of two, not one row. */
+  .twoUp.twoUp[aria-hidden] > :nth-child(-n + 4),
+  .twoUp.twoUp > [aria-hidden]:nth-child(-n + 4) {
+    display: block;
+  }
+}

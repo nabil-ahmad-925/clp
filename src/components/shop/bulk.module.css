@@ -1865,9 +1865,53 @@ button.item {
   }
 }
 
+/* A phone: the four steps stay two by two (as the design), smaller. */
 @media (max-width: 480px) {
+  .howWrap {
+    padding-top: 48px;
+    padding-bottom: 64px;
+  }
+
+  .how {
+    gap: 32px;
+    padding: 32px 16px;
+  }
+
+  .howTitle {
+    font-size: 26px;
+  }
+
+  .howText {
+    font-size: 14px;
+  }
+
+  .howHead > span:last-child {
+    font-size: 12px;
+    letter-spacing: 3px;
+  }
+
   .steps {
-    grid-template-columns: minmax(0, 1fr);
+    gap: 28px 12px;
+  }
+
+  .step {
+    gap: 6px;
+  }
+
+  .stepN {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 4px;
+    font-size: 18px;
+  }
+
+  .step .stepTitle {
+    font-size: 15px;
+  }
+
+  .stepText {
+    font-size: 12.5px;
+    line-height: 1.5;
   }
 }
 

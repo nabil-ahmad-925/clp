@@ -526,7 +526,7 @@ export default function ShopBulk() {
       <section className={b.howWrap}>
         <div className={b.how}>
           <div className={b.howHead}>
-            <h2 className={b.howTitle}>{partner ? 'Design to Doorstep' : 'Request, Quote, Deliver'}</h2>
+            <h2 className={b.howTitle}>Request, Quote, Deliver</h2>
             <p className={b.howText}>Every order is quoted direct from manufacturing, with options from value to premium so you get the best fit.</p>
             <span className={s.kicker}>HOW IT WORKS</span>
           </div>

@@ -255,12 +255,43 @@
     width: 100%;
   }
 
+  /* Two to a row, as the shop's and the listings' cards. */
   .grid {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 10px;
   }
 
   .cover {
     height: auto;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 4 / 3;
+  }
+
+  .tagOpen,
+  .tagFamily {
+    top: 8px;
+    left: 8px;
+    padding: 4px 6px;
+    font-size: 9.5px;
+    letter-spacing: 0.8px;
+  }
+
+  .body {
+    gap: 4px;
+    padding: 12px;
+  }
+
+  .title {
+    font-size: 15px;
+    overflow-wrap: break-word;
+  }
+
+  .line,
+  .muted {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .skeleton {
+    height: 240px;
   }
 }

@@ -1,0 +1,80 @@
+/* The last card of a partner category: becoming a partner (the original's "Your Brand Should Be Here"). */
+.join {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  border: 0;
+  text-align: center;
+  cursor: pointer;
+  gap: 12px;
+  min-height: 420px;
+  padding: 28px 24px;
+  border-radius: 10px;
+  background: #0a0a0a;
+  color: var(--white);
+  font-family: var(--font-body);
+  text-decoration: none;
+  transition: box-shadow 0.2s ease;
+}
+
+/* In the list: a row's height. */
+.joinRow {
+  min-height: 0;
+}
+
+.join:hover {
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+}
+
+.join:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.joinKicker {
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.joinTitle {
+  font-family: var(--font-heading);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.joinLine {
+  color: #bbb;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.joinCta {
+  align-self: center;
+  margin-top: 8px;
+  padding: 11px 18px;
+  border-radius: 6px;
+  background: var(--gold);
+  color: #111;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* A phone, two cards to a row: this one takes the whole row. */
+@media (max-width: 540px) {
+  .join {
+    grid-column: 1 / -1;
+    min-height: 0;
+    padding: 28px 20px;
+  }
+
+  .joinTitle {
+    font-size: 24px;
+  }
+}

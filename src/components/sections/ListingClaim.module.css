@@ -1,0 +1,44 @@
+/* "From public info · Claim this listing" on a community listing's card (ListingClaim), centred under the card's button. */
+.claim {
+  align-self: center;
+  text-align: center;
+  color: #888;
+  font-size: 12px;
+}
+
+/* In a row (list view) it starts on the left, under the row's text. */
+.row {
+  align-self: flex-start;
+  text-align: left;
+}
+
+/* Underlined, as the design's link. */
+.claim a,
+.claimLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #111;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.claim a:hover,
+.claimLink:hover {
+  color: var(--gold-deep);
+}
+
+.claimLink:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* A narrow card (see ListingCard's container query). */
+@container listing-card (max-width: 260px) {
+  .claim {
+    font-size: 11px;
+  }
+}

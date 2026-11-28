@@ -16,6 +16,8 @@ import { PARTNER_SPORTS, PARTNER_TYPES, loadLivePartners, partnerHref, partnerTy
 import t from '@/components/sections/TeamDirectory.module.css';
 import BecomePartner from './BecomePartner';
 import c from './partnerDirectory.module.css';
+import j from './partnerJoin.module.css';
+import grid from '@/components/sections/ListingCardGrid.module.css';
 
 const PAGE_SIZES = [12, 24, 48];
 const sportLabel = (id: string) => PARTNER_SPORTS.find((s) => s.id === id)?.label ?? id;
@@ -80,7 +82,7 @@ function Skeleton() {
   return (
     <div className={`${t.directory} ${t.listing}`} data-listing="">
       <div className={t.bar} />
-      <div className={t.listingGrid} aria-hidden>
+      <div className={`${t.listingGrid} ${grid.twoUp}`} aria-hidden>
         {Array.from({ length: 8 }, (_, i) => (
           <div key={i} className={`${t.skeleton} ${t.listingSkeleton}`} />
         ))}
@@ -248,19 +250,19 @@ function Directory({ category, label }: { category: string; label: string }) {
             </button>
           </div>
         ) : (
-          <div key={view} className={view === 'list' ? t.listingList : t.listingGrid}>
+          <div key={view} className={view === 'list' ? t.listingList : `${t.listingGrid} ${grid.twoUp}`}>
             {pageItems.map((p, i) => (
               <PartnerCard key={p.slug} partner={p} eager={i < 4} featured={isFeatured(p, category)} view={view} />
             ))}
             {lastPage && (
-              <BecomePartner className={`${c.join} ${view === 'list' ? c.joinRow : ''}`}>
-                <span className={c.joinKicker}>{label} Partners</span>
-                <span className={c.joinTitle}>
+              <BecomePartner className={`${j.join} ${view === 'list' ? j.joinRow : ''}`}>
+                <span className={j.joinKicker}>{label} Partners</span>
+                <span className={j.joinTitle}>
                   Your Brand {view === 'grid' && <br />}
                   Should Be Here
                 </span>
-                <span className={c.joinLine}>Your own page on CLP: bookings, a store, partnerships and verified reviews.</span>
-                <span className={c.joinCta}>
+                <span className={j.joinLine}>Your own page on CLP: bookings, a store, partnerships and verified reviews.</span>
+                <span className={j.joinCta}>
                   Become a Partner{' '}
                   <span className="glyph" aria-hidden>
                     →

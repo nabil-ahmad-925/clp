@@ -1,0 +1,114 @@
+/* The labels on a listing card's photo (ListingCard): the provider's on the top left, the card's tags on the top right. */
+
+.badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 28px);
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 1.5px;
+  white-space: nowrap;
+}
+
+.badgePartner {
+  background: #dcbd7d;
+  color: #000;
+}
+
+.badgeSponsored {
+  background: #111;
+  color: var(--white);
+}
+
+.badgeCommunity {
+  background: rgba(255, 255, 255, 0.92);
+  color: #111;
+}
+
+/* The tags on the top right of the photo: its own ("Special event") and its age rule ("21+"). */
+.corner {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: 55%;
+}
+
+.cornerTag {
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: rgba(17, 17, 17, 0.88);
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/*
+ * A narrow card (two to a row on a phone, see ListingCardGrid): smaller labels, and the tags move to the photo's
+ * foot so the two never overlap (above the sold-out bar when it shows).
+ */
+@container listing-card (max-width: 260px) {
+  .badge {
+    top: 8px;
+    left: 8px;
+    gap: 4px;
+    max-width: calc(100% - 16px);
+    padding: 4px 6px;
+    overflow: hidden;
+    font-size: 9.5px;
+    letter-spacing: 0.8px;
+  }
+
+  .badge svg {
+    width: 10px;
+    height: 10px;
+    flex: none;
+  }
+
+  .corner {
+    top: auto;
+    right: 8px;
+    bottom: 8px;
+    gap: 4px;
+    max-width: calc(100% - 16px);
+  }
+
+  .soldOutAbove {
+    bottom: 38px;
+  }
+
+  .cornerTag {
+    padding: 4px 6px;
+    font-size: 9.5px;
+    letter-spacing: 0.05em;
+  }
+}
+
+/* The narrowest cards (a 320px phone): "COMPETE LIKE PROS" fits without its check. */
+@container listing-card (max-width: 170px) {
+  .badge {
+    padding: 4px 5px;
+    font-size: 8.5px;
+    letter-spacing: 0.3px;
+  }
+
+  .badge svg {
+    display: none;
+  }
+}

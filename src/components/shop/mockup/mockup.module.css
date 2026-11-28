@@ -498,6 +498,7 @@
 /* Phones: the bar's groups stack, the modal's tiles go two by two. */
 @media (max-width: 767px) {
   .bar {
+    margin-top: 16px;
     padding: 14px 16px;
   }
 

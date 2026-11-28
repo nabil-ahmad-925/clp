@@ -1559,12 +1559,50 @@
     gap: 12px 10px;
   }
 
-  .grid {
-    grid-auto-rows: auto;
+  /* The price flows as text ("From $2,400.00 /ea"), wrapping at its spaces. */
+  .price {
+    display: block;
   }
 
+  .price > span {
+    margin-left: 3px;
+  }
+
+  /* Can't find it? takes one cell, the same size as the item cards beside it. */
   .grid .customCard {
-    grid-column: 1 / -1;
+    gap: 10px;
+    padding: 20px 12px;
+    border-radius: 10px;
+  }
+
+  .grid .customCard .customText {
+    gap: 8px;
+  }
+
+  .grid .customCard .customKicker {
+    font-size: 10.5px;
+    letter-spacing: 1.6px;
+  }
+
+  .grid .customCard .customTitle {
+    font-size: 17px;
+  }
+
+  .grid .customCard .customLine {
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+
+  .grid .customCard .customBtn {
+    justify-content: center;
+    height: auto;
+    min-height: 38px;
+    margin-top: 2px;
+    padding: 6px 12px;
+    font-size: 13px;
+    line-height: 1.2;
+    text-align: center;
+    text-wrap: balance;
   }
 }
 
@@ -3605,6 +3643,15 @@
 
   .countBtns {
     width: 100%;
+    gap: 8px;
+  }
+
+  /* Favorites and Quote Requests side by side, not a line each. */
+  .countBtns .favBtn {
+    gap: 8px;
+    height: 38px;
+    padding: 0 14px;
+    font-size: 14px;
   }
 }
 
@@ -4059,4 +4106,20 @@
   width: 52px;
   height: 42px;
   border-radius: 21px;
+}
+
+/* Phones: the switch the Filters button's height (32px), as on the listing pages. */
+@media (max-width: 767px) {
+  .wsBar [class*='ViewToggle-module__'][class*='__viewToggle'] {
+    height: 32px;
+    padding: 0 2px;
+    border-radius: 999px;
+  }
+
+  .wsBar button[class*='ViewToggle-module__'][class*='__viewBtn'] {
+    width: 34px;
+    height: 26px;
+    border-radius: 999px;
+    font-size: 16px;
+  }
 }

@@ -766,9 +766,34 @@
   }
 }
 
+/* A small phone: still two to a row (as the shop's and the listings'), with smaller text and labels. */
 @media (max-width: 420px) {
   .grid {
-    grid-template-columns: minmax(0, 1fr);
+    gap: 20px 10px;
+  }
+
+  .cardTitle,
+  .catTitle {
+    font-size: 15px;
+    overflow-wrap: break-word;
+  }
+
+  .cardLine,
+  .cardMuted,
+  .catCount {
+    font-size: 12px;
+  }
+
+  .accessLabel {
+    top: 8px;
+    left: 8px;
+    padding: 4px 6px;
+    font-size: 9.5px;
+    letter-spacing: 0.8px;
+  }
+
+  .lockOverlay {
+    font-size: 12px;
   }
 }
 

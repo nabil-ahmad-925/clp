@@ -3,11 +3,13 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
-import { agePolicy, cornerTagLabel, isBookable, waitlistPageHref, type SavedPlace } from '@/content/listings';
+import { isBookable, waitlistPageHref, type SavedPlace } from '@/content/listings';
 import { DEFAULT_CARD_BUTTON } from '@/content/requests';
 import { opportunityTag } from '@/content/volunteer';
-import type { DirectoryItem, Provider } from '@/content/types';
+import type { DirectoryItem } from '@/content/types';
 import type { RowFacts } from './DirectoryRow';
+import ListingClaim from './ListingClaim';
+import { CornerTags, ProviderBadge } from './ListingCardTags';
 import styles from './ListingCard.module.css';
 
 type Props = {
@@ -56,35 +58,6 @@ const PinIcon = () => (
   </svg>
 );
 
-const CheckIcon = () => (
-  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <path d="M20 6 9 17l-5-5" />
-  </svg>
-);
-
-/** A provider's label on a card's photo; CLP's and its partners' are verified (gold, with a check). */
-const BADGES: Record<Provider, { label: string; className: string; verified?: boolean }> = {
-  partner: { label: 'CLP PARTNER', className: styles.badgePartner, verified: true },
-  clp: { label: 'COMPETE LIKE PROS', className: styles.badgePartner, verified: true },
-  sponsored: { label: 'SPONSORED', className: styles.badgeSponsored },
-  community: { label: 'COMMUNITY', className: styles.badgeCommunity },
-};
-
-/** Where a program claims its community listing: the partnerships page. */
-const CLAIM_HREF = '/partnerships/';
-
-/** The provider's label on a card's photo (none on built-in cards). */
-function ProviderBadge({ provider }: { provider?: Provider }) {
-  const badge = provider && BADGES[provider];
-  if (!badge) return null;
-  return (
-    <span className={`${styles.badge} ${badge.className}`}>
-      {badge.verified && <CheckIcon />}
-      {badge.label}
-    </span>
-  );
-}
-
 /**
  * A listing in the new design's results: photo, provider, title, when and where, the ages, and the price with
  * "Learn More" (which opens the listing's full-screen bio, as a click anywhere on the card does).
@@ -129,8 +102,14 @@ export default function ListingCard({ card, facts, view, variant = 'listing', on
   const shownPrice = volunteering && (!facts.price || facts.price === 'Free') ? 'Give back' : facts.price;
   const price = shownPrice ? (
     <>
-      {shownPrice}
-      {facts.unit && shownPrice === facts.price && <span className={styles.unit}> / {facts.unit}</span>}
+      <span className={styles.amount}>{shownPrice}</span>
+      {/* The space sits outside both spans: the one place a narrow card may wrap the price. */}
+      {facts.unit && shownPrice === facts.price && (
+        <>
+          {' '}
+          <span className={styles.unit}>/ {facts.unit}</span>
+        </>
+      )}
     </>
   ) : undefined;
   const noPrice = variant === 'listing' && <span className={styles.noPrice}>Contact for pricing</span>;
@@ -204,7 +183,7 @@ export default function ListingCard({ card, facts, view, variant = 'listing', on
         )}
         <span className={styles.shade} aria-hidden />
         <ProviderBadge provider={card.provider} />
-        <CornerTags card={card} />
+        <CornerTags card={card} soldOut={waitlist} />
         {waitlist && <span className={styles.soldOut}>SOLD OUT · WAITLIST OPEN</span>}
       </div>
       <div className={styles.body}>
@@ -265,88 +244,8 @@ export default function ListingCard({ card, facts, view, variant = 'listing', on
             </div>
           </>
         )}
-        {card.provider === 'community' && (
-          <span className={styles.claim}>
-            From public info ·{' '}
-            {onClaim ? (
-              <button
-                type="button"
-                className={styles.claimLink}
-                aria-haspopup="dialog"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onClaim();
-                }}
-              >
-                Claim This Listing
-              </button>
-            ) : (
-              <Link href={CLAIM_HREF} onClick={(e) => e.stopPropagation()}>
-                Claim This Listing
-              </Link>
-            )}
-          </span>
-        )}
+        {card.provider === 'community' && <ListingClaim onClaim={onClaim} row={view === 'list'} />}
       </div>
     </article>
-  );
-}
-
-type StripProps = {
-  items: DirectoryItem[];
-  /** A listing's city, ages, dates and price (see TeamDirectory). */
-  factsOf: (item: DirectoryItem) => RowFacts;
-  onOpen: (item: DirectoryItem) => void;
-};
-
-/**
- * Sponsored placements above a listing page's results (the new design's strip): two wide photo cards with the
- * Sponsored label, provider, title, when and where, and "Learn More" (which opens the listing's bio).
- */
-export function SponsoredStrip({ items, factsOf, onOpen }: StripProps) {
-  return (
-    <div className={styles.strip}>
-      {items.map((item, i) => {
-        const facts = factsOf(item);
-        const when = [facts.months, facts.city].filter(Boolean).join(' · ');
-        return (
-          <button
-            key={item.id}
-            type="button"
-            className={styles.stripCard}
-            aria-haspopup="dialog"
-            aria-label={`Sponsored: ${[item.subtitle, item.title].filter(Boolean).join(' – ')}`}
-            onClick={() => onOpen(item)}
-          >
-            {item.image && (
-              <Image className={styles.stripImage} src={item.image} alt="" fill sizes="(max-width: 767px) 100vw, 660px" priority={i === 0} />
-            )}
-            <span className={styles.stripBody}>
-              <span className={`${styles.badge} ${styles.badgeStrip}`}>SPONSORED</span>
-              {(item.partner?.name || item.subtitle) && <span className={styles.stripProvider}>{item.partner?.name || item.subtitle}</span>}
-              <span className={styles.stripTitle}>{item.title}</span>
-              <span className={styles.stripFoot}>
-                <span>{when}</span>
-                <span className={styles.stripCta}>Learn More</span>
-              </span>
-            </span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-/** The tags on the top right of a card's photo: its own ("Special event") and its age rule ("21+"), as the design's. */
-function CornerTags({ card }: { card: DirectoryItem }) {
-  const label = card.cornerTag ? cornerTagLabel(card.cornerTag) : '';
-  const policy = agePolicy(card.tags);
-  const age = policy.kind === 'adult' ? `${policy.minAge}+` : '';
-  if (!label && !age) return null;
-  return (
-    <span className={styles.corner}>
-      {label && <span className={styles.cornerTag}>{label}</span>}
-      {age && <span className={styles.cornerTag}>{age}</span>}
-    </span>
   );
 }

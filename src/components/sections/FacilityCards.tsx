@@ -15,6 +15,7 @@ import WaitlistModal from './WaitlistModal';
 import { listingFacts } from './TeamDirectory';
 import t from './TeamDirectory.module.css';
 import styles from './FacilityCards.module.css';
+import grid from './ListingCardGrid.module.css';
 
 type Props = {
   /** The built-in cards: shown when there is nothing live to show. */
@@ -68,7 +69,7 @@ export default function FacilityCards({ items, live, services }: Props) {
   return (
     <section className={styles.section} data-header-tone="dark">
       <Container>
-        <div className={`${t.listingGrid} ${styles.grid}`} aria-busy={cards === null}>
+        <div className={`${t.listingGrid} ${grid.twoUp} ${styles.grid}`} aria-busy={cards === null}>
           {cards === null
             ? Array.from({ length: count }, (_, i) => <div key={i} className={`${t.skeleton} ${t.listingSkeleton}`} aria-hidden />)
             : cards.map((card, i) => (
