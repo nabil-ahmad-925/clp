@@ -8,7 +8,7 @@ import { ARTICLE_CATEGORIES, articleDate, articlesEnabled, authorOf, fetchArticl
 import type { Post } from '@/content/types';
 import { updatesTopics } from '@/content/updates';
 // The featured stories are laid out as the listing pages' sponsored strip (two wide photo cards).
-import strip from '@/components/sections/ListingCard.module.css';
+import strip from '@/components/sections/SponsoredStrip.module.css';
 import styles from './UpdatesHub.module.css';
 
 /** A story on the hub: a live article, or a built-in post until they load (no author or reading time). */
@@ -79,9 +79,11 @@ export function FeaturedStories({ sections }: { sections: HubSection[] }) {
       <div className={`${strip.strip} ${styles.featuredStrip}`}>
         {stories.map((s, i) => (
           <Link key={s.href} className={`${strip.stripCard} ${styles.featuredCard}`} href={s.href}>
-            {s.image && <Image className={strip.stripImage} src={s.image} alt="" fill sizes="(max-width: 767px) 100vw, 680px" priority={i === 0} />}
+            <span className={strip.stripMedia}>
+              {s.image && <Image className={strip.stripImage} src={s.image} alt="" fill sizes="(max-width: 767px) 100vw, 680px" priority={i === 0} />}
+            </span>
             <span className={strip.stripBody}>
-              <span className={`${strip.badge} ${strip.badgeStrip}`}>FEATURED</span>
+              <span className={strip.label}>FEATURED</span>
               {s.topic && <span className={strip.stripProvider}>{s.topic}</span>}
               <span className={strip.stripTitle}>{s.title}</span>
               <span className={strip.stripFoot}>
