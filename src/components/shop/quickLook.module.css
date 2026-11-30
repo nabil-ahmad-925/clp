@@ -283,6 +283,22 @@
   color: #111;
 }
 
+button.light {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+button.light:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.note {
+  margin: 8px 0 0;
+  color: #b03a2e;
+  font-size: 14px;
+}
+
 @media (max-width: 760px) {
   .scrim {
     place-items: start center;

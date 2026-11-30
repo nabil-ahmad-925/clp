@@ -9,6 +9,7 @@ import { breaksOf, colorFor, money, type WsItem } from '@/content/wholesale';
 import { colorName } from '@/content/wsColors';
 import { LOCN, SHAPES } from '@/content/wsDrawing';
 import { hiddenPriceWords, priceHidden } from '@/content/wsItemFields';
+import { useAddStarters, usePartnerSignedIn } from './bag/useAddStarters';
 import { useSaveTo } from './favorites/useSaveTo';
 import { logoScale, type Wholesale } from './wholesaleStore';
 import WsMock from './WsMock';
@@ -28,6 +29,9 @@ export default function QuickLook({ item, href, ws, place = '', onClose }: { ite
   const [view, setView] = useState(views[0] ?? 'front');
   const [color, setColor] = useState(() => colorFor(item, ws.ic));
   const saveTo = useSaveTo(ws, item);
+  // The design's qvAdd: the quote button adds the item (its minimum, this color) to Quote requests.
+  const add = useAddStarters();
+  const priced = usePartnerSignedIn() && item.price > 0 && !priceHidden(item);
   // Escape closes the Save to… drop-down first (read here without re-running the effect, which would move focus).
   const saveOpen = useRef(false);
   useEffect(() => void (saveOpen.current = saveTo.isOpen));
@@ -118,8 +122,11 @@ export default function QuickLook({ item, href, ws, place = '', onClose }: { ite
           </button>
           <span className={q.btns}>
             <Link href={href} className={q.dark} onClick={onClose}>View Full Details</Link>
-            <Link href={`${href}#ws-quote`} className={q.light} onClick={onClose}>Request a Quote</Link>
+            <button type="button" className={q.light} disabled={add.busy} onClick={() => void add.one(item, color).then((ok) => ok && onClose())}>
+              {add.busy ? 'Adding…' : priced ? 'Add to Quote' : 'Request a Quote'}
+            </button>
           </span>
+          {add.note && <p className={q.note} role="alert">{add.note}</p>}
         </div>
       </div>
       {saveTo.node}

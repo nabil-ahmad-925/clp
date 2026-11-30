@@ -1924,6 +1924,30 @@
   text-decoration: none;
 }
 
+.favHead .favQuote {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.favHead .favQuote:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.favQuoteWrap {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+}
+
+.favQuoteNote {
+  max-width: 320px;
+  color: #555;
+  font-size: 14px;
+  text-align: right;
+}
+
 .favGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3251,6 +3275,8 @@
 }
 
 .reqCard {
+  /* Track This Order's jump lands below the fixed site header. */
+  scroll-margin-top: calc(var(--header-height, 116px) + 16px);
   display: grid;
   grid-template-columns: 120px minmax(0, 1fr);
   gap: 22px;

@@ -15,6 +15,10 @@ import { cx } from './cx';
 import DesignHelp from './dialogs/DesignHelp';
 import PreCheck from './dialogs/PreCheck';
 import SaveName from './dialogs/SaveName';
+import Share from './dialogs/Share';
+import { studioPayload } from '../item/studioPayload';
+import Restored from './modes/Restored';
+import type { Price } from './engine/price';
 import type { RosterCheck } from './engine/roster';
 import type { StudioData } from './engine/types';
 import Icon from './Icon';
@@ -38,8 +42,8 @@ import { useToasts } from './useToasts';
  * Each change is kept (useStudioSave) a moment later.
  */
 const NO_ROSTER: RosterCheck = { iss: [], err: 0, warn: 0, caps: false, by: {}, tot: 0, dupN: 0 };
-export type Finish = { go: Go; doc: StudioDoc; c: Ctx };
-export type BodyProps = { initial: Draft | null; item: WsItem; all: WsItem[]; data: StudioData; ws: Wholesale; brand: StudioBrand; save: StudioSave; start: { color: string; qty: number; tool?: Tool }; page: Ctx['page']; fillPage: Ctx['fillPage']; onFinish: (f: Finish) => void; onClose: () => void; onSwitch: (it: WsItem) => void; onOpen: (itemId: string, key: string) => void };
+export type Finish = { go: Go; doc: StudioDoc; c: Ctx; price: Price };
+export type BodyProps = { initial: Draft | null; /** A design carried over from another item: not a restored draft. */ carried?: boolean; item: WsItem; all: WsItem[]; data: StudioData; ws: Wholesale; brand: StudioBrand; save: StudioSave; start: { color: string; qty: number; tool?: Tool }; page: Ctx['page']; fillPage: Ctx['fillPage']; onFinish: (f: Finish) => void | Promise<void>; onClose: () => void; onSwitch: (it: WsItem) => void; onOpen: (itemId: string, key: string) => void };
 
 export default function StudioBody(p: BodyProps) {
   const st = useStudioState(p.data, p.initial, p.start);
@@ -47,7 +51,10 @@ export default function StudioBody(p: BodyProps) {
   const t = useToasts();
   const [menu, setMenu] = useState(false);
   const [pb, setPb] = useState(false);
-  const [dlg, setDlg] = useState<'' | 'save' | 'help'>('');
+  const [dlg, setDlg] = useState<'' | 'save' | 'help' | 'share'>('');
+  const [busy, setBusy] = useState(false);
+  // Opened on a draft kept earlier (not one carried over): Draft restored, until the first change.
+  const [restored, setRestored] = useState(() => (!p.carried && p.initial?.doc && Object.values(p.initial.doc.els).some((L) => L.length) ? p.save.saved : 0));
   const docOf = (): StudioDoc => ({ doc: s.doc, look: s.look, color: s.color, qty: s.qty, help: s.help, name: s.name || `${p.item.name} design` });
   const drafts = { list: p.save.list, loading: p.save.listLoading, current: p.save.current, open: (d: { itemId: string; key: string }) => p.onOpen(d.itemId, d.key), remove: (d: Parameters<StudioSave['remove']>[0]) => void p.save.remove(d).then(() => t.toast(`Deleted ${d.name}`), () => t.toast('Could not delete it. Try again.')), rename: () => setDlg('save') };
   const switchTo = (it: WsItem) => {
@@ -56,16 +63,38 @@ export default function StudioBody(p: BodyProps) {
   };
   const { c, price } = useStudioCtx({ item: p.item, all: p.all, data: p.data, st, ws: p.ws, brand: p.brand, drafts, page: p.page, fillPage: p.fillPage, switchTo, toast: t.toast, undoBar: t.undoBar });
   useStudioKeys(c, !dlg);
-  const fin = useFinish(c, (go) => p.onFinish({ go, doc: docOf(), c }));
+  const fin = useFinish(c, (go) => {
+    const r = p.onFinish({ go, doc: docOf(), c, price });
+    if (!r) return;
+    // Add to Order uploads the mockups first: the button waits, and a failure says why (the studio stays open).
+    setBusy(true);
+    r.catch((e: unknown) => t.toast(e instanceof Error ? e.message : 'Could not add it. Try again.')).finally(() => setBusy(false));
+  });
+  const fresh = () => {
+    st.edit((d) => void (d.els = {}), { sel: null });
+    setRestored(0);
+    t.undoBar('Started fresh · your old draft is one undo away');
+  };
+  const share = () => {
+    // Sharing needs the saved design (a partner's): what's pending is saved first, then the dialog finds it.
+    if (c.partner) void p.save.flush();
+    setDlg('share');
+  };
 
-  // Each change kept: only once something differs from what it opened with.
+  // Each change kept, from the first one that differs from what it opened with.
   const { keep } = p.save;
   const opened = useRef('');
+  const changed = useRef(false);
   useEffect(() => {
     const d = { doc: s.doc, look: s.look, color: s.color, qty: s.qty, help: s.help, name: s.name || `${p.item.name} design` };
     const now = JSON.stringify(d);
     if (!opened.current) opened.current = now;
-    if (now !== opened.current) keep(d);
+    // Once it changed, every state is kept, the one it opened with too (Start Fresh, then Undo).
+    if (changed.current || now !== opened.current) {
+      changed.current = true;
+      keep(d);
+      setRestored(0);
+    }
   }, [s.doc, s.look, s.color, s.qty, s.help, s.name, keep, p.item.name]);
   useEffect(() => p.save.refresh(), [p.save.refresh]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -75,7 +104,7 @@ export default function StudioBody(p: BodyProps) {
   return (
     <>
       <div className={cx('d2tb')}>
-        <TopBar c={c} price={price} saved={p.save.saved} menu={menu} setMenu={setMenu} go={fin.go} help={() => setDlg('help')} save={() => setDlg('save')} close={p.onClose} />
+        <TopBar c={c} price={price} saved={p.save.saved} menu={menu} setMenu={setMenu} go={fin.go} busy={busy} help={() => setDlg('help')} save={() => setDlg('save')} share={share} close={p.onClose} />
       </div>
       <Rail c={c} />
       <aside className={cx('d2lp')}>
@@ -83,6 +112,7 @@ export default function StudioBody(p: BodyProps) {
       </aside>
       <div className={cx('d2cv')}>
         {center}
+        {restored > 0 && s.mode === 'design' && !ros && <Restored at={restored} fresh={fresh} close={() => setRestored(0)} />}
         {p.save.error && (
           <div className={cx('d3rs')} role="status">
             <span>{p.save.error}</span>
@@ -130,6 +160,7 @@ export default function StudioBody(p: BodyProps) {
           }}
         />
       )}
+      {dlg === 'share' && <Share designId={p.save.current} pictures={() => studioPayload(p.item, docOf(), true, p.ws.asset).then((r) => r?.mockups ?? [])} saving={Boolean(p.save.doc)} partner={c.partner} org={p.brand.name} you={p.brand.user?.name ?? ''} toast={t.toast} close={() => setDlg('')} />}
       {t.msg && (
         <div className={cx('d3toast')} role="status" aria-live="polite">
           {t.msg}

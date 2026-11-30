@@ -5,7 +5,9 @@ import { partnerCall } from './partnerSession';
 import type { WsItemFields } from './wsItemFields';
 import type { WsTaxonomy } from './wsTaxonomy';
 import { SHAPES, frontSpotOf, type LogoSpot, type WsAsset } from './wsDrawing';
+import { tierOf } from './qtyBreaks';
 
+export { breaksOf, tierOf } from './qtyBreaks';
 export { GICON, LOCN, METALS, SHAPES, WS_FONTS, isLightColor, type WsAsset, type WsShape } from './wsDrawing';
 
 /**
@@ -162,19 +164,5 @@ export const stockOf = (i: WsItem): [string, string] =>
   i.back ? [`Back-ordered · back about ${backDay(i.back)}`, '#B03A2E'] : i.stock === 'in' ? [`In stock · ships in ${i.lead}`, '#1E7A45'] : [`Made to order · ${i.lead}`, '#C9A44C'];
 /** Who makes and quotes it. */
 export const handlerOf = (i: WsItem) => (i.src === 'direct' ? 'a CLP maker partner' : 'the CLP team');
-/** Quantity breaks: the minimum, then about 5× and 10× (48 and 144 for apparel-size minimums), 8% and 15% off. */
-/** The quantity discounts: list price, 8% off from the second break, 15% off from the third (ascending). */
-const discounts = (i: WsItem): [number, number][] => [
-  [0, 1],
-  [i.min < 12 ? i.min * 5 : 48, 0.92],
-  [i.min < 12 ? i.min * 10 : 144, 0.85],
-];
-/** The price factor at a quantity: the deepest discount it has reached. */
-export const tierOf = (i: WsItem, total: number) => discounts(i).filter(([q]) => total >= q).at(-1)![1];
-/**
- * The breaks a buyer sees, from the item's minimum (at the price that applies there) up: never a break below the
- * minimum, never the same quantity twice (a minimum of 48 starts at the 48-piece price).
- */
-export const breaksOf = (i: WsItem): [number, number][] => [[i.min, tierOf(i, i.min)], ...discounts(i).filter(([q]) => q > i.min)];
 /** The order's amount: the price at its quantity break, each extra print spot about 12% more. */
 export const amountOf = (i: WsItem, total: number, spots: number) => i.price * tierOf(i, total) * (1 + Math.max(0, spots - 1) * 0.12) * total;

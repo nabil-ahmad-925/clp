@@ -250,7 +250,7 @@
 .root .d2bb{gap:16px}
 .root .d2bb .d3bbr{font-size:13px;color:#444}
 @media (max-width:1366px){.root{grid-template-columns:72px 288px minmax(0,1fr) 312px}}
-.root select,.root textarea{border:1px solid #8D877C!important;background-color:#fff;color:#111}
+.root input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]):not([type=range]),.root select,.root textarea{border:1px solid #8D877C!important;background-color:#fff;color:#111}
 .root input:focus-visible,.root select:focus-visible,.root textarea:focus-visible{outline:2px solid #2D6BFF;outline-offset:1px;border-color:#2D6BFF!important}
 .root input::placeholder,.root textarea::placeholder{color:#6B665D;opacity:1}
 .root input:disabled,.root select:disabled,.root textarea:disabled{background-color:#F4F3EF!important;color:#4A463F!important;border-color:#B9B3A7!important}
@@ -429,3 +429,24 @@
 .root .d2rail::-webkit-scrollbar{display:none}
 .root .d2rail button{flex:0 0 64px;min-height:58px;font-size:10.5px;scroll-snap-align:start}
 }
+/* ---- Share this design (the design's v18a shDlg) ---- */
+.root .sh-sec{padding:14px 0;border-top:1px solid #EFEDE8}
+.root .sh-sec:first-child{border-top:0;padding-top:0}
+.root .sh-sec>h4{margin:0 0 8px;font:800 14px Montserrat,sans-serif;color:#111}
+.root .sh-acc{display:flex;gap:10px;align-items:center}
+.root .sh-acc .ic{width:34px;height:34px;border-radius:50%;background:#F3EBD9;color:#5C4718;display:grid;place-items:center;flex:none}
+.root .sh-acc .ic svg{width:16px;height:16px}
+.root .sh-acc select{flex:1;height:36px;border-radius:8px;padding:0 8px;font:400 13.5px 'Open Sans',sans-serif}
+.root .sh-help{font-size:12.5px;color:#555;margin:6px 0 0 44px}
+.root .sh-note{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:8px;background:#F7F6F3;font-size:13px;color:#333;line-height:1.45}
+.root .sh-note svg{flex:none;width:16px;height:16px;margin-top:1px;color:#73592A}
+.root .sh-sec input[readonly]{background:#F7F6F3;color:#333}
+.root .sh-sec .d3row2 input,.root .sh-sec .d3row2 select{height:36px;border-radius:8px;border:1px solid #DDDAD3;padding:0 10px;font:400 13.5px 'Open Sans',sans-serif;box-sizing:border-box}
+.root .sh-sec .rl{font-size:12.5px;font-weight:700;color:#111}
+.root .sh-sk{height:36px;border-radius:8px;background:#F2F1ED;margin:8px 0}
+/* Quantity in the bottom bar (the design's d3qty): label beside a compact box, the next price break under it. */
+.root .d3qty input{border-width:1px!important;text-align:left;-moz-appearance:textfield}
+.root .d3qb{align-items:flex-start}
+.root .d3ppl li select{flex:0 0 132px;width:132px;min-width:0}
+.root .d3ppl li .n{flex:1 1 auto;min-width:0}
+.root .sh-sec>h4{text-transform:none;letter-spacing:0}

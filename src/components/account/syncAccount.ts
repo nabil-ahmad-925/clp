@@ -7,10 +7,11 @@ import { forgetStudioDrafts } from '@/content/wsStudioDrafts';
 import { joinBuilderDrafts } from '@/content/wsBuilder';
 import { forgetLicenseCodes } from '@/content/wsLicenses';
 import { forgetBuilderDrafts } from '@/content/wsBuilderDrafts';
+import { forgetBag, joinBag, loadBag } from '@/components/shop/bag/bagStore';
 
 /**
  * What a guest keeps in this browser (their cart, their favorites, the partner pages they subscribed to, their "I agree"
- * on the Expectations & Commitment, their design studio and product builder drafts) and the account they sign in to. Signing in joins the guest's to the account's, and
+ * on the Expectations & Commitment, their design studio and product builder drafts, their Wholesale quote requests not sent yet) and the account they sign in to. Signing in joins the guest's to the account's, and
  * from then on the account's are used (on every device). Signing out leaves them with the account and starts this
  * browser afresh, so the next person here doesn't see them.
  *
@@ -46,12 +47,13 @@ function signedOut() {
   forgetStudioDrafts();
   forgetBuilderDrafts();
   forgetLicenseCodes();
+  forgetBag();
   writeOwner('');
   void showCart();
 }
 
 async function signedIn(userId: string) {
-  await Promise.all([joinAccountCart(), joinFavorites(), joinAgreement(), joinStudioDrafts(), joinBuilderDrafts()]);
+  await Promise.all([joinAccountCart(), joinFavorites(), joinAgreement(), joinStudioDrafts(), joinBuilderDrafts(), joinBag()]);
   writeOwner(userId);
   void showCart();
 }
@@ -67,7 +69,7 @@ export function syncAccount(userId: string) {
     const owner = readOwner();
     if (owner && owner !== userId) signedOut();
     if (!userId) return;
-    if (owner === userId) await loadFavorites();
+    if (owner === userId) await Promise.all([loadFavorites(), loadBag()]);
     else await signedIn(userId);
   };
   running = (running ?? Promise.resolve()).then(step).catch(() => {});

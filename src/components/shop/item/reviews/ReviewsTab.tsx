@@ -21,7 +21,7 @@ export default function ReviewsTab({ rv, partner, onWrite, onHow, onPhoto }: { r
   if (!data) return null;
   const { summary: s } = data;
   const max = Math.max(1, ...s.dist);
-  const filtered = Boolean(f.star || f.photos || f.type);
+  const filtered = Boolean(f.star || f.photos || f.verified || f.type);
   return (
     <>
       <div className={r.top}>
@@ -62,6 +62,9 @@ export default function ReviewsTab({ rv, partner, onWrite, onHow, onPhoto }: { r
           )}
           <button type="button" className={r.chip} aria-pressed={f.photos} onClick={() => rv.filter({ photos: !f.photos })}>
             With Photos · {s.photos}
+          </button>
+          <button type="button" className={r.chip} aria-pressed={f.verified} onClick={() => rv.filter({ verified: !f.verified })}>
+            Verified Partners
           </button>
           <select className={r.select} aria-label="Team type" value={f.type} onChange={(e) => rv.filter({ type: e.target.value })}>
             <option value="">All team types</option>

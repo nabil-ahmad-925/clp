@@ -29,14 +29,14 @@ export type Review = {
 };
 export type Question = { id: string; question: string; asker: string; date: string; answer?: { text: string; by: string; at: string } };
 export type ReviewSort = 'recent' | 'helpful' | 'high' | 'low' | 'photos';
-export type ReviewFilters = { star: number; photos: boolean; type: string; sort: ReviewSort };
+export type ReviewFilters = { star: number; photos: boolean; verified: boolean; type: string; sort: ReviewSort };
 type Head = { summary: ReviewSummary; questions: number; nextCursor: string | null; total: number };
 export type ReviewsPage = Head & { items: Review[]; voted: string[] };
 export type QuestionsPage = Head & { items: Question[]; mine: Question[] };
 
 export const TEAM_TYPES = ['Youth club', 'School', 'Adult league', 'Event or company'];
 export const RATING_WORDS = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'];
-export const NO_FILTERS: ReviewFilters = { star: 0, photos: false, type: '', sort: 'recent' };
+export const NO_FILTERS: ReviewFilters = { star: 0, photos: false, verified: false, type: '', sort: 'recent' };
 const PER_PAGE = 5;
 
 const base = (itemId: string) => mfg(`/wholesale-reviews/${encodeURIComponent(itemId)}`);
@@ -46,6 +46,7 @@ export function loadReviews(itemId: string, f: ReviewFilters, cursor = '') {
   const qs = new URLSearchParams({ tab: 'reviews', limit: String(PER_PAGE), sort: f.sort, cart: cartId() });
   if (f.star) qs.set('star', String(f.star));
   if (f.photos) qs.set('photos', '1');
+  if (f.verified) qs.set('verified', '1');
   if (f.type) qs.set('type', f.type);
   if (cursor) qs.set('cursor', cursor);
   return read<ReviewsPage>(`${base(itemId)}?${qs}`);

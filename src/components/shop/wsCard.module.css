@@ -26,6 +26,8 @@
 
 .img {
   position: relative;
+  /* Its layers (the hover color, the tag) stack inside it, under Quick Look and the heart. */
+  isolation: isolate;
   display: block;
   overflow: hidden;
   aspect-ratio: 4 / 3;
@@ -44,6 +46,14 @@
   left: 20%;
   width: 60%;
   height: 80%;
+}
+
+/* An item shown as its photo: the photo fills the whole picture area. */
+.full {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .tag {
@@ -281,5 +291,42 @@
   .view {
     height: 40px;
     font-size: 14px;
+  }
+}
+
+/* Hover: the item in its next color fades in over the first (the design's .l-img .l1/.l2). */
+.alt {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  background: var(--ws-tile, #f4f3f0);
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+
+.altPhoto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card:hover .alt,
+.card:focus-visible .alt {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .alt {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alt {
+    transition: none;
   }
 }

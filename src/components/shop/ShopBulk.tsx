@@ -35,6 +35,7 @@ import { useDeliveryAddress } from './useDeliveryAddress';
 import { uploadImage } from '@/content/partnerSession';
 import { shopHref } from '@/content/storefront';
 import FavToast from './favorites/favToast';
+import FolderToQuote from './favorites/FolderToQuote';
 import { SRC, WS_DECOS, type WsItem, type WsSource } from '@/content/wholesale';
 import { SOURCE_OPTIONS, sourceKeys, sourceValue, stockPass } from '@/content/wsCardWords';
 import SourceCards from './SourceCards';
@@ -67,6 +68,9 @@ import w from './wholesale.module.css';
 import CountBadge from './CountBadge';
 import { useHydrated } from './useHydrated';
 import { tagChips } from './wsTagChips';
+import { BagDrawerHost } from './bag/BagDrawer';
+import BagCheckout from './bag/BagCheckout';
+import { openBag, useBag } from './bag/bagStore';
 
 /** The bulk tiles' colours (a partner's brand colours first, when they have any). */
 const DEFAULT_SWATCHES = ['#111111', '#FFFFFF', '#0B2A5B', '#7A1F2B', '#1D6363', '#C8102E', '#2E7D32', '#DCBD7D'];
@@ -177,6 +181,8 @@ export default function ShopBulk() {
   const favCount = ALL.filter((i) => ws.isFav(i.id)).length;
   // Favorites live in this browser: known once the page is running here (the server's first paint can't know them).
   const hydrated = useHydrated();
+  // Quote requests not sent yet (the design's drawer, bag/): Add to Order puts them there, checkout sends them.
+  const bag = useBag();
   const hrefOf = (it: WsItem) => shopHref({ view: 'bulk', item: it.id });
   const keyOf = (k: keyof typeof f) => (k === 'cat' ? 'wcat' : k === 'coll' ? 'collection' : k);
   // The board's filters (Products, Source, Brand, Decoration, Availability) in the site's filter dropdowns.
@@ -230,6 +236,7 @@ export default function ShopBulk() {
         />
       )}
       {signIn && <PartnerSignIn onClose={() => setSignIn(false)} />}
+      <BagDrawerHost partner={partner} sent={reqs.items.filter((r) => r.kind !== 'saved').length} items={ALL} />
     </>
   );
 
@@ -300,6 +307,17 @@ export default function ShopBulk() {
           )}
         </div>
         <div className={s.bottomSpace} />
+        {drawers}
+      </div>
+    );
+  }
+
+  // Checkout (?checkout=1): the quote requests not sent yet, sent together (bag/BagCheckout.tsx).
+  if (get('checkout') === '1') {
+    return (
+      <div className={b.bulk}>
+        <section className={s.thinBand} data-header-tone="light" />
+        <BagCheckout studio={studio} place={loc} items={byId} onSent={(r) => reqs.setItems((list) => [r, ...list.filter((x) => x.id !== r.id)])} />
         {drawers}
       </div>
     );
@@ -409,9 +427,7 @@ export default function ShopBulk() {
                 </span>
               </span>
               {fItems.length > 0 && (
-                <Link href={shopHref({ view: 'bulk', item: 'custom' })} className={w.favQuote}>
-                  Request a Quote for This Folder
-                </Link>
+                <FolderToQuote items={fItems} folder={fName} />
               )}
             </div>
             {fItems.length ? (
@@ -486,10 +502,10 @@ export default function ShopBulk() {
             Favorites
             <CountBadge n={favCount} loading={!hydrated} />
           </Link>
-          <Link href={shopHref({ view: 'bulk', reqs: '1' })} className={w.favBtn}>
+          <button type="button" className={w.favBtn} onClick={openBag}>
             Quote Requests
-            <CountBadge n={reqs.items.filter((r) => r.kind !== 'saved').length} loading={!reqs.loaded} alert={reqs.items.some(wsNeedsYou)} />
-          </Link>
+            <CountBadge n={bag.length} loading={!hydrated} alert={reqs.items.some(wsNeedsYou)} />
+          </button>
           </span>
         </div>
       </section>

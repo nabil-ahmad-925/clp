@@ -8,12 +8,12 @@ import { hiddenLayers, hideAll } from '../modes/HiddenWarning';
 import Dialog from './Dialog';
 
 /**
- * Before you request a quote or use the design (the design's 'pre' dialog): hidden layers won't print
+ * Before you add to order, request a quote or use the design (the design's 'pre' dialog): hidden layers won't print
  * (show, leave or delete them) and the print problems that must be fixed. They can still go on: CLP's art team
  * contacts them before anything is made.
  */
-const LABEL: Record<Go, string> = { quote: 'Request a Quote', use: 'Use This Design' };
-const TITLE: Record<Go, string> = { quote: 'Before you request a quote', use: 'Before you use this design' };
+const LABEL: Record<Go, string> = { order: 'Add to Order', quote: 'Request a Quote', use: 'Use This Design' };
+const TITLE: Record<Go, string> = { order: 'Before you add to order', quote: 'Before you request a quote', use: 'Before you use this design' };
 
 export default function PreCheck({ c, go, red, close, cont }: { c: Ctx; go: Go; red: string[]; close: () => void; cont: () => void }) {
   const H = hiddenLayers(c);

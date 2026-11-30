@@ -107,6 +107,8 @@ export type BulkRequest = {
   kind: BulkKind;
   styles: { name: string; qty: number }[];
   qty: number;
+  /** No sizes yet: the quantity alone, its sizes confirmed on the proof (Quote requests' studio designs and starters). */
+  sizesLater?: boolean;
   mode: 'logo' | 'design';
   brief: string;
   priorities: string[];

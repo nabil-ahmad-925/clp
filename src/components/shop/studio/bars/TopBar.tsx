@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { money } from '@/content/wholesale';
 import Icon from '../Icon';
 import { cx } from '../cx';
@@ -10,28 +10,65 @@ import { ago } from '../panels/MyDesigns';
 import type { Mode } from '../useStudioState';
 
 /**
- * The top bar (the design's d3Top): the item, Undo and Redo, Design · Preview · Print Files, whether it's saved,
- * Use This Design, Request a Quote with its menu (Get Design Help, Use This Design, Save to My Designs) and Close
- * (the draft is kept).
+ * The top bar (the design's d3Top): the item, Undo and Redo, Design · Preview · Print Files, whether it's saved (the
+ * time moves on by itself), Share, Use This Design, Add to Order with its menu (Add to Order, Request a Quote, Get
+ * Design Help, Use This Design, Save to My Designs, Share This Design) and Close (the draft is kept).
  */
-export type Go = 'quote' | 'use';
+export type Go = 'order' | 'quote' | 'use';
 const MODES: [Mode, string][] = [
   ['design', 'Design'],
   ['preview', 'Preview'],
   ['files', 'Print Files'],
 ];
 
-export default function TopBar({ c, price, saved, menu, setMenu, go, help, save, close }: { c: Ctx; price: Price; saved: number; menu: boolean; setMenu: (o: boolean) => void; go: (p: Go) => void; help: () => void; save: () => void; close: () => void }) {
+/** Re-renders every half minute, so "Saved · just now" becomes "Saved · 1 min ago". */
+function useTick(ms: number) {
+  const [, setN] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setN((n) => n + 1), ms);
+    return () => clearInterval(t);
+  }, [ms]);
+}
+
+type Props = { c: Ctx; price: Price; saved: number; menu: boolean; setMenu: (o: boolean) => void; go: (p: Go) => void; busy: boolean; help: () => void; save: () => void; share: () => void; close: () => void };
+
+function Menu({ c, price, go, help, save, share, pick }: Props & { pick: (f: () => void) => () => void }) {
+  const priced = c.partner && c.item.price > 0;
+  const orderLine = priced ? `${price.q} × ${money(price.each)} partner price · goes in your cart` : `${price.q} pieces · goes in your quote requests, priced within 1 business day`;
+  const helpLine = price.help.length ? `Added · ${money(price.helpTotal)} one-time. Change or remove it.` : 'Logo cleanup or design help from our art team, one-time';
+  const item = (title: string, line: string, f: () => void) => (
+    <button type="button" role="menuitem" onClick={pick(f)}>
+      {title}
+      <span>{line}</span>
+    </button>
+  );
+  return (
+    <div className={cx('d3menu')} role="menu">
+      {item('Add to Order', orderLine, () => go('order'))}
+      {item('Request a Quote', 'Send this design to CLP. We reply within 1 business day.', () => go('quote'))}
+      {item('Get Design Help', helpLine, help)}
+      {item('Use This Design', 'Return to the product page with this design, then choose sizes', () => go('use'))}
+      <hr />
+      {item('Save to My Designs', 'Name it so your team can find it. Drafts save automatically.', save)}
+      {item('Share This Design', 'Copy the link or invite teammates to view, comment or edit', share)}
+    </div>
+  );
+}
+
+export default function TopBar(p: Props) {
+  const { c, saved, menu, setMenu, go, busy, share, close } = p;
   const { st } = c;
   const box = useRef<HTMLSpanElement>(null);
+  useTick(30_000);
   useEffect(() => {
     if (!menu) return;
     const out = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setMenu(false);
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && setMenu(false);
     document.addEventListener('pointerdown', out);
-    return () => document.removeEventListener('pointerdown', out);
+    document.addEventListener('keydown', key);
+    return () => (document.removeEventListener('pointerdown', out), document.removeEventListener('keydown', key));
   }, [menu, setMenu]);
   const pick = (f: () => void) => () => (setMenu(false), f());
-  const helpLine = price.help.length ? `Added · ${money(price.helpTotal)} one-time. Change or remove it.` : 'Logo cleanup or design help from our art team, one-time';
   return (
     <>
       <span className={cx('t')}>
@@ -55,33 +92,21 @@ export default function TopBar({ c, price, saved, menu, setMenu, go, help, save,
         <i />
         <span>{saved ? `Saved · ${ago(saved)}` : 'Autosave on'}</span>
       </span>
+      <button type="button" className={cx('d2bt2 d3shb')} onClick={share}>
+        <Icon k="share" />
+        Share
+      </button>
       <button type="button" className={cx('d2bt2')} onClick={() => go('use')} title="Return to the product page with this design">
         Use This Design
       </button>
       <span className={cx('d3pri')} ref={box}>
-        <button type="button" className={cx('d2bt2 k')} onClick={() => go('quote')}>
-          Request a Quote
+        <button type="button" className={cx('d2bt2 k')} disabled={busy} onClick={() => go('order')}>
+          {busy ? 'Adding…' : 'Add to Order'}
         </button>
-        <button type="button" className={cx('d2bt2 k d3car')} aria-label="More ways to finish: design help, use on product page, save" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
+        <button type="button" className={cx('d2bt2 k d3car')} aria-label="More ways to finish: quote, design help, use on product page, save, share" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
           <Icon k="chev" />
         </button>
-        {menu && (
-          <div className={cx('d3menu')} role="menu">
-            <button type="button" role="menuitem" onClick={pick(help)}>
-              Get Design Help
-              <span>{helpLine}</span>
-            </button>
-            <button type="button" role="menuitem" onClick={pick(() => go('use'))}>
-              Use This Design
-              <span>Return to the product page with this design, then choose sizes</span>
-            </button>
-            <hr />
-            <button type="button" role="menuitem" onClick={pick(save)}>
-              Save to My Designs
-              <span>Name it so your team can find it. Drafts save automatically.</span>
-            </button>
-          </div>
-        )}
+        {menu && <Menu {...p} pick={pick} />}
       </span>
       <button type="button" className={cx('d2ib d3x')} onClick={close} aria-label="Close · your draft is kept" title="Close · your draft is kept">
         <Icon k="x" s={18} />

@@ -22,6 +22,7 @@ import RequestProject from './sourcing/RequestProject';
 import w from './wholesale.module.css';
 import RequestTrack from './RequestTrack';
 import RequestsLoading from './RequestsLoading';
+import { requestAnchor, useScrollToRequest } from './useScrollToRequest';
 
 const CLP_EMAIL = 'hello@competelikepros.com';
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -104,6 +105,7 @@ export default function WholesaleRequests({
   const list = items.filter((r) => r.kind !== 'saved');
   const saved = items.length - list.length;
   const waiting = list.filter(needsYou).length;
+  useScrollToRequest(!loading && list.length > 0);
   return (
     <section className={w.reqPage}>
       <div className={w.reqPageHead}>
@@ -188,7 +190,7 @@ function RequestCard({ r, item: it, partner, ws, onChange, onContact }: { r: Bul
     }
   };
   return (
-    <div className={w.reqCard} data-on={needsYou(r)}>
+    <div id={requestAnchor(r.id)} className={w.reqCard} data-on={needsYou(r)}>
       <span className={w.reqThumbBig}>
         {r.mockup ? <img src={r.mockup} alt="" /> : r.sourcing?.photo ? <img src={r.sourcing.photo} alt="" /> : it ? <WsMock item={it} asset={ws.asset(ws.lg)} color={ws.ic} className={w.cardSvgFull} /> : <span className={w.reqThumbNone}>{r.itemName.slice(0, 1)}</span>}
       </span>

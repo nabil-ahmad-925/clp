@@ -6,6 +6,8 @@ import { dropCarried, takeCarried } from './carry';
 import { cx } from './cx';
 import { decorationDefs } from './engine/defs';
 import Icon from './Icon';
+import PhoneNotice from './phone/PhoneNotice';
+import { usePhone } from './phone/usePhone';
 import s from './studio.module.css';
 import StudioBody, { type BodyProps } from './StudioBody';
 import { useStudioData } from './useStudioData';
@@ -15,7 +17,7 @@ import { useStudioData } from './useStudioData';
  * loads, Retry when it can't), the method and material looks mounted once, the page under it held still. A design
  * carried over from another item (Products › Edit) is fitted to this item's views.
  */
-type Props = Omit<BodyProps, 'data' | 'initial'>;
+type Props = Omit<BodyProps, 'data' | 'initial' | 'carried'>;
 
 function Skeleton({ close, failed, retry }: { close: () => void; failed: string; retry: () => void }) {
   return (
@@ -61,7 +63,13 @@ function Skeleton({ close, failed, retry }: { close: () => void; failed: string;
   );
 }
 
+/** On a phone the studio doesn't open (it needs a bigger screen): a note says so, and nothing loads. */
 export default function Studio(p: Props) {
+  const phone = usePhone();
+  return phone ? <PhoneNotice onClose={p.onClose} /> : <StudioScreen {...p} />;
+}
+
+function StudioScreen(p: Props) {
   const { data, failed, retry } = useStudioData(p.item.id, p.brand.partner);
   const defs = useMemo(() => decorationDefs(), []);
   useEffect(() => {
@@ -77,7 +85,7 @@ export default function Studio(p: Props) {
   return createPortal(
     <div className={s.root} role="dialog" aria-modal="true" aria-label={`Design studio · ${p.item.name}`}>
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden dangerouslySetInnerHTML={{ __html: `<defs>${defs}</defs>` }} />
-      {ready ? <StudioBody {...p} data={data} initial={carried ? { ...p.save.doc, doc: carried } : p.save.doc} /> : <Skeleton close={p.onClose} failed={failed} retry={retry} />}
+      {ready ? <StudioBody {...p} data={data} carried={Boolean(carried)} initial={carried ? { ...p.save.doc, doc: carried } : p.save.doc} /> : <Skeleton close={p.onClose} failed={failed} retry={retry} />}
     </div>,
     document.body,
   );

@@ -42,6 +42,7 @@ export default function WsMock({
   area = false,
   className,
   label,
+  cover = false,
 }: {
   /** The item drawn (its shape), or shown as its front or back photo with the logo at that photo's spot. */
   item: PhotoItem;
@@ -53,6 +54,8 @@ export default function WsMock({
   area?: boolean;
   className?: string;
   label?: string;
+  /** A photo fills its box, cropped (the cards' picture area isn't square); the drawing always fits. */
+  cover?: boolean;
 }) {
   const uid = useId().replace(/:/g, '');
   const sh = SHAPES[item.shape];
@@ -81,7 +84,7 @@ export default function WsMock({
   const lw = word ? w * 1.5 : w;
   const fs = word ? w * 0.165 : w * ((a?.mono ?? '').length > 2 ? 0.3 : 0.44);
   return (
-    <svg viewBox="0 0 100 100" className={className} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="0 0 100 100" preserveAspectRatio={cover && photo ? 'xMidYMid slice' : undefined} className={className} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} xmlns="http://www.w3.org/2000/svg">
       <rect width="100" height="100" fill={light ? '#E6E4DE' : '#F4F3F0'} style={light ? undefined : { fill: 'var(--ws-tile, #F4F3F0)' }} />
       {photo ? (
         // Cropped to the square, as CLP placed the logo on it (Add Product › Wholesale item).
