@@ -200,14 +200,88 @@
   aspect-ratio: 16 / 10;
 }
 
+/*
+ * Phones: a compact row, as an app's list. A 96px square photo on the left (its tags sized as a narrow card's: the
+ * photo is their container), the details beside it in smaller type, the price and the button on one line under them.
+ */
 @media (max-width: 767px) {
   .list {
-    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 12px;
   }
 
   .list .media {
-    flex: 0 0 auto;
-    aspect-ratio: 4 / 3;
+    flex: 0 0 96px;
+    width: 96px;
+    height: 96px;
+    aspect-ratio: auto;
+    border-radius: 8px;
+    container: listing-card / inline-size;
+  }
+
+  .list .body {
+    gap: 4px;
+    padding: 0;
+  }
+
+  .list .provider {
+    overflow: hidden;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .list .title {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 15px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .list .facts {
+    gap: 2px;
+    font-size: 12.5px;
+  }
+
+  .list .fact {
+    gap: 6px;
+  }
+
+  .list .fact svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .list .pills {
+    gap: 4px;
+  }
+
+  .list .ages {
+    padding: 2px 6px;
+    font-size: 11px;
+  }
+
+  .list .footer {
+    flex-wrap: wrap;
+    margin-top: 4px;
+    padding-top: 8px;
+    gap: 8px;
+  }
+
+  .list .price,
+  .list .bigPrice {
+    font-size: 15px;
+  }
+
+  .list .cta {
+    height: 34px;
+    margin-left: auto;
+    padding: 0 12px;
+    font-size: 13px;
   }
 }
 

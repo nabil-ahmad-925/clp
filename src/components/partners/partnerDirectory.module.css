@@ -303,14 +303,100 @@
   aspect-ratio: 16 / 10;
 }
 
+/*
+ * Phones: a compact row, as an app's list. A 96px square photo on the left (its tags sized as a narrow card's: the
+ * photo is their container, Featured at its foot), the details beside it in smaller type, the rating and the button on
+ * one line under them. No sports chips, and no small logo over a photo this size.
+ */
 @media (max-width: 767px) {
   .list {
-    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 12px;
   }
 
   .list .media {
-    flex: 0 0 auto;
-    aspect-ratio: 4 / 3;
+    flex: 0 0 96px;
+    width: 96px;
+    height: 96px;
+    aspect-ratio: auto;
+    overflow: hidden;
+    border-radius: 8px;
+    container: partner-card / inline-size;
+  }
+
+  .list .logo,
+  .list .tags {
+    display: none;
+  }
+
+  .list .featuredTag {
+    top: auto;
+    right: auto;
+    bottom: 6px;
+    left: 6px;
+  }
+
+  .list .body {
+    gap: 3px;
+    padding: 0;
+  }
+
+  .list .kind {
+    font-size: 10.5px;
+  }
+
+  .list .name {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 15px;
+    line-height: 1.25;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .list .line {
+    overflow: hidden;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .list .fact {
+    gap: 6px;
+    font-size: 12.5px;
+  }
+
+  .list .footer {
+    flex-wrap: wrap;
+    margin-top: 4px;
+    padding-top: 8px;
+    gap: 8px;
+  }
+
+  /* The rating's number only ("5.0", not "(2 reviews)"), so it, the count and the button share the line. */
+  .list .rating {
+    font-size: 13.5px;
+  }
+
+  .list .rating span {
+    display: none;
+  }
+
+  .list .hosted,
+  .list .fresh {
+    font-size: 12.5px;
+  }
+
+  .list .stats > * + *::before {
+    margin: 0 8px;
+  }
+
+  .list .cta {
+    height: 32px;
+    margin-left: auto;
+    padding: 0 12px;
+    font-size: 13px;
   }
 }
 
