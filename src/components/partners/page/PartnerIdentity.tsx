@@ -41,7 +41,8 @@ type Props = {
  * IdentityFacts.
  */
 export default function PartnerIdentity({ page, typeLabel, subscribers, rated, onReviews, onBook, onContact, onSubscribe }: Props) {
-  const featured = (page.featured?.length ?? 0) > 0;
+  // Featured as the admin's Partners list counts it: CLP's Feature star, or featured on one of its listings.
+  const featured = Boolean(page.homeFeatured) || (page.featured?.length ?? 0) > 0;
   return (
     <section className={s.identity} data-header-tone="dark">
       <div className={`${s.wrap} ${s.identityInner}`}>
