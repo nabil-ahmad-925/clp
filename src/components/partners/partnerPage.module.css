@@ -747,12 +747,14 @@
   background: #111;
 }
 
+/* Portraits: cropped from near the top, so heads stay in the frame. */
 .person img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 50% 20%;
 }
 
 .personMono {
@@ -2825,6 +2827,7 @@ button.person {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 50% 20%;
 }
 
 .memberBody {
@@ -2962,6 +2965,14 @@ button.person {
 
   .memberPhoto {
     min-height: 280px;
+  }
+}
+
+/* Phones: the sheet's photo a 4:3 frame (as wide as the sheet), its top kept (above). */
+@media (max-width: 640px) {
+  .memberPhoto {
+    min-height: 0;
+    aspect-ratio: 4 / 3;
   }
 }
 
