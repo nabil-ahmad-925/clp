@@ -2697,17 +2697,23 @@ article:hover .productCardMedia > img {
     flex: none;
   }
 
+  /* No search (the Shop tab): the bar the full width, the Filters icon on the left and the switch on the right. */
+  .listBar > .listBarTools.listBarTools:only-child {
+    flex: 1;
+  }
+
   .listBar > .listBarTools > div {
     gap: 8px;
   }
 
-  .listBar [aria-label='Results view'] {
+  /* 40px as the Filters icon beside it (outranking the listings' own switch size). */
+  .listBar .listBarTools [aria-label='Results view'] {
     box-sizing: border-box;
     height: 40px;
     padding: 3px;
   }
 
-  .listBar [aria-label='Results view'] > button {
+  .listBar .listBarTools [aria-label='Results view'] > button {
     width: 34px;
     height: 32px;
   }
