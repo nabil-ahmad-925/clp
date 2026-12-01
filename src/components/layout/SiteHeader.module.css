@@ -157,8 +157,25 @@
   color: #111;
 }
 
+/* Phones: a partner's "× CPTC" kept beside the logo, smaller (the shop's "SHOP" still leaves it out). */
 @media (max-width: 480px) {
+  .brandGroup {
+    gap: 12px;
+  }
+
   .cobrand {
+    gap: 12px;
+    max-width: 42vw;
+    overflow: hidden;
+    font-size: 11px;
+    letter-spacing: 2px;
+  }
+
+  .cobrandRule {
+    flex: none;
+  }
+
+  .cobrandShop {
     display: none;
   }
 }
@@ -249,6 +266,15 @@
   }
 
   .logo img {
+    height: 24px;
+  }
+
+  /* A partner's co-brand rule as tall as the logo, so the header stays the 48px band (the page under it counts on it). */
+  .cobrand {
+    line-height: 24px;
+  }
+
+  .cobrandRule {
     height: 24px;
   }
 

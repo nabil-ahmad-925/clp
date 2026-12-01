@@ -139,6 +139,7 @@ export function ListToolbar<S extends string>({
   onView,
   end,
   keepOrder = false,
+  compactFilters,
   className,
 }: {
   chips: ListChip[];
@@ -151,6 +152,8 @@ export function ListToolbar<S extends string>({
   keepOrder?: boolean;
   /** A page's own look for the bar (Wholesale's taller pills). */
   className?: string;
+  /** Phones' Filters button as its icon only (MobileFilters' compact). */
+  compactFilters?: boolean;
 }) {
   const [open, setOpen] = useState<string | null>(null);
   // Filters always read in Title Case, whatever the data says: the filters A to Z by name (their panel's heading),
@@ -235,6 +238,7 @@ export function ListToolbar<S extends string>({
               sections={sheetSections}
               sort={sort}
               applied={applied}
+              compact={compactFilters}
               countFor={(draft) => {
                 const changed = shown.find((c) => (draft[c.id]?.[0] ?? '') !== c.value);
                 if (changed) return changed.count(draft[changed.id]?.[0] ?? '');

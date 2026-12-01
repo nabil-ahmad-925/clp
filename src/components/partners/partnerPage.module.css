@@ -234,7 +234,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 35%;
+  /* The photo's top edge right under the header: a wide band crops the bottom, never the heads at the top. */
+  object-position: center top;
 }
 
 .heroBlank {
@@ -441,6 +442,11 @@
   color: #111;
 }
 
+/* Phones only: the facts under the name (IdentityFacts). */
+.phoneFacts {
+  display: none;
+}
+
 /* ---- Tabs ---- */
 .tabBar {
   position: sticky;
@@ -569,30 +575,9 @@
   gap: 24px;
 }
 
-.listTools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
 /* A heading and its filters on one line, centred on each other (Partnerships). */
 .listHeadCenter {
   align-items: center;
-}
-
-/* The filters kept on one row on wide screens: the search gives way first. */
-.listToolsRow {
-  flex-wrap: nowrap;
-}
-
-.listToolsRow .searchPill {
-  flex: 0 1 320px;
-}
-
-/* The filter bar's last item (the grid / list switch), at its right end. */
-.filterEnd {
-  margin-left: auto;
 }
 
 .tags {
@@ -1028,12 +1013,29 @@
   font-size: 13px;
 }
 
-/* ---- Experiences ---- */
-.filterBar {
+/* ---- A tab's filter bar (PartnerListBar): the search, then the site's ListToolbar ---- */
+.listBar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+  min-width: 0;
+}
+
+/* Wide screens: the search gives way first, the filters stay on the row. */
+.listBar .searchPill {
+  flex: 0 1 320px;
+}
+
+/* The toolbar fills the rest of the row, without the listing pages' margin ([data-listing] .bar, which this outranks). */
+.listBar > .listBarTools.listBarTools {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+/* Beside a tab's heading (Jobs, Partnerships, News): the bar as wide as its pills, so they never squeeze under the sort. */
+.listHead > .listBar > .listBarTools.listBarTools {
+  flex: none;
 }
 
 /* A filter bar's search: the listings' 44px white pill with a magnifier. */
@@ -1073,10 +1075,6 @@
   color: #111;
   font: inherit;
   font-size: 14px;
-}
-
-.filterBar .textLink {
-  padding: 0 4px;
 }
 
 .resCard {
@@ -1518,21 +1516,6 @@ a.collab:hover .collabImage img {
   line-height: 1.5;
 }
 
-.shopTools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.shopToolsEnd {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-left: auto;
-}
-
 /* A product card's photo (or the partner's mark) filling the card's 4:3 frame. */
 .productCardMedia > img {
   display: block;
@@ -1572,6 +1555,11 @@ article:hover .productCardMedia > img {
   font-family: var(--font-heading);
   font-style: italic;
   font-weight: 800;
+}
+
+/* The partner's mark on a product without a photo, sized to the card (two a row on phones). */
+.productMono {
+  font-size: clamp(26px, 16cqi, 44px);
 }
 
 .productBlank span:last-child {
@@ -1690,6 +1678,7 @@ article:hover .productCardMedia > img {
   display: flex;
   flex-direction: column;
   width: 100%;
+  max-width: var(--dialog-w, 560px);
   max-height: 90vh;
   overflow: auto;
   border-radius: 16px;
@@ -2109,6 +2098,14 @@ article:hover .productCardMedia > img {
   animation: shine 1.4s ease infinite;
 }
 
+/* A popup rising as a sheet on phones. */
+@keyframes sheetUp {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+
 @keyframes shine {
   0% {
     background-position: 100% 50%;
@@ -2119,13 +2116,6 @@ article:hover .productCardMedia > img {
 }
 
 /* ---- Smaller screens ---- */
-/* Below 1000px the fixed site header is 76px tall (the site's --header-height says 48px there). */
-@media (max-width: 999px) {
-  .page {
-    --bar: 76px;
-  }
-}
-
 @media (max-width: 1180px) {
   .identityInner {
     grid-template-columns: 148px minmax(0, 1fr);
@@ -2162,11 +2152,14 @@ article:hover .productCardMedia > img {
     height: 340px;
   }
 
-  /* Phones: the logo overlaps the photo's lower left, so the links sit on its upper right. */
+  /* Phones: the links on the photo's lower right as on desktop, kept clear of the logo on its lower left (its 112px
+     from 24px, then a 16px gap). Many links wrap upwards, never under the logo. */
   .socials {
-    top: 16px;
+    bottom: 16px;
+    left: 152px;
     right: 24px;
-    bottom: auto;
+    flex-wrap: wrap-reverse;
+    justify-content: flex-end;
     gap: 6px;
   }
 
@@ -2192,14 +2185,35 @@ article:hover .productCardMedia > img {
     height: 28px;
   }
 
+  /* As on desktop: the badges and name beside the logo, then what they do, the counts and the buttons the full width
+     under it (the text's parts placed on the strip's grid). */
   .identityInner {
-    grid-template-columns: minmax(0, 1fr);
-    padding-top: 64px;
+    grid-template-columns: 112px minmax(0, 1fr);
+    align-items: start;
+    gap: 8px 16px;
+    padding-top: 14px;
+    padding-bottom: 22px;
   }
 
   .identityText {
-    grid-column: 1;
-    padding-top: 0;
+    display: contents;
+  }
+
+  .badges {
+    grid-column: 2;
+  }
+
+  .name {
+    grid-column: 2;
+  }
+
+  .identityLine {
+    grid-column: 1 / -1;
+    margin-top: 6px;
+  }
+
+  .identityActions {
+    margin-top: 10px;
   }
 
   .name {
@@ -2231,22 +2245,20 @@ article:hover .productCardMedia > img {
     font-size: 30px;
   }
 
-  .listTools {
-    width: 100%;
-  }
-
-  .listToolsRow {
-    flex-wrap: wrap;
-  }
-
-  .listToolsRow .searchPill {
-    flex: 1 1 100%;
-    max-width: none;
-  }
-
   .searchPill {
     flex-basis: 100%;
     max-width: none;
+  }
+
+  /* A tab's filter bar: the search on its own full-width row, the filters under it (and under a heading beside it). */
+  .listBar {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .listBar .searchPill {
+    flex: none;
   }
 
   .storeBannerText {
@@ -2258,6 +2270,10 @@ article:hover .productCardMedia > img {
   }
 }
 
+/*
+ * Phones: a smaller logo with the badge and name beside it (as on desktop), smaller buttons, and every tab's type a
+ * step down from the desktop's, so nothing runs off the screen or takes a screen to itself.
+ */
 @media (max-width: 640px) {
   .grid3,
   .collabGrid {
@@ -2265,23 +2281,361 @@ article:hover .productCardMedia > img {
   }
 
   .main {
-    padding: 32px 0 72px;
+    padding: 28px 0 64px;
   }
 
   .card {
-    padding: 22px;
+    gap: 12px;
+    padding: 20px;
   }
 
-  .filterEnd {
-    margin-left: 0;
+  /* Popups (Contact, Subscribe, Support, a bio, a role, a post): a sheet the screen's width rising from the bottom. */
+  .overlaySheet {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .overlaySheet > .dialog {
+    max-width: none;
+    max-height: 92vh;
+    max-height: 92dvh;
+    border-radius: 20px 20px 0 0;
+    animation: sheetUp 0.28s cubic-bezier(0.2, 1, 0.3, 1);
+  }
+
+  .memberPhoto {
+    min-height: 200px;
+  }
+
+  /* ---- The partner's strip under the photo ---- */
+  .logo {
+    top: -42px;
+    width: 84px;
+    height: 84px;
+    border-width: 4px;
+    border-radius: 16px;
+    font-size: 24px;
+  }
+
+  /* The seal on the smaller logo's lower right corner. */
+  .verifiedMark {
+    top: 22px;
+    left: 88px;
+    width: 24px;
+    height: 24px;
+  }
+
+  .identityInner {
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 6px 14px;
+    padding-top: 10px;
+    padding-bottom: 20px;
+  }
+
+  .badges {
+    gap: 6px;
+  }
+
+  .badge {
+    height: 22px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+
+  .name {
+    font-size: clamp(17px, 4.6vw, 20px);
+    line-height: 1.12;
+    letter-spacing: -0.2px;
+  }
+
+  /* The design's one line gives way to IdentityFacts: what they do and where, then the counts. */
+  .identityLine {
+    display: none;
+  }
+
+  .phoneFacts {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .phoneMeta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 16px;
+    color: #555;
+    font-size: 14px;
+    text-align: center;
+  }
+
+  .phoneMeta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .phoneMeta svg {
+    flex: none;
+    color: var(--accent-label);
+    font-size: 14px;
+  }
+
+  .factStrip {
+    display: flex;
+    border: 1px solid #ebe9e4;
+    border-radius: 10px;
+    background: #faf9f6;
+  }
+
+  .fact {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    min-width: 0;
+    padding: 7px 4px;
+    border: 0;
+    background: transparent;
+    color: #111;
+    font: inherit;
+  }
+
+  button.fact {
+    cursor: pointer;
+  }
+
+  .fact + .fact {
+    border-left: 1px solid #ebe9e4;
+  }
+
+  .fact strong {
+    font-family: var(--font-heading);
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .fact span {
+    color: #777;
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  /* Book a Session the full width, then Contact, Subscribe (and Donate) sharing a row. */
+  .identityActions {
+    gap: 10px;
+    margin-top: 14px;
   }
 
   .identityActions .action {
-    flex: 1 1 auto;
+    flex: 1 1 0;
+    height: 42px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    white-space: nowrap;
   }
 
-  .overlay {
-    padding: 12px;
+  .identityActions .actionBrand {
+    flex-basis: 100%;
+  }
+
+  /* ---- The tabs ---- */
+  .tab {
+    height: 52px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+
+  /* A card's label keeps its line, the hint beside it drops under it when it doesn't fit. */
+  .cardHead {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .cardHead > .label {
+    white-space: nowrap;
+  }
+
+  /* ---- Headings ---- */
+  .cardTitle {
+    font-size: 22px;
+    line-height: 1.2;
+  }
+
+  .bigTitle {
+    font-size: 24px;
+  }
+
+  /* ---- About ---- */
+  .aboutText {
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  .stat {
+    padding: 14px 16px;
+  }
+
+  .statValue {
+    font-size: 24px;
+  }
+
+  .statLabel {
+    font-size: 12px;
+  }
+
+  /* The FAQ keeps its own edge-to-edge rows (the card's phone padding would inset them twice). */
+  .faqCard {
+    padding: 0;
+  }
+
+  .faqLabel {
+    padding: 20px 20px 6px;
+  }
+
+  .faqQ {
+    padding: 16px 20px;
+    font-size: 15px;
+  }
+
+  .faqA {
+    padding: 0 20px 18px;
+    font-size: 14px;
+  }
+
+  /* ---- Partnerships ---- */
+  .collabTitle {
+    font-size: 20px;
+    overflow-wrap: anywhere;
+  }
+
+  .collabText {
+    font-size: 14px;
+  }
+
+  .collabType {
+    font-size: 12px;
+    letter-spacing: 2px;
+  }
+
+  /* ---- Jobs ---- */
+  .jobRow {
+    padding: 20px;
+  }
+
+  .jobTitle {
+    font-size: 20px;
+  }
+
+  /* ---- Reviews ---- */
+  .reviewScore strong {
+    font-size: 44px;
+  }
+
+  .review {
+    padding: 18px;
+  }
+
+  .reviewText {
+    font-size: 16px;
+  }
+
+  /* ---- Shop ---- */
+  .storeBannerText {
+    padding: 0 18px;
+  }
+
+  .storeBannerText strong {
+    font-size: 20px;
+  }
+
+  .storeBannerText span {
+    font-size: 13px;
+  }
+
+  /* ---- Updates & News ---- */
+  .newsTabs {
+    gap: 18px;
+  }
+
+  .newsTabs button {
+    font-size: 15px;
+  }
+
+  .emptyCard {
+    padding: 24px 20px;
+  }
+
+  /* Filter pills (Content, Reviews): one row that scrolls sideways to the screen's edges, not loose rows. */
+  .sectionHead {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .pills {
+    flex-wrap: nowrap;
+    margin: 0 -24px;
+    padding: 2px 24px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pill {
+    flex: none;
+    height: 36px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+
+  /* A tab's bar on one row: the search takes the room, then the Filters icon and the grid / list switch, all 40px. */
+  .listBar {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .listBar .searchPill {
+    flex: 1 1 auto;
+    height: 40px;
+    padding: 0 14px;
+  }
+
+  .listBar .searchPill input {
+    text-overflow: ellipsis;
+  }
+
+  .listBar > .listBarTools.listBarTools {
+    flex: none;
+  }
+
+  .listBar > .listBarTools > div {
+    gap: 8px;
+  }
+
+  .listBar [aria-label='Results view'] {
+    box-sizing: border-box;
+    height: 40px;
+    padding: 3px;
+  }
+
+  .listBar [aria-label='Results view'] > button {
+    width: 34px;
+    height: 32px;
+  }
+
+  /* The photo's links clear of the smaller logo (its 84px from 24px, then 16px). */
+  .socials {
+    left: 124px;
   }
 }
 
@@ -2316,6 +2670,57 @@ button.person {
   color: #1e5b33;
   font-size: 12px;
   font-weight: 700;
+}
+
+/*
+ * Phones: a person's card grows with their name and role instead of keeping 4:5, the initials at its top and the text
+ * under them, so a long name never runs into the initials.
+ */
+@media (max-width: 640px) {
+  .people {
+    gap: 12px;
+  }
+
+  button.person {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    aspect-ratio: auto;
+    min-height: 190px;
+  }
+
+  button.person .personMono {
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 14px;
+    font-size: 30px;
+    line-height: 1;
+  }
+
+  button.person .personText {
+    position: relative;
+    inset: auto;
+    padding: 56px 12px 12px;
+  }
+
+  button.person .personText strong {
+    font-size: 15px;
+    line-height: 1.2;
+  }
+
+  button.person .personText span {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .youthCleared {
+    top: 10px;
+    right: 10px;
+    left: auto;
+    height: 22px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
 }
 
 .memberDialog {

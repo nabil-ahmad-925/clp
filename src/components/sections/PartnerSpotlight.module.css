@@ -333,22 +333,30 @@
   }
 }
 
-/* A phone: two cards a page (as the listings' two to a row), smaller. */
+/* One partner on a small screen: their card the full width (up to a card's size), not half of it beside nothing. */
+@media (max-width: 767px) {
+  .slide:only-child {
+    flex-basis: 100%;
+    max-width: 380px;
+  }
+}
+
+/* A phone: two cards a page (as the listings' two to a row), smaller. A lone card keeps the full size above. */
 @media (max-width: 480px) {
-  .track {
+  .track:has(> .slide + .slide) {
     margin: 0 -5px;
   }
 
-  .slide {
+  .slide:not(:only-child) {
     flex-basis: 50%;
     padding: 0 5px;
   }
 
-  .media {
+  .slide:not(:only-child) .media {
     height: 120px;
   }
 
-  .logo {
+  .slide:not(:only-child) .logo {
     bottom: -20px;
     left: 10px;
     width: 44px;
@@ -358,31 +366,31 @@
     font-size: 12px;
   }
 
-  .body {
+  .slide:not(:only-child) .body {
     gap: 4px;
     padding: 28px 12px 14px;
   }
 
-  .name {
+  .slide:not(:only-child) .name {
     font-size: 15px;
     overflow-wrap: break-word;
   }
 
-  .meta,
-  .more,
-  .partner .rating,
-  .partner .hosted {
+  .slide:not(:only-child) .meta,
+  .slide:not(:only-child) .more,
+  .slide:not(:only-child) .rating,
+  .slide:not(:only-child) .hosted {
     font-size: 12px;
   }
 
   /* The rating over the experiences hosted: no bar between. */
-  .partner .stats {
+  .slide:not(:only-child) .stats {
     flex-direction: column;
     align-items: flex-start;
     gap: 2px;
   }
 
-  .partner .stats > * + *::before {
+  .slide:not(:only-child) .stats > * + *::before {
     display: none;
   }
 }

@@ -27,9 +27,11 @@
   transition-delay: 0s;
 }
 
+/* 20px wider than the screen, as Salient does, so the panel's scrollbar sits off-screen.
+   This also puts the live site's 10px right shift on every item. */
 .panel {
   position: absolute;
-  inset: 0;
+  inset: 0 -20px 0 0;
   z-index: 1;
   display: flex;
   flex-direction: column;
@@ -40,10 +42,23 @@
   -webkit-overflow-scrolling: touch;
 }
 
+/* Live's gaps (116px clear for the header, 30px above the copyright) are spacers that shrink,
+   not padding, so on short screens they give way before the menu has to scroll. */
+.panel::before,
+.panel::after {
+  content: '';
+  flex: 0 1 116px;
+}
+
+.panel::after {
+  order: 1;
+  flex-basis: 30px;
+}
+
 .inner {
   width: 100%;
   margin: auto;
-  padding: 30px 0;
+  padding: 30px 0 0;
 }
 
 .menu {
@@ -117,15 +132,20 @@
   font-size: 26px;
 }
 
-/* Cart entry: Font Awesome's cart glyph at the menu's 55px size. */
+/* Cart entry: Font Awesome's cart glyph at the menu's font size, in a 1em box like the live icon,
+   with its 10px right margin (the glyph sits 5px left of centre there). */
 .cart {
-  padding-top: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .cart svg {
   display: block;
-  width: 51px;
-  height: 45px;
+  flex: none;
+  width: 0.93em;
+  height: 1em;
+  margin-right: 10px;
 }
 
 .back {
@@ -133,6 +153,7 @@
 }
 
 .bottomText {
+  order: 2;
   position: relative;
   bottom: 28px;
   margin: 0;
@@ -144,15 +165,64 @@
 }
 
 .open .bottomText {
-  opacity: 1;
+  opacity: 0.7;
   transition: opacity 0.5s ease 0.7s;
 }
 
-@media (min-width: 691px) and (max-width: 999px) {
+/* Live sizes: 50/44 to 999px, 28.5/44 to 767px, 22/34 to 690px. */
+@media (max-width: 999px) {
   .link,
   .sub .link {
-    font-size: 49.5px;
-    line-height: 43.2px;
+    font-size: 50px;
+    line-height: 44px;
+  }
+
+  /* The menu and the copyright are one block, centred below the header's 48px. */
+  .panel::before {
+    flex-basis: 48px;
+  }
+
+  .inner {
+    margin-bottom: 0;
+  }
+
+  /* 85px below the last item (with its 20px margin). */
+  .bottomText {
+    bottom: 0;
+    margin-top: 65px;
+  }
+
+  /* 60px under the text, then the rest of the free space. */
+  .panel::after {
+    order: 3;
+    flex-basis: 60px;
+    margin-bottom: auto;
+  }
+
+  /* The 100px rule between them, drawn in once the menu opens. The text is at 0.7 opacity,
+     so 0.86 here gives the live line's 0.6. */
+  .bottomText::before {
+    content: '';
+    position: absolute;
+    top: -55px;
+    left: 50%;
+    width: 0;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.86);
+    transform: translateX(-50%);
+    transition: width 0.5s cubic-bezier(0.215, 0.61, 0.355, 1);
+  }
+
+  .open .bottomText::before {
+    width: 100px;
+    transition-delay: 0.7s;
+  }
+}
+
+@media (max-width: 767px) {
+  .link,
+  .sub .link {
+    font-size: 28.5px;
   }
 }
 
@@ -160,7 +230,7 @@
   .link,
   .sub .link {
     font-size: 22px;
-    line-height: 33.6px;
+    line-height: 34px;
   }
 }
 

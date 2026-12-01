@@ -278,6 +278,14 @@
     padding: 18px 18px 14px;
   }
 
+  .title {
+    font-size: 18px;
+  }
+
+  .sub {
+    font-size: 13px;
+  }
+
   .body {
     padding: 18px 18px 22px;
   }

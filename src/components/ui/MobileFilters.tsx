@@ -21,6 +21,8 @@ type Props = {
   /** The results a draft would show: at once, by asking the API, or null when it can't be known. */
   countFor: (draft: SheetDraft, sort?: string) => number | Promise<number> | null;
   onApply: (draft: SheetDraft, sort?: string) => void;
+  /** The button as its icon only (a tight bar beside a search), still named Filters for screen readers. */
+  compact?: boolean;
 };
 
 const draftOf = (sections: SheetSection[]): SheetDraft => Object.fromEntries(sections.map((s) => [s.id, s.value]));
@@ -29,7 +31,7 @@ const draftOf = (sections: SheetSection[]): SheetDraft => Object.fromEntries(sec
  * Phones' filters (tenpo.com's mobile design): a "Filters" button opens a bottom sheet with every filter as a card of
  * options (and the sort first). Nothing applies until "Show N results"; "Clear all" empties the draft.
  */
-export default function MobileFilters({ sections, sort, applied, countFor, onApply }: Props) {
+export default function MobileFilters({ sections, sort, applied, countFor, onApply, compact }: Props) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<SheetDraft>({});
   const [draftSort, setDraftSort] = useState(sort?.value);
@@ -92,9 +94,16 @@ export default function MobileFilters({ sections, sort, applied, countFor, onApp
 
   return (
     <>
-      <button type="button" className={styles.trigger} aria-haspopup="dialog" aria-expanded={open} onClick={show}>
+      <button
+        type="button"
+        className={`${styles.trigger} ${compact ? styles.compact : ''}`}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={compact ? (applied > 0 ? `Filters, ${applied} applied` : 'Filters') : undefined}
+        onClick={show}
+      >
         <LuSlidersHorizontal aria-hidden />
-        Filters
+        {!compact && 'Filters'}
         {applied > 0 && <span className={styles.badge}>{applied}</span>}
       </button>
       {open && (

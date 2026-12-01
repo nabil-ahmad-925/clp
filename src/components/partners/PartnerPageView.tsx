@@ -1,7 +1,7 @@
 'use client';
 /* eslint-disable @next/next/no-img-element -- the partner's photos are their own uploads (the media bucket), shown as they are. */
 
-import { useContext, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { createPortal } from 'react-dom';
 import BookingModal from '@/components/sections/BookingModal';
@@ -9,27 +9,22 @@ import BioModal from '@/components/sections/BioModal';
 import type { RowFacts } from '@/components/sections/DirectoryRow';
 import { useSiteUser } from '@/components/account/useSiteUser';
 import { setHeaderBrand } from '@/components/layout/headerBrand';
-import PillSelect from '@/components/ui/PillSelect';
 import type { IconType } from 'react-icons';
 import { FaFacebookF, FaGlobe, FaInstagram, FaLinkedinIn, FaTiktok, FaYoutube } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
-import { LuArrowUpDown, LuBriefcase, LuCalendar, LuMapPin, LuSearch, LuShapes, LuUsers } from 'react-icons/lu';
-import FilterChip from '@/components/ui/FilterChip';
-import ListingCard from '@/components/sections/ListingCard';
+import { LuBriefcase, LuMapPin, LuShapes } from 'react-icons/lu';
 import { ArticleCard } from '@/components/sections/PostFilter';
-import { listingFacts } from '@/components/sections/TeamDirectory';
 import RichText from '@/components/ui/RichText';
-import ResultsToggle, { type ResultsView } from '@/components/ui/ViewToggle';
+import type { ResultsView } from '@/components/ui/ViewToggle';
 import pv from '@/components/pages/PostView.module.css';
 import { ProductDetail, type DetailStore } from '@/components/shop/ShopView';
 import { articleDate, fetchArticle, storyCard, type Article } from '@/content/articles';
 import { CART_EVENT, cartChanged, checkoutHref, getCart, keepCodes, readCodes, removeLine, setLineQty, type Cart } from '@/content/cart';
-import tagLabels from '@/content/data/listingTags.json';
 import { fetchAllAlbums, type LiveAlbum } from '@/content/albums';
 import { fetchJobs, jobTypeLabel, payText, placeText, postedAgo, type Job } from '@/content/jobs';
 import ResumeField from '@/components/jobs/ResumeField';
 import { JOB_STARTS, useJobApplication } from '@/components/jobs/useJobApplication';
-import { categoryName, isBookable, toItem, waitlistPageHref, type SavedPlace } from '@/content/listings';
+import { isBookable, toItem, waitlistPageHref } from '@/content/listings';
 import { useWaitlists } from '@/components/sections/useWaitlists';
 import WaitlistModal from '@/components/sections/WaitlistModal';
 import {
@@ -46,7 +41,6 @@ import {
 } from '@/content/partnerPages';
 import { storeHref } from '@/content/storefront';
 import type { DirectoryItem } from '@/content/types';
-import lc from '@/components/sections/ListingCard.module.css';
 import t from '@/components/sections/TeamDirectory.module.css';
 import grid from '@/components/sections/ListingCardGrid.module.css';
 import pf from '@/components/sections/PostFilter.module.css';
@@ -56,24 +50,23 @@ import ContactDialog from './contact/ContactDialog';
 import { clearDraft, draftFor, type ContactDraft } from './contact/contactDraft';
 import { CloseButton } from './page/CloseButton';
 import { Overlay, PaletteContext } from './page/Overlay';
-import { luminance, paletteOf, rgbOf } from './page/palette';
-import { titleCase } from './page/titleCase';
+import { paletteOf } from './page/palette';
 import { useTabScroll } from './page/useTabScroll';
+import LogoImage from './page/LogoImage';
+import PartnerIdentity from './page/PartnerIdentity';
 import { VIDEO_SOURCES, embedOf } from './page/videos';
-import DonateButton from './donate/DonateButton';
-import PartnerTags from './page/PartnerTags';
 import SupportCard from './donate/SupportCard';
-import SubscribeButton from './subscribe/SubscribeButton';
 import SubscribeDialog from './subscribe/SubscribeDialog';
 import { EMBED_REFERRER } from '@/components/ui/embedReferrer';
+import PartnerExperiences from './experiences/PartnerExperiences';
+import { cityOf, ctaOf, isExperience, priceOf, waitLabel, type Experience, type Wait } from './page/experiences';
+import { dollars } from './page/format';
+import PartnerListBar from './page/PartnerListBar';
+import PartnerShop from './shop/PartnerShop';
+import ProductCard, { isFresh } from './shop/ProductCard';
 
-type Experience = PartnerPageResponse['experiences'][number];
 type TabId = 'about' | 'content' | 'experiences' | 'jobs' | 'partnerships' | 'reviews' | 'shop' | 'news';
 
-const AGES = tagLabels.ages as Record<string, string>;
-const CITIES = tagLabels.cities as Record<string, string>;
-
-const dollars = (n: number) => `$${n.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
 const plural = (n: number, word: string) => `${n} ${n === 1 ? word : `${word}s`}`;
 const utc = (day: string) => new Date(`${day.slice(0, 10)}T00:00:00Z`);
 const monthOf = (day: string) => utc(day).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }).toUpperCase();
@@ -90,13 +83,6 @@ const initials = (name: string) =>
     .slice(0, 2)
     .map((w) => w[0]!.toUpperCase())
     .join('');
-
-/** The partner's logo, else their photo (cropped to the tile, as the experiences' partner cards), else their initials. */
-function LogoImage({ page, alt = '' }: { page: PartnerPageData; alt?: string }) {
-  if (page.logo) return <img src={page.logo} alt={alt} />;
-  if (page.hero) return <img src={page.hero} alt={alt} className={s.logoPhoto} />;
-  return <>{page.mono}</>;
-}
 
 // --- Icons --------------------------------------------------------------------------------------------------------------
 
@@ -118,19 +104,6 @@ const BagIcon = () => (
   </svg>
 );
 /** The verified seal: a scalloped badge with a check (Instagram's shape), in CLP's gold and black, ringed in white. */
-const VerifiedSeal = () => (
-  <svg viewBox="-1.5 -1.5 27 27" width="100%" height="100%" aria-hidden>
-    <path
-      fill="#DCBD7D"
-      stroke="#fff"
-      strokeWidth="1.6"
-      strokeLinejoin="round"
-      d="M9.36 2.15 Q12 0 14.64 2.15 Q18 1.61 19.21 4.79 Q22.39 6 21.85 9.36 Q24 12 21.85 14.64 Q22.39 18 19.21 19.21 Q18 22.39 14.64 21.85 Q12 24 9.36 21.85 Q6 22.39 4.79 19.21 Q1.61 18 2.15 14.64 Q0 12 2.15 9.36 Q1.61 6 4.79 4.79 Q6 1.61 9.36 2.15Z"
-    />
-    <path d="M7.4 12.3l3.1 3.1 6.1-6.3" fill="none" stroke="#111" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-
 const stars = (n: number) => '★★★★★'.slice(0, Math.round(n)) + '☆☆☆☆☆'.slice(0, 5 - Math.round(n));
 
 // --- Experiences --------------------------------------------------------------------------------------------------------
@@ -140,15 +113,6 @@ const factsOf = (l: Experience): RowFacts => ({
   months: l.startDate ? [dateText(l.startDate), [clock(l.startTime), clock(l.endTime)].filter(Boolean).join(' – ')].filter(Boolean).join(', ') : undefined,
   price: priceOf(l) || undefined,
 });
-const priceOf = (l: { priceMin?: number; priceMax?: number }) =>
-  l.priceMin == null ? '' : (l.priceMax ?? l.priceMin) === 0 ? 'Free' : l.priceMin === (l.priceMax ?? l.priceMin) ? dollars(l.priceMin) : `${dollars(l.priceMin)}+`;
-const cityOf = (l: Experience) => CITIES[l.tags.find((t) => CITIES[t]) ?? ''] ?? l.subtitle ?? '';
-const isExperience = (l: Experience) => !l.listingType || l.listingType === 'experiences';
-/** A listing's waitlist on this page: sold out with it open (people waiting), and this device's place in it. */
-type Wait = { soldOut?: { waiting: number }; place?: SavedPlace };
-/** Its button when sold out with a waitlist: join it, or (joined) see the place. */
-const waitLabel = (l: Experience, w: Wait) => (w.soldOut && isBookable(toItem(l)) ? (w.place ? 'On the waitlist ✓' : 'Join Waitlist') : undefined);
-const ctaOf = (l: Experience) => (!isBookable(toItem(l)) ? 'Details' : priceOf(l) === 'Free' ? 'RSVP' : 'Book Now');
 
 /**
  * A CLP Partner's page (the Partner page handoff, Oct 15): the clean hero photo, the partner on a white strip under it
@@ -288,7 +252,6 @@ export default function PartnerPageView({ data }: { data: PartnerPageResponse })
     else setDetails(item);
   };
   const socials = [...page.socials, ...(page.website ? [{ network: 'website', href: page.website }] : [])];
-  const featured = (page.featured?.length ?? 0) > 0;
 
   return (
     <PaletteContext.Provider value={palette}>
@@ -314,55 +277,16 @@ export default function PartnerPageView({ data }: { data: PartnerPageResponse })
           )}
         </section>
 
-        <section className={s.identity} data-header-tone="dark">
-          <div className={`${s.wrap} ${s.identityInner}`}>
-            <span className={s.logo}>
-              <LogoImage page={page} alt={`${page.name} logo`} />
-            </span>
-            {/* CLP Verified: the seal on the logo's corner (as Instagram's), outside its rounded clip. Only once CLP approves. */}
-            {page.verified && (
-              <span className={s.verifiedMark} role="img" aria-label="CLP Verified" title="CLP Verified">
-                <VerifiedSeal />
-              </span>
-            )}
-            <div className={s.identityText}>
-              <div className={s.badges}>
-                <span className={`${s.badge} ${s.badgeBrand}`}>CLP PARTNER</span>
-                {page.verified && <span className={`${s.badge} ${s.badgeVerified}`}>✓ CLP VERIFIED</span>}
-                {featured && <span className={s.badge}>★ Featured on CLP</span>}
-              </div>
-              <h1 className={s.name}>{page.name}</h1>
-              <div className={s.identityLine}>
-                <span>{[type.label, page.area].filter(Boolean).join(' · ')}</span>
-                <span className={s.dot} aria-hidden />
-                <span className={s.followers}>
-                  <strong>{subscribers.toLocaleString('en-US')}</strong> {subscribers === 1 ? 'subscriber' : 'subscribers'}
-                </span>
-                {page.rating != null && sectionOn('reviews') && (
-                  <>
-                    <span className={s.dot} aria-hidden />
-                    <button type="button" className={s.ratingLink} onClick={() => has('reviews') && pick('reviews')}>
-                      <strong>{page.rating}★</strong> {plural(page.reviewCount, 'review')}
-                    </button>
-                  </>
-                )}
-              </div>
-            </div>
-            <div className={s.identityActions}>
-              {has('experiences') && (
-                <button type="button" className={`${s.action} ${s.actionBrand}`} onClick={() => pick('experiences')}>
-                  Book a Session
-                </button>
-              )}
-              <button type="button" className={`${s.action} ${s.actionOutline}`} onClick={() => setContact({})}>
-                Contact
-              </button>
-              <SubscribeButton slug={page.slug} onOpen={() => setSubscribing(true)} />
-              <DonateButton slug={page.slug} short={page.short} donations={page.donations} />
-              <PartnerTags analytics={page.analytics} />
-            </div>
-          </div>
-        </section>
+        <PartnerIdentity
+          page={page}
+          typeLabel={type.label}
+          subscribers={subscribers}
+          rated={page.rating != null && sectionOn('reviews')}
+          onReviews={has('reviews') ? () => pick('reviews') : undefined}
+          onBook={has('experiences') ? () => pick('experiences') : undefined}
+          onContact={() => setContact({})}
+          onSubscribe={() => setSubscribing(true)}
+        />
 
         <nav ref={tabsRef} className={s.tabBar} aria-label={`${page.short} page`} data-header-tone="dark">
           <div className={`${s.wrap} ${s.tabBarInner}`}>
@@ -387,7 +311,7 @@ export default function PartnerPageView({ data }: { data: PartnerPageResponse })
               <About page={page} experiences={exps} onOpen={open} waitOf={waitOf} onAll={has('experiences') ? () => pick('experiences') : undefined} onMember={setMember} onSubscribe={() => setSubscribing(true)} />
             )}
             {shown === 'content' && <PartnerContent page={page} albums={albums} videos={videos} onVideo={setVideo} />}
-            {shown === 'experiences' && <Experiences page={page} items={experiences} onOpen={open} waitOf={waitOf} />}
+            {shown === 'experiences' && <PartnerExperiences page={page} items={experiences} onOpen={open} waitOf={waitOf} />}
             {shown === 'jobs' && <Jobs page={page} jobs={jobs} onOpen={setJob} />}
             {shown === 'partnerships' && <Partnerships collabs={collabs} />}
             {shown === 'reviews' && <Reviews page={page} reviews={reviews} />}
@@ -408,7 +332,7 @@ export default function PartnerPageView({ data }: { data: PartnerPageResponse })
                   onAdded={() => setCartOpen(true)}
                 />
               ) : (
-                <Shop
+                <PartnerShop
                   page={page}
                   products={products}
                   onOpen={(p) => {
@@ -630,208 +554,12 @@ function SignupCard({ page, onSubscribe }: { page: PartnerPageData; onSubscribe:
   );
 }
 
-// --- Experiences --------------------------------------------------------------------------------------------------------
-
-/**
- * A tab's filter as the listing pages' (FilterChip): a pill with its icon and name opening its options, A to Z in Title
- * Case with how many each shows, one at a time ("Show N results" applies it). None to choose: no pill.
- */
-function ChoiceChip({
-  id,
-  name,
-  icon,
-  options,
-  value,
-  open,
-  onOpen,
-  count,
-  onChange,
-}: {
-  id: string;
-  name: string;
-  icon: ReactNode;
-  options: { value: string; label: string; count: number }[];
-  value: string;
-  open: string | null;
-  onOpen: (id: string | null) => void;
-  count: (value: string) => number;
-  onChange: (value: string) => void;
-}) {
-  if (options.length === 0) return null;
-  return (
-    <FilterChip
-      name={name}
-      icon={icon}
-      single
-      options={options.map((o) => ({ ...o, label: titleCase(o.label) })).sort((a, b) => a.label.localeCompare(b.label))}
-      value={value ? [value] : []}
-      open={open === id}
-      onOpenChange={(o) => onOpen(o ? id : null)}
-      resultsFor={(draft) => count(draft[0] ?? '')}
-      onApply={(values) => onChange(values[0] ?? '')}
-    />
-  );
-}
-
-type ExpFilters = { q: string; type: string; ages: string; loc: string; when: string };
-const NO_FILTERS: ExpFilters = { q: '', type: '', ages: '', loc: '', when: '' };
-
-function Experiences({ page, items, onOpen, waitOf }: { page: PartnerPageData; items: Experience[]; onOpen: (l: Experience) => void; waitOf: (l: Experience) => Wait }) {
-  const [f, setF] = useState<ExpFilters>(NO_FILTERS);
-  // As the experiences pages: grid first, or the list.
-  const [view, setView] = useState<ResultsView>('grid');
-  const [now] = useState(() => Date.now());
-  const exps = items.filter(isExperience);
-  const other = items.filter((l) => !isExperience(l));
-  const typeOf = (l: Experience) => categoryName(Number(l.widgetId)) ?? '';
-  const types = [...new Set(exps.map(typeOf).filter(Boolean))].sort();
-  const ages = [...new Set(exps.flatMap((l) => l.tags.filter((t) => AGES[t])))];
-  const places = [...new Set(exps.map(cityOf).filter(Boolean))].sort();
-  const today = new Date(now).toISOString().slice(0, 10);
-  const plus = (days: number) => new Date(now + days * 86_400_000).toISOString().slice(0, 10);
-  const [chip, setChip] = useState<string | null>(null);
-  const matching = (g: ExpFilters) => {
-    const words = g.q.toLowerCase().split(/\s+/).filter(Boolean);
-    return exps.filter(
-      (l) =>
-        (!g.type || typeOf(l) === g.type) &&
-        (!g.ages || l.tags.includes(g.ages)) &&
-        (!g.loc || cityOf(l) === g.loc) &&
-        (!g.when || (l.startDate && l.startDate <= plus(g.when === 'week' ? 7 : 31) && (l.endDate ?? l.startDate) >= today)) &&
-        words.every((w) => [l.title, l.subtitle, l.excerpt, typeOf(l), cityOf(l)].join(' ').toLowerCase().includes(w)),
-    );
-  };
-  const shown = matching(f);
-  const any = Object.values(f).some(Boolean);
-  // A filter as the experiences pages': its options with how many each would show.
-  const select = (key: Exclude<keyof ExpFilters, 'q'>, name: string, icon: ReactNode, options: [string, string][]) => (
-    <ChoiceChip
-      id={key}
-      name={name}
-      icon={icon}
-      options={options.map(([value, label]) => ({ value, label, count: matching({ ...f, [key]: value }).length }))}
-      value={f[key]}
-      open={chip}
-      onOpen={setChip}
-      count={(value) => matching({ ...f, [key]: value }).length}
-      onChange={(value) => setF({ ...f, [key]: value })}
-    />
-  );
-  // A listing as the experiences pages' card: this partner's name on it, its own rating.
-  const cardOf = (l: Experience): DirectoryItem => ({ ...toItem(l), partner: { name: page.name, slug: page.slug } });
-
-  return (
-    <div className={s.stack}>
-      <h2 className={s.cardTitle}>Upcoming with {page.short}</h2>
-
-      {exps.length > 0 && (
-        <div className={s.filterBar}>
-          <SearchPill label="Search experiences" placeholder={`Search ${page.short} experiences`} value={f.q} onChange={(q) => setF({ ...f, q })} />
-          {select(
-            'type',
-            'All Types',
-            <LuShapes />,
-            types.map((t) => [t, t]),
-          )}
-          {select(
-            'ages',
-            'All Ages',
-            <LuUsers />,
-            ages.map((t) => [t, AGES[t]]),
-          )}
-          {select(
-            'loc',
-            'All Locations',
-            <LuMapPin />,
-            places.map((p) => [p, p]),
-          )}
-          {select('when', 'Any Date', <LuCalendar />, [
-            ['week', 'This Week'],
-            ['month', 'This Month'],
-          ])}
-          {any && (
-            <button type="button" className={s.textLink} onClick={() => setF(NO_FILTERS)}>
-              Clear All
-            </button>
-          )}
-          <span className={s.filterEnd}>
-            <ResultsToggle value={view} onChange={setView} />
-          </span>
-        </div>
-      )}
-
-      {exps.length > 0 && shown.length === 0 && (
-        <div className={s.emptyCard}>
-          No experiences match these filters.{' '}
-          <button type="button" className={s.textLink} onClick={() => setF(NO_FILTERS)}>
-            Clear Filters
-          </button>
-        </div>
-      )}
-
-      {shown.length > 0 && (
-        <div key={view} className={view === 'list' ? t.listingList : `${t.listingGrid} ${grid.twoUp}`}>
-          {shown.map((l, i) => {
-            const card = cardOf(l);
-            return (
-              <div key={l.id} className={t.listingItem}>
-                <ListingCard
-                  card={card}
-                  view={view}
-                  eager={i < 4}
-                  facts={listingFacts(card)}
-                  onOpen={() => onOpen(l)}
-                  onBook={() => onOpen(l)}
-                  soldOut={waitOf(l).soldOut}
-                  place={waitOf(l).place}
-                  onWaitlist={() => onOpen(l)}
-                />
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {other.length > 0 && (
-        <div className={s.stack} style={{ gap: 14, marginTop: 12 }}>
-          <span className={s.label}>RESOURCES &amp; SERVICES</span>
-          <div className={s.grid3}>
-            {other.map((l) => (
-              <div key={l.id} className={s.resCard}>
-                <span className={s.tag}>{categoryName(Number(l.widgetId)) ?? 'Resource'}</span>
-                <strong>{l.title}</strong>
-                <span className={s.mutedText}>{l.excerpt || l.subtitle}</span>
-                <div className={s.resFoot}>
-                  <strong>{priceOf(l) || 'Free'}</strong>
-                  <button type="button" className={s.btnOutline} onClick={() => onOpen(l)}>
-                    {waitLabel(l, waitOf(l)) ?? (isBookable(toItem(l)) ? 'Book a Session' : 'Details')}
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
 /** A list's sorts: newest first (the default), oldest first, A to Z. */
 const NEWEST_FIRST = [
   { value: 'new', label: 'Newest' },
   { value: 'old', label: 'Oldest' },
   { value: 'az', label: 'A–Z' },
 ];
-
-/** A filter bar's search (the listings' pill, a magnifier in it). */
-function SearchPill({ label, placeholder, value, onChange }: { label: string; placeholder: string; value: string; onChange: (v: string) => void }) {
-  return (
-    <span className={s.searchPill}>
-      <LuSearch aria-hidden />
-      <input type="search" aria-label={label} placeholder={placeholder} value={value} maxLength={80} onChange={(e) => onChange(e.target.value)} />
-    </span>
-  );
-}
 
 // --- Jobs ---------------------------------------------------------------------------------------------------------------
 
@@ -840,7 +568,6 @@ function Jobs({ page, jobs, onOpen }: { page: PartnerPageData; jobs: Job[]; onOp
   const [kind, setKind] = useState('');
   const [loc, setLoc] = useState('');
   const [view, setView] = useState<ResultsView>('list');
-  const [chip, setChip] = useState<string | null>(null);
   const [now] = useState(() => Date.now());
   const kinds = [...new Set(jobs.map((j) => j.type))];
   const places = [...new Set(jobs.map((j) => placeText(j)).filter(Boolean))];
@@ -860,32 +587,35 @@ function Jobs({ page, jobs, onOpen }: { page: PartnerPageData; jobs: Job[]; onOp
           </span>
           <span className={s.mutedText}>Work with {page.short}. Every role is also on CLP Jobs &amp; Internships.</span>
         </div>
-        <div className={`${s.listTools} ${s.listToolsRow}`}>
-          <SearchPill label="Search roles" placeholder="Role or keyword" value={q} onChange={setQ} />
-          <ChoiceChip
-            id="type"
-            name="All Types"
-            icon={<LuBriefcase />}
-            options={kinds.map((k) => ({ value: k, label: jobTypeLabel(k), count: matching(k, loc).length }))}
-            value={kind}
-            open={chip}
-            onOpen={setChip}
-            count={(k) => matching(k, loc).length}
-            onChange={setKind}
-          />
-          <ChoiceChip
-            id="loc"
-            name="All Locations"
-            icon={<LuMapPin />}
-            options={places.map((p) => ({ value: p, label: p, count: matching(kind, p).length }))}
-            value={loc}
-            open={chip}
-            onOpen={setChip}
-            count={(p) => matching(kind, p).length}
-            onChange={setLoc}
-          />
-          <ResultsToggle value={view} onChange={setView} />
-        </div>
+        <PartnerListBar
+          search={{ label: 'Search roles', placeholder: 'Role or keyword', value: q, onChange: setQ }}
+          chips={[
+            {
+              id: 'type',
+              name: 'All Types',
+              heading: 'Type',
+              plural: 'types',
+              icon: <LuBriefcase />,
+              options: kinds.map((k) => ({ value: k, label: jobTypeLabel(k), count: matching(k, loc).length })),
+              value: kind,
+              onChange: setKind,
+              count: (k) => matching(k, loc).length,
+            },
+            {
+              id: 'loc',
+              name: 'All Locations',
+              heading: 'Location',
+              plural: 'locations',
+              icon: <LuMapPin />,
+              options: places.map((p) => ({ value: p, label: p, count: matching(kind, p).length })),
+              value: loc,
+              onChange: setLoc,
+              count: (p) => matching(kind, p).length,
+            },
+          ]}
+          view={view}
+          onView={setView}
+        />
       </div>
       {shown.length === 0 ? (
         <div className={s.emptyCard}>
@@ -1096,7 +826,6 @@ function Partnerships({ collabs }: { collabs: PartnerCollab[] }) {
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
   const [sort, setSort] = useState('new');
-  const [chip, setChip] = useState<string | null>(null);
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const cats = [...new Set(collabs.map((c) => c.type))];
   const matching = (k: string) => collabs.filter((c) => (!k || c.type === k) && words.every((w) => [c.title, c.brand, c.description, c.dates, collabLabel(c.type)].join(' ').toLowerCase().includes(w)));
@@ -1114,21 +843,23 @@ function Partnerships({ collabs }: { collabs: PartnerCollab[] }) {
     <div className={s.stack} style={{ gap: 30 }}>
       <div className={`${s.listHead} ${s.listHeadCenter}`}>
         <h2 className={s.cardTitle}>All Partnerships</h2>
-        <div className={`${s.listTools} ${s.listToolsRow}`}>
-          <SearchPill label="Search partnerships" placeholder="Brand, title or dates" value={q} onChange={setQ} />
-          <ChoiceChip
-            id="cat"
-            name="All Categories"
-            icon={<LuShapes />}
-            options={cats.map((c) => ({ value: c, label: collabLabel(c), count: matching(c).length }))}
-            value={cat}
-            open={chip}
-            onOpen={setChip}
-            count={(c) => matching(c).length}
-            onChange={setCat}
-          />
-          <PillSelect label="Sort" icon={<LuArrowUpDown />} value={sort} options={NEWEST_FIRST} onChange={setSort} />
-        </div>
+        <PartnerListBar
+          search={{ label: 'Search partnerships', placeholder: 'Brand, title or dates', value: q, onChange: setQ }}
+          chips={[
+            {
+              id: 'cat',
+              name: 'All Categories',
+              heading: 'Category',
+              plural: 'categories',
+              icon: <LuShapes />,
+              options: cats.map((c) => ({ value: c, label: collabLabel(c), count: matching(c).length })),
+              value: cat,
+              onChange: setCat,
+              count: (c) => matching(c).length,
+            },
+          ]}
+          sort={{ value: sort, options: NEWEST_FIRST, onChange: setSort }}
+        />
       </div>
       {shown.length ? (
         <div className={s.collabGrid}>
@@ -1237,134 +968,6 @@ function Reviews({ page, reviews }: { page: PartnerPageData; reviews: PartnerRev
 
 // --- Shop ---------------------------------------------------------------------------------------------------------------
 
-const SORTS = [
-  ['featured', 'Featured'],
-  ['newest', 'Newest'],
-  ['price-asc', 'Price: Low to High'],
-  ['price-desc', 'Price: High to Low'],
-] as const;
-type Sort = (typeof SORTS)[number][0];
-
-const DARK_COLORS = /black|navy|maroon|burgundy|wine|charcoal|forest|dark|crimson|red|royal|purple|brown|graphite/;
-/** A product without a photo: on the partner's colour when the product's first colour is a dark one, else on cream. */
-const darkTile = (p: PartnerProduct) => {
-  const first = (p.optionGroups.find((g) => g.kind === 'Colors')?.values[0] ?? '').toLowerCase();
-  const rgb = rgbOf(first);
-  return rgb ? luminance(rgb) < 0.2 : DARK_COLORS.test(first);
-};
-
-/** A product's tile photo, or the partner's mark when it has none (the design's AFC tiles). */
-function ProductImage({ page, product, size }: { page: PartnerPageData; product: PartnerProduct; size: number }) {
-  return product.image ? (
-    <img src={product.image} alt={product.title} loading="lazy" />
-  ) : (
-    <span className={`${s.productBlank} ${darkTile(product) ? '' : s.productBlankLight}`}>
-      <span style={{ fontSize: size }}>{page.mono}</span>
-      <span>{product.category.toUpperCase()}</span>
-    </span>
-  );
-}
-
-const subOf = (p: PartnerProduct) => [p.collection, p.optionGroups.find((g) => g.kind === 'Colors')?.values[0]].filter(Boolean).join(' · ');
-const isFresh = (p: PartnerProduct, now: number) => Boolean(p.addedAt) && now - Date.parse(p.addedAt!) < 30 * 86_400_000;
-
-
-/**
- * A product as the experiences pages' card: the photo (NEW), its category, name, collection and colour, price and View
- * Item; a row of the list in the list view (the price on the left of the foot, View Item on the right).
- */
-function ProductCard({ page, product, fresh, onOpen, view = 'grid' }: { page: PartnerPageData; product: PartnerProduct; fresh: boolean; onOpen: () => void; view?: ResultsView }) {
-  const viewButton = (wide: boolean) => (
-    <button
-      type="button"
-      className={`${lc.cta} ${wide ? lc.ctaWide : ''}`}
-      aria-label={`View ${product.title}`}
-      onClick={(e) => {
-        e.stopPropagation();
-        onOpen();
-      }}
-    >
-      View Item
-    </button>
-  );
-  return (
-    <article className={[lc.card, view === 'list' && lc.list, lc.verified].filter(Boolean).join(' ')} onClick={onOpen}>
-      <div className={`${lc.media} ${s.productCardMedia}`}>
-        <ProductImage page={page} product={product} size={44} />
-        {fresh && <span className={s.productTag}>New</span>}
-      </div>
-      <div className={lc.body}>
-        {product.category && <span className={lc.provider}>{titleCase(product.category)}</span>}
-        <h3 className={lc.title}>{product.title}</h3>
-        {subOf(product) && <span className={s.mutedSmall}>{subOf(product)}</span>}
-        {view === 'list' ? (
-          <div className={lc.footer}>
-            <span className={lc.bigPrice}>{dollars(product.price)}</span>
-            {viewButton(false)}
-          </div>
-        ) : (
-          <>
-            <span className={lc.bigPrice}>{dollars(product.price)}</span>
-            <div className={lc.facilityFooter}>{viewButton(true)}</div>
-          </>
-        )}
-      </div>
-    </article>
-  );
-}
-
-function Shop({ page, products, onOpen }: { page: PartnerPageData; products: PartnerProduct[]; onOpen: (p: PartnerProduct) => void }) {
-  const [cat, setCat] = useState('');
-  const [sort, setSort] = useState<Sort>('featured');
-  const [view, setView] = useState<ResultsView>('grid');
-  const [chip, setChip] = useState<string | null>(null);
-  const [now] = useState(() => Date.now());
-  const cats = [...new Set(products.map((p) => p.category).filter(Boolean))];
-  const shown = products
-    .filter((p) => !cat || p.category === cat)
-    .sort((a, b) =>
-      sort === 'price-asc' ? a.price - b.price : sort === 'price-desc' ? b.price - a.price : sort === 'newest' ? (b.addedAt ?? '').localeCompare(a.addedAt ?? '') : 0,
-    );
-  const cover = page.hero || products.find((p) => p.image)?.image;
-  return (
-    <div className={s.stack}>
-      <div className={s.storeBanner}>
-        {cover && <img src={cover} alt="" />}
-        <span className={s.storeBannerShade} aria-hidden />
-        <div className={s.storeBannerText}>
-          <strong>{page.store.title || `Shop ${page.name}`}</strong>
-          <span>{page.store.sub || `Gear and keepsakes from ${page.name}. Every order supports ${page.short}.`}</span>
-        </div>
-      </div>
-      <div className={s.shopTools}>
-        <ChoiceChip
-          id="cat"
-          name="All Categories"
-          icon={<LuShapes />}
-          options={cats.map((c) => ({ value: c, label: c, count: products.filter((p) => p.category === c).length }))}
-          value={cat}
-          open={chip}
-          onOpen={setChip}
-          count={(c) => products.filter((p) => !c || p.category === c).length}
-          onChange={setCat}
-        />
-        {/* The sort and the grid / list switch together on the right (as the shop's bar). */}
-        <span className={s.shopToolsEnd}>
-          <PillSelect label="Sort" icon={<LuArrowUpDown />} value={sort} options={SORTS.map(([value, label]) => ({ value, label }))} onChange={setSort} />
-          <ResultsToggle value={view} onChange={setView} />
-        </span>
-      </div>
-      <div key={view} className={view === 'list' ? t.listingList : t.listingGrid}>
-        {shown.map((p) => (
-          <div key={p.id} className={t.listingItem}>
-            <ProductCard page={page} product={p} fresh={isFresh(p, now)} onOpen={() => onOpen(p)} view={view} />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 /** A product in the Shop tab, as the shop's product page: its photos and buy column, then more from the store. */
 function ProductPage({
   page,
@@ -1402,7 +1005,7 @@ function ProductPage({
       {more.length > 0 && (
         <div className={s.stack} style={{ gap: 18, marginTop: 28 }}>
           <h2 className={s.cardTitle}>More from {page.short}</h2>
-          <div className={t.listingGrid}>
+          <div className={`${t.listingGrid} ${grid.twoUp}`}>
             {more.map((p) => (
               <div key={p.id} className={t.listingItem}>
                 <ProductCard page={page} product={p} fresh={isFresh(p, now)} onOpen={() => onOpen(p)} />
@@ -1514,11 +1117,13 @@ function News({ posts, onOpen }: { posts: Post[]; onOpen: (p: Post) => void }) {
                 </button>
               ))}
             </div>
-            <div className={`${s.listTools} ${s.listToolsRow}`}>
-              <SearchPill label="Search updates and news" placeholder="Search updates" value={q} onChange={setQ} />
-              <PillSelect label="Sort" icon={<LuArrowUpDown />} value={sort} options={NEWEST_FIRST.slice(0, 2)} onChange={setSort} />
-              <ResultsToggle value={view} onChange={setView} />
-            </div>
+            <PartnerListBar
+              search={{ label: 'Search updates and news', placeholder: 'Search updates', value: q, onChange: setQ }}
+              chips={[]}
+              sort={{ value: sort, options: NEWEST_FIRST.slice(0, 2), onChange: setSort }}
+              view={view}
+              onView={setView}
+            />
           </div>
           {shown.length ? (
             // As the article listings: the cards in a grid, or the list's rows.

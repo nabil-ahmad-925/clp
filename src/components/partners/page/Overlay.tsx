@@ -38,11 +38,16 @@ export function Overlay({
     };
   }, [onClose]);
   return createPortal(
-    <div className={`${s.overlay} ${dark ? s.overlayDark : ''}`} style={palette} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    // A dialog rises from the bottom on phones (as the filters' sheet), so its width is a variable a phone can drop.
+    <div
+      className={[s.overlay, dark && s.overlayDark, !bare && s.overlaySheet].filter(Boolean).join(' ')}
+      style={palette}
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+    >
       {bare ? (
         children
       ) : (
-        <div className={s.dialog} role="dialog" aria-modal="true" aria-label={label} style={{ maxWidth: width }}>
+        <div className={s.dialog} role="dialog" aria-modal="true" aria-label={label} style={{ '--dialog-w': `${width}px` } as CSSProperties}>
           {children}
         </div>
       )}
