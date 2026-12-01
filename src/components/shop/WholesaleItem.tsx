@@ -38,7 +38,7 @@ import WsQuantities from './WsQuantities';
 import WsRelated from './WsRelated';
 import { availFor } from '@/content/wsStock';
 import { aboutWords, isoDay, planOf, zipOf } from '@/content/wsArrival';
-import { availDot, availWord, sourceLine } from '@/content/wsCardWords';
+import { availDot, availWord } from '@/content/wsCardWords';
 import AddYourLogo from './item/AddYourLogo';
 import { placementsOf } from './item/placements';
 import OrderedBefore from './item/OrderedBefore';
@@ -215,8 +215,6 @@ export default function WholesaleItem({
   const zip = (savedAddress ?? delivery.draft).postalCode || zipOf(shipTo);
   const about = aboutWords(planOf({ ...item, measure: bld.measureDays }, zip));
   const counts = [palette.length > 1 ? `${palette.length} colors` : '', item.sizes.length > 1 ? `${item.sizes.length} sizes` : ''].filter(Boolean).join(' · ');
-  // The cards' source line, as the design's kicker ("NIKE · NAME BRAND", "DISTRIBUTOR PARTNER · IN STOCK" only while it is).
-  const tagLine = sourceLine(item).toUpperCase();
   // Sell to members (partners, on items with a program): the retail price they set (never under the lowest) and their share.
   const canSell = partner && item.programs.length > 0;
   const sell = canSell && mode === 'sell';
@@ -405,7 +403,6 @@ export default function WholesaleItem({
 
           <div className={w.itemRight}>
             <div className={w.itemHead}>
-              <span className={w.kicker}>{tagLine}</span>
               <h1 className={w.itemName}>{item.name}</h1>
               <span className={w.stock}>
                 <span style={{ background: availDot(item) }} />

@@ -1,17 +1,10 @@
 import { SRC, type WsItem, type WsSource } from './wholesale';
 
 /**
- * How the Wholesale cards and Quick Look say an item (the Nov 24 design): who it comes from, whether it's in stock, when
- * it ships, and the one "All Sources" filter (where it comes from, or how it's stocked). Only what the catalog knows.
- * Pure.
+ * How the Wholesale cards and Quick Look say an item (the Nov 24 design): whether it's in stock, when it ships, and
+ * the one "All Sources" filter (where it comes from, or how it's stocked). Only what the catalog knows. Pure.
  */
 
-/** "Nike · name brand", "CLP Direct · made to your specs", "Distributor partner · in stock". */
-export function sourceLine(i: WsItem) {
-  if (i.src === 'brand') return `${i.brand || 'Name brand'} · name brand`;
-  if (i.src === 'direct') return 'CLP Direct · made to your specs';
-  return i.stock === 'in' && !i.back ? 'Distributor partner · in stock' : 'Distributor partner';
-}
 /** In stock, made to order or back-ordered. */
 export const availWord = (i: WsItem) => (i.back ? 'Back-ordered' : i.stock === 'in' ? 'In stock' : 'Made to order');
 /** Its dot's colour beside those words. */

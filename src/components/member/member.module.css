@@ -1,0 +1,256 @@
+/* My Account (the Partner Dashboard design's member pages): a dark menu beside the page, under the site header. */
+.shell {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: calc(var(--header-height) + 24px) 24px 64px;
+  background: #f6f4ef;
+  color: #121212;
+  font-family: var(--font-body);
+}
+
+.frame {
+  display: grid;
+  grid-template-columns: 256px minmax(0, 1fr);
+  gap: 32px;
+  max-width: 1320px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+.main {
+  min-width: 0;
+}
+
+/* The menu */
+.side {
+  position: sticky;
+  top: calc(var(--header-height) + 16px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 12px;
+  border-radius: 16px;
+  background: #111;
+  color: #e9e5dc;
+}
+
+.who {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid #2a2a2a;
+  border-radius: 12px;
+  background: #171717;
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #f1e4cc;
+  color: #7a5a22;
+  font: 800 13px var(--font-heading);
+}
+
+.whoText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: #a8a398;
+}
+
+.whoText b {
+  overflow: hidden;
+  color: #fff;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.groupHead {
+  padding: 0 10px 6px;
+  color: #8a857b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.navItem {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 9px 10px;
+  border-radius: 9px;
+  color: #e9e5dc;
+  font-size: 14.5px;
+  text-decoration: none;
+}
+
+.navItem:hover {
+  background: #1d1d1d;
+}
+
+.navOn,
+.navOn:hover {
+  background: #2a2418;
+  color: #dfbe75;
+}
+
+.navItem:focus-visible,
+.signOut:focus-visible {
+  outline: 2px solid #dfbe75;
+  outline-offset: 1px;
+}
+
+.signOut {
+  height: 40px;
+  border: 1px solid #333;
+  border-radius: 10px;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* Signed out */
+.gate {
+  max-width: 420px;
+  margin: 40px auto;
+  padding: 32px 28px;
+  border: 1px solid #e6e1d7;
+  border-radius: 14px;
+  background: #fff;
+  text-align: center;
+}
+
+.gate h1 {
+  margin: 0 0 8px;
+  font: 800 26px var(--font-heading);
+}
+
+.gate p {
+  margin: 0 0 20px;
+  color: #5c5850;
+}
+
+/* Buttons */
+.primary,
+.secondary,
+.small {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primary {
+  height: 42px;
+  padding: 0 18px;
+  border: 1px solid #111;
+  background: #111;
+  color: #fff;
+  font-size: 14.5px;
+}
+
+.secondary {
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid #ddd7cb;
+  background: #fff;
+  color: #121212;
+  font-size: 14px;
+}
+
+.small {
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid #ddd7cb;
+  border-radius: 8px;
+  background: #fff;
+  color: #121212;
+  font-size: 13px;
+}
+
+.primary:disabled,
+.secondary:disabled,
+.small:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.primary:focus-visible,
+.secondary:focus-visible,
+.small:focus-visible {
+  outline: 2px solid #dfbe75;
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .shell {
+    padding: calc(var(--header-height) + 12px) 12px 48px;
+  }
+
+  .frame {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .side {
+    position: static;
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .who {
+    padding: 8px;
+  }
+
+  .nav {
+    flex-direction: row;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .group {
+    flex-direction: row;
+  }
+
+  .groupHead {
+    display: none;
+  }
+
+  .navItem {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .signOut {
+    display: none;
+  }
+}

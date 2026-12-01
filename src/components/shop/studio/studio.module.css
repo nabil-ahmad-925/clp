@@ -5,7 +5,7 @@
 .root .d2tb .t b{font-size:17px}
 .root .d2seg{display:inline-flex;padding:3px;border-radius:10px;background:#F2F1ED;margin:0 auto}
 .root .d2seg button{height:36px;padding:0 16px;border-radius:8px;border:0;background:transparent;font-weight:700;font-size:14px;color:#444;cursor:pointer}
-.root .d2seg button.on{background:#fff;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.root .d2seg button.on{background:var(--gold,#dfbe75);color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .root .d2ib{width:40px;height:40px;border-radius:9px;border:1px solid #E5E3DD;background:#fff;cursor:pointer;font-size:16px;color:#111}
 .root .d2ib[disabled]{opacity:.35;cursor:default}
 .root .d2bt2{height:42px;padding:0 16px;border-radius:9px;border:1px solid #DDDAD3;background:#fff;font-weight:700;font-size:14px;cursor:pointer;color:#111}
@@ -20,7 +20,7 @@
 .root .d2tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .root .d2tiles button{position:relative;aspect-ratio:1/1;border-radius:10px;border:1px solid #E5E3DD;background:#FAFAF8;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:6px}
 .root .d2tiles button:hover{border-color:#111}
-.root .d2tiles .d2lk{position:absolute;left:4px;bottom:4px;font-size:9.5px;font-weight:800;background:#111;color:#DCBD7D;border-radius:3px;padding:1px 4px;letter-spacing:.5px}
+.root .d2tiles .d2lk{position:absolute;left:4px;bottom:4px;font-size:7px;font-weight:800;line-height:1.35;background:#111;color:#DCBD7D;border-radius:3px;padding:1px 3px;letter-spacing:.3px}
 .root .d2addt{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:10px;border:1px solid #E5E3DD;background:#fff;cursor:pointer;margin-bottom:8px}
 .root .d2addt:hover{border-color:#111}
 .root .d2drop{border:1.5px dashed #CFCBC2;border-radius:12px;padding:22px;text-align:center;font-size:14px;color:#555;cursor:pointer;display:block}

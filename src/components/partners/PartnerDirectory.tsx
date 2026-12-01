@@ -4,8 +4,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
-import { LuArrowUpDown, LuBadgeCheck, LuMapPin, LuSearch, LuShapes, LuStar, LuVolleyball } from 'react-icons/lu';
+import { LuArrowUpDown, LuMapPin, LuSearch, LuShapes, LuStar, LuVolleyball } from 'react-icons/lu';
 import { NO_SEARCH, fold, useSharedSearch, type Search } from '@/components/sections/DirectorySearch';
+import { ProviderBadge } from '@/components/sections/ProviderBadge';
 import FilterChip from '@/components/ui/FilterChip';
 import { AppliedPill } from '@/components/ui/FilterPopover';
 import MobileFilters from '@/components/ui/MobileFilters';
@@ -343,9 +344,8 @@ export function PartnerCard({
             <span className={c.mono}>{p.mono}</span>
           )}
         </span>
-        <span className={c.badge}>
-          <LuBadgeCheck aria-hidden /> CLP Partner
-        </span>
+        {/* The CLP Partner tag, as on the listing cards (its name on hover). */}
+        <ProviderBadge provider="partner" inLink className={c.partnerTag} />
         {featured && <span className={c.featuredTag}>Featured</span>}
         {tag}
         <span className={c.logo} style={{ background: color }}>

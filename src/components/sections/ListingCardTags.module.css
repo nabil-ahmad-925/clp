@@ -1,36 +1,97 @@
-/* The labels on a listing card's photo (ListingCard): the provider's on the top left, the card's tags on the top right. */
+/* The labels on a listing card's photo (ListingCard): the provider's tag on the top left, the card's tags on the top right. */
 
-.badge {
+/* The provider's tag: its shield in a white circle. */
+.tag {
   position: absolute;
-  top: 14px;
-  left: 14px;
-  z-index: 1;
-  display: inline-flex;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  max-width: calc(100% - 28px);
-  padding: 6px 10px;
-  border-radius: 4px;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: 1.5px;
-  white-space: nowrap;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
 }
 
-.badgePartner {
-  background: #dcbd7d;
-  color: #000;
+/* The shield's weight sits high (wide top, pointed foot), so its box centred looks high in the circle. Moved down by
+   the gap between its box's middle and its shape's centre (about 1.9 of its 22.4 units), it looks centred. */
+.tag svg {
+  transform: translateY(8%);
 }
 
-.badgeSponsored {
-  background: #111;
+.tag:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Its name and a few words, under the shield on hover, focus or a tap. Short enough to stay inside the photo. */
+.tip {
+  position: absolute;
+  top: 58px;
+  left: 8px;
+  z-index: 3;
+  display: grid;
+  gap: 1px;
+  max-width: calc(100% - 16px);
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: #121212;
   color: var(--white);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-3px);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease,
+    visibility 0.15s;
+  pointer-events: none;
 }
 
-.badgeCommunity {
-  background: rgba(255, 255, 255, 0.92);
-  color: #111;
+.tip::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 18px;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: #121212;
+  transform: rotate(45deg);
+}
+
+.tip strong {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.tip span {
+  overflow: hidden;
+  color: #cfccc4;
+  text-overflow: ellipsis;
+}
+
+.tag:hover + .tip,
+.tag:focus-visible + .tip,
+.tag[aria-expanded='true'] + .tip {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tip {
+    transition: none;
+  }
 }
 
 /* The tags on the top right of the photo: its own ("Special event") and its age rule ("21+"). */
@@ -60,25 +121,36 @@
 }
 
 /*
- * A narrow card (two to a row on a phone, see ListingCardGrid): smaller labels, and the tags move to the photo's
+ * A narrow card (two to a row on a phone, see ListingCardGrid): a smaller shield, and the tags move to the photo's
  * foot so the two never overlap (above the sold-out bar when it shows).
  */
 @container listing-card (max-width: 260px) {
-  .badge {
+  .tag {
     top: 8px;
     left: 8px;
-    gap: 4px;
-    max-width: calc(100% - 16px);
-    padding: 4px 6px;
-    overflow: hidden;
-    font-size: 9.5px;
-    letter-spacing: 0.8px;
+    width: 28px;
+    height: 28px;
   }
 
-  .badge svg {
-    width: 10px;
-    height: 10px;
-    flex: none;
+  .tag svg {
+    width: 16px;
+    height: 17.92px;
+  }
+
+  .tip {
+    top: 44px;
+    left: 6px;
+    max-width: calc(100% - 12px);
+    padding: 6px 9px;
+    font-size: 11px;
+  }
+
+  .tip strong {
+    font-size: 12px;
+  }
+
+  .tip::before {
+    left: 13px;
   }
 
   .corner {
@@ -97,18 +169,5 @@
     padding: 4px 6px;
     font-size: 9.5px;
     letter-spacing: 0.05em;
-  }
-}
-
-/* The narrowest cards (a 320px phone): "COMPETE LIKE PROS" fits without its check. */
-@container listing-card (max-width: 170px) {
-  .badge {
-    padding: 4px 5px;
-    font-size: 8.5px;
-    letter-spacing: 0.3px;
-  }
-
-  .badge svg {
-    display: none;
   }
 }

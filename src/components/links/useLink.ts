@@ -11,8 +11,8 @@ export function useLink(page: string, link: string) {
   const [error, setError] = useState<LoadError | null>(null);
 
   const load = useCallback(
-    (k: string) =>
-      getLink(page, link, k).then(
+    (k: string, seen = false) =>
+      getLink(page, link, k, seen).then(
         (l) => (setData(l), setKey(k), setError(null)),
         (err) => setError(loadErrorOf(err, 'Could not load this link.')),
       ),
@@ -26,7 +26,7 @@ export function useLink(page: string, link: string) {
   const unlock = async (secret: { password?: string; email?: string }) => {
     const k = await unlockLink(page, link, secret);
     saveKey(page, link, k);
-    await load(k);
+    await load(k, true);
   };
   return { data, key, error, unlock };
 }

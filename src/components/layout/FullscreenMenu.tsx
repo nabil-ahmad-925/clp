@@ -54,7 +54,7 @@ export default function FullscreenMenu({ open, onClose }: Props) {
     setSubview(null);
   };
 
-  const account = { item: { label: signedIn ? 'MY ACCOUNT' : 'SIGN IN', href: '/sign-in/' } };
+  const account = { item: { label: signedIn ? 'MY ACCOUNT' : 'SIGN IN', href: signedIn ? '/account/' : '/sign-in/' } };
   const items: { item: NavItem; back?: boolean }[] =
     subview === null
       ? mainNav.flatMap((item) => (item.icon === 'cart' ? [account, { item }] : [{ item }]))

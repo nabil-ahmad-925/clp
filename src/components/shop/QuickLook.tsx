@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { availDot, availWord, sizeRange, sourceLine } from '@/content/wsCardWords';
+import { availDot, availWord, sizeRange } from '@/content/wsCardWords';
 import { aboutWords, planOf } from '@/content/wsArrival';
 import { breaksOf, colorFor, money, type WsItem } from '@/content/wholesale';
 import { colorName } from '@/content/wsColors';
-import { LOCN, SHAPES } from '@/content/wsDrawing';
+import { LOCN, SHAPES, photoSpot } from '@/content/wsDrawing';
 import { hiddenPriceWords, priceHidden } from '@/content/wsItemFields';
 import { useAddStarters, usePartnerSignedIn } from './bag/useAddStarters';
 import { useSaveTo } from './favorites/useSaveTo';
@@ -67,7 +67,8 @@ export default function QuickLook({ item, href, ws, place = '', onClose }: { ite
         <button ref={close} type="button" className={q.close} aria-label="Close" onClick={onClose}>×</button>
         <div className={q.media}>
           <div className={q.stage}>
-            <WsMock item={item} loc={view} asset={asset} color={color} show={mocked} design={size} className={q.mock} label={`${item.name}, ${LOCN[view] ?? view}`} />
+            {/* A photo fills the stage (as the cards'), a drawing keeps its margin. */}
+            <WsMock item={item} loc={view} asset={asset} color={color} show={mocked} design={size} className={photoSpot(item, view) ? q.mockPhoto : q.mock} label={`${item.name}, ${LOCN[view] ?? view}`} cover />
             <span className={q.caption}>{[LOCN[view] ?? view, mocked && asset ? asset.name : ''].filter(Boolean).join(' · ')}</span>
           </div>
           {views.length > 1 && (
@@ -82,7 +83,6 @@ export default function QuickLook({ item, href, ws, place = '', onClose }: { ite
           )}
         </div>
         <div className={q.info}>
-          <span className={q.kicker}>{sourceLine(item)}</span>
           <h2 className={q.name}>{item.name}</h2>
           {counts && <p className={q.counts}>{counts}.</p>}
           <span className={q.stock}><i style={{ background: dot }} />{stock}</span>

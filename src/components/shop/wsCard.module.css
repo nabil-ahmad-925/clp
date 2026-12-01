@@ -101,11 +101,6 @@
   padding: 18px 20px 20px;
 }
 
-.kicker {
-  color: #555;
-  font-size: 14px;
-}
-
 .name {
   color: #111;
   font-family: var(--font-montserrat), Montserrat, sans-serif;
@@ -262,7 +257,6 @@
     padding: 12px 12px 12px;
   }
 
-  .kicker,
   .when {
     font-size: 12px;
   }

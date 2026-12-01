@@ -320,11 +320,6 @@
   white-space: nowrap;
 }
 
-.badgeBrand {
-  background: var(--button);
-  color: var(--button-text);
-}
-
 .badgeVerified {
   background: #e4f1e8;
   color: #1e5b33;
@@ -1805,6 +1800,36 @@ article:hover .productCardMedia > img {
   line-height: 1.7;
 }
 
+/* The CLP Partner tag (ProviderBadge) over the logo's top left, in the partner's colour: a box the logo's size and place, so the tag sits
+   inside its frame and its tooltip opens under it, unclipped. Only the tag takes clicks. */
+.logoTag {
+  position: absolute;
+  top: -74px;
+  left: 48px;
+  z-index: 2;
+  width: 148px;
+  height: 148px;
+  pointer-events: none;
+  /* The shield in the partner's colour (its buttons'), its light half a paler shade, the check in its button text. */
+  --shield-dark: var(--button);
+  --shield-light: color-mix(in srgb, var(--button) 62%, #fff);
+  --shield-mark: var(--button-text);
+}
+
+.logoTag > button {
+  top: 14px;
+  left: 14px;
+  pointer-events: auto;
+}
+
+/* As wide as its words: the smaller logos' boxes are narrower than the tooltip. */
+.logoTag > [role='tooltip'] {
+  top: 60px;
+  left: 10px;
+  width: max-content;
+  max-width: none;
+}
+
 /* CLP Verified: the seal on the logo's lower right corner. */
 .verifiedMark {
   position: absolute;
@@ -2185,6 +2210,30 @@ article:hover .productCardMedia > img {
     height: 28px;
   }
 
+  .logoTag {
+    top: -56px;
+    left: 24px;
+    width: 112px;
+    height: 112px;
+  }
+
+  .logoTag > button {
+    top: 10px;
+    left: 10px;
+    width: 30px;
+    height: 30px;
+  }
+
+  .logoTag > button svg {
+    width: 17px;
+    height: 19.04px;
+  }
+
+  .logoTag > [role='tooltip'] {
+    top: 50px;
+    left: 4px;
+  }
+
   /* As on desktop: the badges and name beside the logo, then what they do, the counts and the buttons the full width
      under it (the text's parts placed on the strip's grid). */
   .identityInner {
@@ -2315,6 +2364,36 @@ article:hover .productCardMedia > img {
     border-width: 4px;
     border-radius: 16px;
     font-size: 24px;
+  }
+
+  /* The tag on the smaller logo's top left, smaller too. */
+  .logoTag {
+    top: -42px;
+    width: 84px;
+    height: 84px;
+  }
+
+  .logoTag > button {
+    top: 7px;
+    left: 7px;
+    width: 24px;
+    height: 24px;
+  }
+
+  .logoTag > button svg {
+    width: 14px;
+    height: 15.68px;
+  }
+
+  .logoTag > [role='tooltip'] {
+    top: 40px;
+    left: 0;
+    padding: 6px 9px;
+    font-size: 11px;
+  }
+
+  .logoTag > [role='tooltip']::before {
+    left: 12px;
   }
 
   /* The seal on the smaller logo's lower right corner. */

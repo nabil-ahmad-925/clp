@@ -1,0 +1,23 @@
+/* Saved Partners: a partner's initials tile (the design's crest) beside its name. */
+.crest {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #1f1f1f, #3a3a3a);
+  color: #fff;
+  font: 800 13px var(--font-heading);
+}
+
+.name {
+  color: #121212;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.name:hover {
+  text-decoration: underline;
+}

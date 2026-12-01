@@ -14,7 +14,7 @@ const Check = () => (
   </svg>
 );
 
-/** Signed in: who, what kind of account, where to go (back to `next`, the shop, a partner's tools), Sign Out. */
+/** Signed in: who, what kind of account, where to go (back to `next`, else My Account; the shop, a partner's tools), Sign Out. */
 export default function AccountView({ user, next }: { user: PartnerUser; next: string }) {
   const partner = isStudioUser(user);
   return (
@@ -34,9 +34,13 @@ export default function AccountView({ user, next }: { user: PartnerUser; next: s
             </span>
           </div>
           <div className={auth.footer}>
-            {next && (
+            {next ? (
               <Link href={next} className={auth.primary}>
                 Continue
+              </Link>
+            ) : (
+              <Link href="/account/" className={auth.primary}>
+                My Account
               </Link>
             )}
             {partner ? (

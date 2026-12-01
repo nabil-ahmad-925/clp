@@ -10,7 +10,7 @@ import { CardPrice } from './WsPrice';
 import { useWsDisplay } from './wsDisplayStore';
 import { CONDITION_WORDS } from '@/content/wsItemFields';
 import { photoSpot } from '@/content/wsDrawing';
-import { availWord, sourceLine } from '@/content/wsCardWords';
+import { availWord } from '@/content/wsCardWords';
 import { arrivalLine } from '@/content/wsArrival';
 import { useSaveTo } from './favorites/useSaveTo';
 import QuickLook from './QuickLook';
@@ -109,7 +109,6 @@ export default function WholesaleCard({ item, href, ws, list = false, place = ''
           )}
         </span>
         <span className={c.body}>
-          <span className={c.kicker}>{sourceLine(item)}</span>
           <strong className={c.name}>{item.name}</strong>
           {facts && <span className={c.facts}>{facts}</span>}
           {d.stock && when && <span className={c.when}>{when}</span>}

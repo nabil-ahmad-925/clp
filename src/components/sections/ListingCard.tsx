@@ -9,7 +9,8 @@ import { opportunityTag } from '@/content/volunteer';
 import type { DirectoryItem } from '@/content/types';
 import type { RowFacts } from './DirectoryRow';
 import ListingClaim from './ListingClaim';
-import { CornerTags, ProviderBadge } from './ListingCardTags';
+import { CornerTags } from './ListingCardTags';
+import { ProviderBadge } from './ProviderBadge';
 import styles from './ListingCard.module.css';
 
 type Props = {

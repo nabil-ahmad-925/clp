@@ -3729,8 +3729,9 @@
 }
 
 .modes button[aria-pressed='true'] {
-  background: #fff;
+  background: var(--gold);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  color: #fff;
 }
 
 .modes strong {
@@ -3740,6 +3741,10 @@
 .modes span {
   color: #666;
   font-size: 12px;
+}
+
+.modes button[aria-pressed='true'] span {
+  color: rgba(255, 255, 255, 0.92);
 }
 
 /* Sell to members: what members pay and what the partner earns, in place of the price breaks. */

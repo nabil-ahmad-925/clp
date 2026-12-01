@@ -91,21 +91,9 @@
   font-weight: 900;
 }
 
-.badge {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border-radius: 4px;
-  background: var(--gold);
-  color: #111;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+/* The CLP Partner tag (ProviderBadge, the listing cards' shield) on the photo's top left: placed and sized there. */
+.media > .partnerTag {
+  cursor: inherit;
 }
 
 /* The logo on the photo's bottom edge (as the experiences' partner cards); inside the photo on a row. */
@@ -336,7 +324,6 @@
 }
 
 @container partner-card (max-width: 260px) {
-  .badge,
   .featuredTag {
     top: 8px;
     padding: 4px 6px;
@@ -344,9 +331,25 @@
     letter-spacing: 0.05em;
   }
 
-  .badge {
+  /* A smaller shield, as on the narrow listing cards, its tooltip kept inside the photo. */
+  .media > .partnerTag {
+    top: 8px;
     left: 8px;
-    gap: 3px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .media > .partnerTag svg {
+    width: 16px;
+    height: 17.92px;
+  }
+
+  .media > .partnerTag + [role='tooltip'] {
+    top: 44px;
+    left: 6px;
+    max-width: calc(100% - 12px);
+    padding: 6px 9px;
+    font-size: 11px;
   }
 
   .featuredTag {

@@ -5,18 +5,19 @@ import SubscribeButton from '../subscribe/SubscribeButton';
 import IdentityFacts from './IdentityFacts';
 import LogoImage from './LogoImage';
 import PartnerTags from './PartnerTags';
+import { ProviderBadge } from '../../sections/ProviderBadge';
 
-/** The CLP Verified seal (Instagram's shape, CLP's gold). */
+/** The seal for CLP Verified and featured partners (Instagram's shape, in the partner's button colour, as its CLP Partner tag). */
 const VerifiedSeal = () => (
   <svg viewBox="-1.5 -1.5 27 27" width="100%" height="100%" aria-hidden>
     <path
-      fill="#DCBD7D"
+      fill="var(--button, #dcbd7d)"
       stroke="#fff"
       strokeWidth="1.6"
       strokeLinejoin="round"
       d="M9.36 2.15 Q12 0 14.64 2.15 Q18 1.61 19.21 4.79 Q22.39 6 21.85 9.36 Q24 12 21.85 14.64 Q22.39 18 19.21 19.21 Q18 22.39 14.64 21.85 Q12 24 9.36 21.85 Q6 22.39 4.79 19.21 Q1.61 18 2.15 14.64 Q0 12 2.15 9.36 Q1.61 6 4.79 4.79 Q6 1.61 9.36 2.15Z"
     />
-    <path d="M7.4 12.3l3.1 3.1 6.1-6.3" fill="none" stroke="#111" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M7.4 12.3l3.1 3.1 6.1-6.3" fill="none" stroke="var(--button-text, #fff)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
@@ -36,31 +37,41 @@ type Props = {
 };
 
 /**
- * The partner on the white strip under the photo: the logo (CLP Verified's seal on it), the badges and name beside it,
+ * The partner on the white strip under the photo: the logo (its CLP Partner tag, and the seal when CLP Verified), the badges and name beside it,
  * what they do, where and their counts, then Book a Session, Contact, Subscribe and Donate. Phones show the facts as
  * IdentityFacts.
  */
 export default function PartnerIdentity({ page, typeLabel, subscribers, rated, onReviews, onBook, onContact, onSubscribe }: Props) {
+  // Featured's seal is off for now (CLP's ask): the seal shows for CLP Verified only. To bring it back, restore these
+  // and `|| featured` below.
   // Featured as the admin's Partners list counts it: CLP's Feature star, or featured on one of its listings.
-  const featured = Boolean(page.homeFeatured) || (page.featured?.length ?? 0) > 0;
+  // const featured = Boolean(page.homeFeatured) || (page.featured?.length ?? 0) > 0;
+  // const sealLabel = page.verified ? 'CLP Verified' : 'Featured on CLP';
+  const sealLabel = 'CLP Verified';
   return (
     <section className={s.identity} data-header-tone="dark">
       <div className={`${s.wrap} ${s.identityInner}`}>
         <span className={s.logo}>
           <LogoImage page={page} alt={`${page.name} logo`} />
         </span>
-        {/* CLP Verified: the seal on the logo's corner (as Instagram's), outside its rounded clip. Only once CLP approves. */}
-        {page.verified && (
-          <span className={s.verifiedMark} role="img" aria-label="CLP Verified" title="CLP Verified">
+        {/* The CLP Partner tag on the logo's top left, as on the listing cards but in the partner's colour (outside its
+            clip, so its tooltip shows). */}
+        <span className={s.logoTag}>
+          <ProviderBadge provider="partner" />
+        </span>
+        {/* The seal on the logo's corner (as Instagram's), outside its rounded clip: CLP Verified (featured's is off). */}
+        {page.verified /* || featured */ && (
+          <span className={s.verifiedMark} role="img" aria-label={sealLabel} title={sealLabel}>
             <VerifiedSeal />
           </span>
         )}
         <div className={s.identityText}>
-          <div className={s.badges}>
-            <span className={`${s.badge} ${s.badgeBrand}`}>CLP PARTNER</span>
-            {page.verified && <span className={`${s.badge} ${s.badgeVerified}`}>✓ CLP VERIFIED</span>}
-            {featured && <span className={s.badge}>★ Featured on CLP</span>}
-          </div>
+          {/* No CLP PARTNER chip: the tag on the logo says it. */}
+          {page.verified && (
+            <div className={s.badges}>
+              <span className={`${s.badge} ${s.badgeVerified}`}>✓ CLP VERIFIED</span>
+            </div>
+          )}
           <h1 className={s.name}>{page.name}</h1>
           <div className={s.identityLine}>
             <span>{[typeLabel, page.area].filter(Boolean).join(' · ')}</span>

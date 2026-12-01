@@ -1,0 +1,25 @@
+/* Household & Guardians: Kids beside Guardians & Pickup (the design's two cards), each person with an initials tile. */
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.face {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #f1e4cc;
+  color: #7a5a22;
+  font: 800 12px var(--font-heading);
+}
+
+@media (max-width: 1000px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}

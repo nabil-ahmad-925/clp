@@ -28,7 +28,30 @@ export type PickLink = { name: string; fulfil: 'collecting' | 'production' | 'sh
 const enc = encodeURIComponent;
 const at = (page: string, link: string) => `/links/${enc(page)}/${enc(link)}`;
 
-export const getLink = (page: string, link: string, key = '') => read<{ link: PublicLink }>(`${at(page, link)}${key ? `?k=${enc(key)}` : ''}`).then((r) => r.link);
+/**
+ * This browser's random visitor id (no personal data), so the partner's Share Links count unique visitors. Storage
+ * blocked: '' (the open still counts, as a visit).
+ */
+const VISITOR_KEY = 'clp-link-visitor';
+const visitorId = () => {
+  try {
+    let id = localStorage.getItem(VISITOR_KEY) ?? '';
+    if (!/^[0-9a-f]{32}$/.test(id)) {
+      id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+      localStorage.setItem(VISITOR_KEY, id);
+    }
+    return id;
+  } catch {
+    return '';
+  }
+};
+
+/** `seen`: the same visit loading it again (after unlocking), so the partner's opens don't count it twice. */
+export const getLink = (page: string, link: string, key = '', seen = false) => {
+  const visitor = seen ? '' : visitorId();
+  const q = new URLSearchParams({ ...(key ? { k: key } : {}), ...(visitor ? { v: visitor } : {}), ...(seen ? { seen: '1' } : {}) }).toString();
+  return read<{ link: PublicLink }>(`${at(page, link)}${q ? `?${q}` : ''}`).then((r) => r.link);
+};
 export const unlockLink = (page: string, link: string, secret: { password?: string; email?: string }) =>
   call<{ key: string }>(`${at(page, link)}/unlock`, { method: 'POST', body: JSON.stringify(secret) }).then((r) => r.key);
 export const placePick = (page: string, link: string, input: PickInput) => call<{ pick: Pick; token: string }>(`${at(page, link)}/picks`, { method: 'POST', body: JSON.stringify(input) });
