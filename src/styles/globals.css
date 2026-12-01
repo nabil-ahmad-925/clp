@@ -59,6 +59,13 @@ body.menu-open {
   overflow: hidden;
 }
 
+/* At least a screen tall, so the footer never rises into view while a page is still loading (its first paint, or its
+   data loading in the browser). */
+#main {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
 h1,
 h2,
 h3,
