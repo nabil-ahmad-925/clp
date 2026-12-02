@@ -5,7 +5,8 @@ import LicenseCode from './LicenseCode';
 import { brandFonts } from '../brandFonts';
 import { AssetMark } from '../../WsMock';
 import { cx } from '../cx';
-import { addArt, addLicensed, setSel, type Ctx } from '../actions';
+import { addArt, addLicensed, addUpload, setSel, type Ctx } from '../actions';
+import { brandLogos, isKitLogo } from './brandLogos';
 import { fontOf } from '../engine/text';
 import type { Licensed } from '../engine/types';
 
@@ -42,14 +43,14 @@ export default function Brand({ c }: { c: Ctx }) {
   const kit = c.brand.kit;
   const fonts = brandFonts(kit.fonts).filter((n) => shown(c.data.library).fonts.some((f) => f.id === n));
   const sel = c.st.sel;
-  const logos = c.ws.assets.filter((a) => a.kind !== 'img' || a.status !== 'review');
+  const logos = brandLogos(kit.logos, c.ws.assets);
   return (
     <>
       <h4>Brand & licensed art</h4>
       <div className={cx('d2sub')}>Your brand kit{c.brand.partner && c.brand.name ? ` · ${c.brand.name}` : ''}</div>
       <div className={cx('d2tiles')}>
         {logos.map((a) => (
-          <button key={a.id} type="button" title={`Add ${a.name}`} aria-label={`Add ${a.name}`} onClick={() => addArt(c, a.id)}>
+          <button key={a.id} type="button" title={`Add ${a.name}`} aria-label={`Add ${a.name}`} onClick={() => (isKitLogo(a) ? void addUpload(c, a) : addArt(c, a.id))}>
             <AssetMark a={a} size={52} />
           </button>
         ))}
