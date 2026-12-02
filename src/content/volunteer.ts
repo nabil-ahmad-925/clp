@@ -26,8 +26,3 @@ export const opportunityTag = (tags: string[]) => {
   const found = tags.find((t) => t in OPPORTUNITIES);
   return found ? { label: OPPORTUNITIES[found][0], open: OPPORTUNITIES[found][1] } : undefined;
 };
-
-/** The Experience filter values that are volunteering (not open play): My Account › Volunteering lists these. */
-export const VOLUNTEER_TAGS = Object.entries(OPPORTUNITIES)
-  .filter(([, [, open]]) => !open)
-  .map(([tag]) => tag);

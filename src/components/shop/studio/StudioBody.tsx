@@ -43,7 +43,7 @@ import { useToasts } from './useToasts';
  */
 const NO_ROSTER: RosterCheck = { iss: [], err: 0, warn: 0, caps: false, by: {}, tot: 0, dupN: 0 };
 export type Finish = { go: Go; doc: StudioDoc; c: Ctx; price: Price };
-export type BodyProps = { initial: Draft | null; /** A design carried over from another item: not a restored draft. */ carried?: boolean; item: WsItem; all: WsItem[]; data: StudioData; ws: Wholesale; brand: StudioBrand; save: StudioSave; start: { color: string; qty: number; tool?: Tool }; page: Ctx['page']; fillPage: Ctx['fillPage']; onFinish: (f: Finish) => void | Promise<void>; onClose: () => void; onSwitch: (it: WsItem) => void; onOpen: (itemId: string, key: string) => void };
+export type BodyProps = { initial: Draft | null; /** A design carried over from another item: not a restored draft. */ carried?: boolean; item: WsItem; all: WsItem[]; data: StudioData; ws: Wholesale; brand: StudioBrand; save: StudioSave; start: { color: string; qty: number; tool?: Tool }; page: Ctx['page']; fillPage: Ctx['fillPage']; onFinish: (f: Finish) => void | Promise<void>; onClose: () => void; onSwitch: (it: WsItem) => void; onOpen: (itemId: string, key: string) => void; /** The admin's preview (/design-preview/): nothing is kept, and the bar says so. */ preview?: boolean };
 
 export default function StudioBody(p: BodyProps) {
   const st = useStudioState(p.data, p.initial, p.start);
@@ -104,7 +104,7 @@ export default function StudioBody(p: BodyProps) {
   return (
     <>
       <div className={cx('d2tb')}>
-        <TopBar c={c} price={price} saved={p.save.saved} menu={menu} setMenu={setMenu} go={fin.go} busy={busy} help={() => setDlg('help')} save={() => setDlg('save')} share={share} close={p.onClose} />
+        <TopBar c={c} price={price} saved={p.save.saved} menu={menu} setMenu={setMenu} go={fin.go} busy={busy} help={() => setDlg('help')} save={() => setDlg('save')} share={share} close={p.onClose} preview={p.preview} />
       </div>
       <Rail c={c} />
       <aside className={cx('d2lp')}>

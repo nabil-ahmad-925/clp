@@ -30,7 +30,7 @@ function useTick(ms: number) {
   }, [ms]);
 }
 
-type Props = { c: Ctx; price: Price; saved: number; menu: boolean; setMenu: (o: boolean) => void; go: (p: Go) => void; busy: boolean; help: () => void; save: () => void; share: () => void; close: () => void };
+type Props = { c: Ctx; price: Price; saved: number; menu: boolean; setMenu: (o: boolean) => void; go: (p: Go) => void; busy: boolean; help: () => void; save: () => void; share: () => void; close: () => void; preview?: boolean };
 
 function Menu({ c, price, go, help, save, share, pick }: Props & { pick: (f: () => void) => () => void }) {
   const priced = c.partner && c.item.price > 0;
@@ -88,9 +88,9 @@ export default function TopBar(p: Props) {
           </button>
         ))}
       </span>
-      <span className={cx('d3saved', !saved && 'off')} title={c.partner ? 'Your design saves to My designs as you work' : 'Your design saves in this browser as you work'}>
+      <span className={cx('d3saved', (!saved || p.preview) && 'off')} title={p.preview ? 'A preview keeps nothing' : c.partner ? 'Your design saves to My designs as you work' : 'Your design saves in this browser as you work'}>
         <i />
-        <span>{saved ? `Saved · ${ago(saved)}` : 'Autosave on'}</span>
+        <span>{p.preview ? 'Preview · not saved' : saved ? `Saved · ${ago(saved)}` : 'Autosave on'}</span>
       </span>
       <button type="button" className={cx('d2bt2 d3shb')} onClick={share}>
         <Icon k="share" />
@@ -108,7 +108,7 @@ export default function TopBar(p: Props) {
         </button>
         {menu && <Menu {...p} pick={pick} />}
       </span>
-      <button type="button" className={cx('d2ib d3x')} onClick={close} aria-label="Close · your draft is kept" title="Close · your draft is kept">
+      <button type="button" className={cx('d2ib d3x')} onClick={close} aria-label={p.preview ? 'Close preview' : 'Close · your draft is kept'} title={p.preview ? 'Close preview' : 'Close · your draft is kept'}>
         <Icon k="x" s={18} />
       </button>
     </>

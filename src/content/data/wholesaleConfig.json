@@ -551,6 +551,10 @@
       "label": "Every hour"
     },
     {
+      "id": "six",
+      "label": "Every 6 hours"
+    },
+    {
       "id": "daily",
       "label": "Daily"
     },
