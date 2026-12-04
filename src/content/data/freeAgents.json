@@ -1,0 +1,13 @@
+{
+  "_about": "Free Agent Program (T475): who can join, what they're open to, the agreement terms and CLP's fees. Every fee is a placeholder until the client, lawyer and CPA confirm (Settings › Fees, T479, will edit them). Shared by the API, the admin and the site.",
+  "kinds": ["Player", "Coach", "Trainer", "Strength & Conditioning", "Goalkeeper Coach", "Referee", "Analyst"],
+  "levels": ["Semi-Pro", "Pro", "Retired Pro", "Former College", "Amateur", "Coach or Staff"],
+  "opps": ["Team Signing", "Guest Appearance", "Clinic", "Exhibition", "Comeback Trial", "Coaching Role", "Camp", "Ambassador Role", "Appearance", "Pro Contract", "Pro Transfer"],
+  "terms": [6, 12],
+  "fees": { "pct": 10, "min": 500, "tailMonths": 12, "refShare": 20 },
+  "agentHours": 72,
+  "noticeDays": 30,
+  "reapplyDays": 90,
+  "minAge": 18,
+  "payRule": { "cardUpTo": 1000 }
+}
