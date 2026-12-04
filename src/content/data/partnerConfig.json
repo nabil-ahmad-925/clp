@@ -87,6 +87,17 @@
       "color": "#4A3F6B",
       "donations": false,
       "partnerCategory": "advancement-educational"
+    },
+    {
+      "id": "referee",
+      "label": "Referee or official",
+      "short": "Referee",
+      "group": "MY OFFICIATING",
+      "listings": "Assignments",
+      "single": "assignment",
+      "color": "#7A3E1D",
+      "donations": false,
+      "partnerCategory": "performance-training-coaching"
     }
   ],
   "_aboutLegacyTypes": "The partner account types, as the Events & Bookings design has them (8). An account made before 2026-11-05 may still hold an old id: legacyTypes says which type it is now (site, admin and API read it so), and clp-api/scripts/migrate-partner-types.mjs moves the stored ids.",

@@ -2,6 +2,7 @@
 
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import type { Job } from '@/content/jobs';
+import { linkParts, setOpenToOffers } from '@/content/jobApplication';
 import { MAX_RESUME_BYTES, RESUME_TYPES, applyToJob, saveConversation, sitePath, uploadResume } from '@/content/messages';
 
 /** "When can you start?" (the API's choices). */
@@ -24,7 +25,13 @@ export const fileSize = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1,
  * kept on this device, and `sent` opens it.
  */
 export function useJobApplication(job: Job, partnerName: string) {
-  const [form, setForm] = useState({ name: '', email: '', phone: '', link: '', note: '', start: 'now', website: '' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', link: '', note: '', start: 'now', coverLetter: '', accommodation: '', website: '' });
+  // The poster's quick questions, answered by id.
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  // Open to Offers (the CLP Network): other partners may invite them; off unless they tick it.
+  const [openToOffers, setOpenToOffersOn] = useState(false);
+  const questions = job.questions ?? [];
+  const cover = job.coverLetter ?? 'optional';
   const [resume, setResume] = useState<File | null>(null);
   // What's being sent: the resume first (when there is one), then the application.
   const [busy, setBusy] = useState<'' | 'uploading' | 'sending'>('');
@@ -46,6 +53,8 @@ export function useJobApplication(job: Job, partnerName: string) {
     e.preventDefault();
     if (busy) return;
     if (!form.name.trim() || !form.email.trim() || !form.note.trim()) return setError('Add your name, your e-mail and a few lines about you, please.');
+    if (questions.some((q) => !answers[q.id]?.trim())) return setError('Answer each of the quick questions, please.');
+    if (cover === 'required' && !form.coverLetter.trim()) return setError('This role asks for a cover letter.');
     setError('');
     try {
       let uploaded;
@@ -56,8 +65,25 @@ export function useJobApplication(job: Job, partnerName: string) {
         uploaded = await uploadResume(job.id, resume.type ? resume : new File([resume], resume.name, { type: typed }));
       }
       setBusy('sending');
-      const r = await applyToJob({ jobId: job.id, ...form, name: form.name.trim(), email: form.email.trim(), phone: form.phone.trim(), link: form.link.trim(), note: form.note.trim(), resume: uploaded });
+      const r = await applyToJob({
+        jobId: job.id,
+        ...form,
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        link: form.link.trim(),
+        note: form.note.trim(),
+        coverLetter: cover === 'off' ? '' : form.coverLetter.trim(),
+        accommodation: form.accommodation.trim(),
+        answers: questions.map((q) => ({ id: q.id, text: (answers[q.id] ?? '').trim() })),
+        resume: uploaded,
+      });
       const path = sitePath(r.link);
+      if (openToOffers && !r.already) {
+        const { id, t } = linkParts(r.link);
+        // The application is sent either way; Open to Offers can be turned on later from the conversation.
+        await setOpenToOffers(id, t, true).catch(() => {});
+      }
       saveConversation({ path, name: partnerName, subject: `Application · ${job.title}`, at: new Date().toISOString() });
       setSent({ path, already: Boolean(r.already) });
     } catch (err) {
@@ -66,5 +92,6 @@ export function useJobApplication(job: Job, partnerName: string) {
       setBusy('');
     }
   };
-  return { form, set, resume, chooseResume, removeResume: () => setResume(null), busy, error, sent, submit };
+  const answer = (id: string) => (e: { target: { value: string } }) => setAnswers((a) => ({ ...a, [id]: e.target.value }));
+  return { form, set, openToOffers, setOpenToOffers: setOpenToOffersOn, questions, answers, answer, cover, resume, chooseResume, removeResume: () => setResume(null), busy, error, sent, submit };
 }

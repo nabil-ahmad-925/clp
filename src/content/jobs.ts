@@ -38,6 +38,9 @@ export type Job = {
   partner?: JobPartner;
   /** Posted by CLP itself. */
   clp?: boolean;
+  /** Apply with CLP: the poster's quick questions (each answered) and whether a cover letter is asked for. */
+  questions?: { id: string; text: string }[];
+  coverLetter?: 'off' | 'optional' | 'required';
 };
 
 export const JOB_TYPES = config.types;

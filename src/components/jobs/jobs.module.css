@@ -1247,3 +1247,24 @@ button.apply:disabled {
     font-size: 18px;
   }
 }
+
+/* The equal opportunity line on every job (the design's). */
+.eeo {
+  margin: 14px 0 0;
+  color: #777;
+  font-size: 12.5px;
+}
+
+/* A tick box in the apply form (Open to Offers). */
+.applyCheck {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 14px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.applyCheck input {
+  margin-top: 3px;
+}

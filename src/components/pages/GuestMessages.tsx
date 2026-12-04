@@ -16,6 +16,7 @@ import {
   type SavedConversation,
 } from '@/content/messages';
 import { partnerHref } from '@/content/partnerPages';
+import ApplicationCard from '../jobs/application/ApplicationCard';
 import styles from './GuestMessages.module.css';
 
 /** What the conversation is about, in the guest's words (the partner's inbox calls it "Question from your page"). */
@@ -163,6 +164,22 @@ function Conversation({ id, t }: { id: string; t: string }) {
           </Link>
         )}
       </div>
+      {thread.kind === 'job' && (
+        <ApplicationCard
+          id={id}
+          t={t}
+          version={messages.length}
+          onAnswered={async (said) => {
+            // What they picked or answered also goes in the conversation, so the team sees it there.
+            try {
+              const r = await sendGuestMessage(id, t, said);
+              setData((d) => (d ? { ...d, thread: r.thread, messages: [...d.messages, r.message] } : d));
+            } catch {
+              setSendError('Saved. Your note to the team didn’t send: write to them below.');
+            }
+          }}
+        />
+      )}
       {thread.youth && <div className={styles.note}>This booking is for someone under 18, so the conversation is with you, the parent or guardian who booked.</div>}
       <div className={styles.messages} aria-live="polite">
         {messages.map((msg) =>

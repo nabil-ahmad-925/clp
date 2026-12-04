@@ -1,0 +1,258 @@
+/* The application card on top of a job conversation (the design's candidate thread): icon tile, what it's about, then
+   where it stands and the action to take. */
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 14px 22px 0;
+  padding: 10px 12px;
+  border: 1px solid #e7e5e0;
+  border-radius: 12px;
+  background: #fcfbf8;
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: #111;
+  color: #fff;
+}
+
+.body {
+  display: grid;
+  flex: 1 1 220px;
+  gap: 2px;
+  min-width: 0;
+}
+
+.body b {
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.k {
+  color: #8a6f33;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.line {
+  color: #666;
+  font-size: 12.5px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.small {
+  height: 34px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f1e4cc;
+  color: #5e4519;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pill[data-tone='green'] {
+  background: #e6f3ea;
+  color: #1d7a45;
+}
+
+.pill[data-tone='grey'] {
+  background: #f0ece4;
+  color: #3a3a3a;
+}
+
+.bone {
+  display: block;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #efece6 25%, #f7f5f0 50%, #efece6 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bone {
+    animation: none;
+  }
+}
+
+/* The dialogs: the times to pick from, the offer's terms and note. */
+.options {
+  display: grid;
+  gap: 8px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid #d9d7d2;
+  border-radius: 10px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.optionOn {
+  border-color: #111;
+  background: #fbf5ea;
+}
+
+.kv {
+  display: grid;
+  margin: 0;
+}
+
+.kv > div {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  padding: 8px 0;
+  border-bottom: 1px solid #f0ece4;
+  font-size: 14px;
+}
+
+.kv dt {
+  color: #666;
+}
+
+.kv dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.letter {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fbf5ea;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 560px) {
+  .card {
+    margin: 12px 14px 0;
+  }
+}
+
+/* Rate Your Interview: a question, then five stars. */
+.rateRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  font-size: 14px;
+}
+
+.stars {
+  display: flex;
+  gap: 2px;
+}
+
+.stars button {
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: #d7d2c7;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.stars button.starOn {
+  color: #c9a24a;
+}
+
+/* "How was your interview?" under the card. */
+.rate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 8px 22px 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #fbf5ea;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.rate span {
+  flex: 1 1 260px;
+}
+
+@media (max-width: 560px) {
+  .rate {
+    margin: 8px 14px 0;
+  }
+}
+
+/* Open to Offers and invites under the card. */
+.network {
+  display: grid;
+  gap: 8px;
+  margin: 8px 22px 0;
+  padding: 10px 14px;
+  border: 1px solid #e7e5e0;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.switchRow {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.switchRow input {
+  margin-top: 3px;
+}
+
+.invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #f0ece4;
+}
+
+@media (max-width: 560px) {
+  .network {
+    margin: 8px 14px 0;
+  }
+}

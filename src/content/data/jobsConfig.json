@@ -24,6 +24,7 @@
   "payUnits": [
     { "id": "hour", "label": "hour" },
     { "id": "session", "label": "session" },
+    { "id": "game", "label": "game" },
     { "id": "day", "label": "day" },
     { "id": "week", "label": "week" },
     { "id": "month", "label": "month" },
@@ -36,6 +37,8 @@
     { "id": "live", "label": "Live" },
     { "id": "changes", "label": "Changes asked" },
     { "id": "rejected", "label": "Not approved" },
+    { "id": "paused", "label": "Paused" },
+    { "id": "filled", "label": "Filled" },
     { "id": "closed", "label": "Closed" }
   ]
 }

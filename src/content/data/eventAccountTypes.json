@@ -9,7 +9,8 @@
       "adults",
       "sponsors",
       "shipments",
-      "trips"
+      "trips",
+      "officials"
     ],
     "coach": [
       "pickups",
@@ -39,7 +40,8 @@
       "documents",
       "adults",
       "sponsors",
-      "shipments"
+      "shipments",
+      "officials"
     ],
     "facility": [
       "rentals",
@@ -49,12 +51,17 @@
       "documents",
       "adults",
       "sponsors",
-      "shipments"
+      "shipments",
+      "officials"
     ],
     "governing": [
       "tournaments",
       "documents",
-      "adults"
+      "adults",
+      "officials"
+    ],
+    "referee": [
+      "officials"
     ]
   },
   "menuByType": {
@@ -152,7 +159,8 @@
     "photo"
   ],
   "noBookingsTypes": [
-    "governing"
+    "governing",
+    "referee"
   ],
   "checkinTypes": [
     "club",
@@ -161,6 +169,7 @@
     "sc"
   ],
   "listingWidgetsByType": {
+    "referee": [],
     "club": [
       "45",
       "46",

@@ -67,7 +67,21 @@ export async function uploadResume(jobId: string, file: File): Promise<ResumeUpl
 }
 
 /** "Apply with CLP": the application's conversation (`already`: they had applied, it's that one). */
-export const applyToJob = (input: { jobId: string; name: string; email: string; phone: string; link: string; resume?: ResumeUpload; note: string; start: string; website?: string }) =>
+export type ApplyInput = {
+  jobId: string;
+  name: string;
+  email: string;
+  phone: string;
+  link: string;
+  resume?: ResumeUpload;
+  note: string;
+  start: string;
+  answers?: { id: string; text: string }[];
+  coverLetter?: string;
+  accommodation?: string;
+  website?: string;
+};
+export const applyToJob = (input: ApplyInput) =>
   call<{ link: string; threadId: string; already?: boolean }>('/messages/job', { method: 'POST', body: JSON.stringify(input) });
 export const messageHost = (bookingId: string, token: string) =>
   call<{ link: string; threadId: string }>('/messages/booking', { method: 'POST', body: JSON.stringify({ bookingId, token }) }).then(link);
