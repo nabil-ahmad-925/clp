@@ -271,3 +271,28 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Their shipping on this payment (PayShipping): a tick, the amount and what leaving it off means. */
+.shipTick {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 14px 16px;
+  border: 1px solid #ddddda;
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.shipTick input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: #111;
+}
+
+.shipTick > span {
+  display: grid;
+  gap: 4px;
+}

@@ -5,7 +5,7 @@ import p from './pay.module.css';
 export const money = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const day = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 const METHOD: Record<string, string> = { bank: 'Bank transfer', zelle: 'Zelle', check: 'Check', card: 'Card', other: 'Other' };
-const KIND = { deposit: 'Deposit', full: 'Paid in full', balance: 'Balance' } as const;
+const KIND = { deposit: 'Deposit', full: 'Paid in full', balance: 'Balance', shipping: 'Shipping' } as const;
 const STATUS = { submitted: ['Being confirmed', '#F2F1ED', '#444444'], confirmed: ['Received', '#E7F3EC', '#1E7A45'], rejected: ['Not received', '#FBEAE8', '#B03A2E'] } as const;
 
 /** The order and its money: item, quantity, total, the 50% deposit, the balance, what's paid and waiting. */
@@ -20,6 +20,15 @@ export function OrderSummary({ r }: { r: BulkRequest }) {
       </strong>
       <span className={p.mut}>{[r.ref, r.quote ? `${money(r.quote.unitPrice)} each` : ''].filter(Boolean).join(' · ')}</span>
       <dl className={p.rows}>
+        {/* Shipping as its own line: the items, then the shipping they chose, at cost. */}
+        {m.items !== undefined && (
+          <>
+            <dt>Items</dt>
+            <dd>{money(m.items)}</dd>
+            <dt>Shipping (at cost)</dt>
+            <dd>{m.shipping ? money(m.shipping) : 'Choose how it ships'}</dd>
+          </>
+        )}
         {r.shipment?.price && (
           <>
             <dt>Shipping (freight, duties and handling)</dt>
@@ -34,7 +43,7 @@ export function OrderSummary({ r }: { r: BulkRequest }) {
         )}
         <dt>Order total</dt>
         <dd>{money(m.total)}</dd>
-        <dt>Deposit (50%)</dt>
+        <dt>{m.items !== undefined ? 'Deposit (50% of the items)' : 'Deposit (50%)'}</dt>
         <dd>{money(m.deposit)}</dd>
         <dt>Balance (before shipping)</dt>
         <dd>{money(Math.round((m.total - m.deposit) * 100) / 100)}</dd>
@@ -67,6 +76,7 @@ export function PaymentHistory({ list }: { list: Payment[] }) {
               <span>
                 <b>
                   {money(x.amount)} · {KIND[x.kind]}
+                  {x.shipping && x.kind !== 'shipping' ? ` · with ${money(x.shipping)} shipping` : ''}
                 </b>
                 <span className={p.mut}>
                   {METHOD[x.method] ?? x.method} · ref {x.reference || '—'} · {x.sentOn ? `sent ${day(x.sentOn)}` : day(x.at)}

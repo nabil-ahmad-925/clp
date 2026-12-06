@@ -46,6 +46,7 @@ import PartnerSignIn from './PartnerSignIn';
 import PayPage from './pay/PayPage';
 import RequestFiles from './RequestFiles';
 import RequestPay from './RequestPay';
+import RequestShipChoice from './RequestShipChoice';
 import RequestSamples from './RequestSamples';
 import RequestStage from './RequestStage';
 import { useBulkRequests } from './useBulkRequests';
@@ -1323,6 +1324,7 @@ function RequestDetail({ r, partner, onChange }: { r: BulkRequest; partner: bool
             <strong>{money(q.unitPrice)}</strong>
             <span>
               {q.qty} {q.qty === 1 ? 'piece' : 'pieces'}
+              {r.shipOptions?.options.length ? ' · shipping at cost below' : ''}
             </span>
             <strong>{money(q.total)}</strong>
             {q.lead && (
@@ -1373,6 +1375,7 @@ function RequestDetail({ r, partner, onChange }: { r: BulkRequest; partner: bool
         </div>
       )}
 
+      <RequestShipChoice r={r} busy={busy} act={(action, input) => void act(action, input)} />
       <RequestPay r={r} />
       <RequestFiles r={r} busy={busy} act={(action, input) => void act(action, input)} />
       <RequestStage r={r} busy={busy} act={(action, input) => void act(action, input)} />

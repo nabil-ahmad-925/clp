@@ -144,6 +144,10 @@ export type BulkRequest = {
   /** How it travels and the shipping price CLP sent (freight, duties and handling as one number, part of the total). */
   shipment?: { mode?: 'ground' | 'air' | 'sea' | 'express'; price?: { amount: number; note: string; sentAt: string } };
   payOptions?: PayOption[];
+  /** Every way to pay now, with and without the shipping (clp-api shared/pay-split.mjs): what the payment page offers. */
+  payChoices?: PayOption[];
+  /** Shipping as its own line at cost (clp-api shared/ship-options.mjs): the ways it can ship, the one chosen, what's paid. */
+  shipOptions?: { options: ShipChoice[]; chosen: string | null; paid: number };
   payments?: Payment[];
   /** The production files it needs (a vector logo, a stitch file for embroidery, a print-ready file for sublimation). */
   files?: Partial<Record<FileKey, ProductionFile>>;
@@ -192,8 +196,8 @@ export type RequestSample = {
   decidedAt?: string;
 };
 /** What a requester does with their quote request or order (My quote requests). */
-export type RequestAction = 'approve-quote' | 'ask-changes' | 'decline' | 'new-artwork' | 'approve-proof' | 'proof-changes' | 'submit-payment' | 'add-file' | 'approve-sample' | 'sample-changes' | 'approve-file-change' | 'decline-file-change' | 'authorize-fixes' | 'accept-service' | 'decline-service' | 'confirm-delivered' | 'ask-clp-make' | 'send-to-designer' | 'project-reply';
-export type RequestActionInput = { note?: string; logo?: string; link?: string; kind?: PayKind; method?: PayMethod; reference?: string; sentOn?: string; fileKey?: FileKey; name?: string; data?: string; text?: string; sampleId?: string; on?: boolean; serviceId?: string; email?: string; askId?: string };
+export type RequestAction = 'approve-quote' | 'ask-changes' | 'decline' | 'new-artwork' | 'approve-proof' | 'proof-changes' | 'submit-payment' | 'add-file' | 'approve-sample' | 'sample-changes' | 'approve-file-change' | 'decline-file-change' | 'authorize-fixes' | 'accept-service' | 'decline-service' | 'confirm-delivered' | 'ask-clp-make' | 'send-to-designer' | 'project-reply' | 'ship-choose';
+export type RequestActionInput = { note?: string; logo?: string; link?: string; kind?: PayKind; method?: PayMethod; reference?: string; sentOn?: string; fileKey?: FileKey; name?: string; data?: string; text?: string; sampleId?: string; on?: boolean; serviceId?: string; email?: string; askId?: string; /** Shipping as its own line: the option they choose, and whether a payment includes the shipping. */ optionId?: string; withShipping?: boolean };
 /** A production file category (clp-api shared/file-specs.mjs), or one CLP asked for (`ask-…`). */
 export type FileKey = 'vector' | 'png' | 'small' | `ask-${string}` | 'stitch' | 'threads' | 'inks' | 'yarns' | 'print' | 'roster' | 'mockup' | 'back' | 'logos' | 'fonts' | 'refs';
 /** What an uploaded file really is (clp-api shared/file-info.mjs): vector or raster, pixel size and DPI, too small to print well. */
@@ -223,12 +227,14 @@ export type ProductionFile = {
   /** Every version, oldest first (none is ever overwritten): ours say what we changed and did, and who approved it. */
   versions: { url?: string; text?: string; name: string; at: string; by: 'client' | 'clp'; change?: 'as-sent' | 'format' | 'technical' | 'design'; done?: string; clientApproval?: { by: 'client' | 'clp'; at: string }; info?: FileInfo }[];
 };
-export type PayKind = 'deposit' | 'full' | 'balance';
+export type PayKind = 'deposit' | 'full' | 'balance' | 'shipping';
 /** How the client pays (no card until the payment provider is connected). */
 export type PayMethod = 'bank' | 'zelle' | 'check';
-export type PayOption = { kind: PayKind; amount: number };
-export type PayMoney = { total: number; deposit: number; paid: number; pending: number; balance: number; depositMet: boolean };
-export type Payment = { id: string; kind: PayKind; amount: number; method: string; reference: string; sentOn?: string; note?: string; status: 'submitted' | 'confirmed' | 'rejected'; at: string; confirmedAt?: string; reviewNote?: string };
+export type PayOption = { kind: PayKind; amount: number; /** The part of it that pays the shipping (shipping as its own line). */ shipping?: number };
+/** One way it can ship, at cost: how, the price for the whole order, how many days, a note. */
+export type ShipChoice = { id: string; mode: 'ground' | 'express' | 'air' | 'sea'; label: string; price: number; days: number; note: string; chosen: boolean };
+export type PayMoney = { total: number; deposit: number; paid: number; pending: number; balance: number; depositMet: boolean; /** Shipping as its own line: the items and the shipping, each paid and left. */ items?: number; shipping?: number; shippingDue?: number; itemsBalance?: number };
+export type Payment = { id: string; kind: PayKind; amount: number; /** The part of it that paid the shipping. */ shipping?: number; method: string; reference: string; sentOn?: string; note?: string; status: 'submitted' | 'confirmed' | 'rejected'; at: string; confirmedAt?: string; reviewNote?: string };
 export type PayTo = { payee: string; bank: string; zelle: string; checks: string; note: string };
 export type BulkInput = Omit<BulkRequest, 'id' | 'itemName' | 'status' | 'createdAt' | 'design' | 'mockup' | 'brief' | 'addons' | 'mode' | 'contact' | 'sourcing'> & {
   mode?: 'logo' | 'design';

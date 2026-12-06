@@ -17,10 +17,14 @@ export const lastRejected = (r: BulkRequest): Payment | null => {
   const last = r.payments?.at(-1);
   return last?.status === 'rejected' ? last : null;
 };
-/** Something they can pay now (the deposit, all of it, or the balance). */
-export const canPay = (r: BulkRequest) => Boolean(r.payOptions?.length);
+/** Every way to pay now: with the shipping when it's its own line (payChoices), else the older list. */
+export const payChoicesOf = (r: BulkRequest) => r.payChoices ?? r.payOptions ?? [];
+/** Something they can pay now (the deposit, all of it, the balance, or their shipping). */
+export const canPay = (r: BulkRequest) => payChoicesOf(r).length > 0;
 /** The balance is due (after the deposit, before shipping). */
-export const balanceDue = (r: BulkRequest) => Boolean(r.payOptions?.some((o) => o.kind === 'balance'));
+export const balanceDue = (r: BulkRequest) => payChoicesOf(r).some((o) => o.kind === 'balance');
+/** Only their shipping is left to pay (shipping as its own line). */
+export const shippingDue = (r: BulkRequest) => payChoicesOf(r).some((o) => o.kind === 'shipping');
 
 /** The chip for these steps (words, background, text color), or null for any other status. */
 export function stageChip(r: BulkRequest): [string, string, string] | null {
@@ -33,6 +37,7 @@ export function stageChip(r: BulkRequest): [string, string, string] | null {
   if (r.status === 'proof' && r.proof?.state === 'approved') return ['Proof approved', '#E7F3EC', '#1E7A45'];
   if (r.status === 'proof') return ['Preparing your proof', '#F2F1ED', '#444444'];
   if (r.status === 'in-production' && balanceDue(r)) return ['Balance due', '#FBF3E2', '#8A6F33'];
+  if (r.status === 'in-production' && shippingDue(r)) return ['Shipping due', '#FBF3E2', '#8A6F33'];
   return null;
 }
 

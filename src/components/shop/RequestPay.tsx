@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { BulkRequest } from '@/content/bulk';
-import { canPay, lastRejected, payHref, paymentPending } from '@/content/bulkStages';
+import { canPay, lastRejected, payChoicesOf, payHref, paymentPending } from '@/content/bulkStages';
 import st from './requestStage.module.css';
 
 const money = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -25,9 +25,24 @@ export default function RequestPay({ r }: { r: BulkRequest }) {
     );
   }
   if (!canPay(r)) return null;
-  const opts = r.payOptions ?? [];
-  const balance = opts.find((o) => o.kind === 'balance');
-  const deposit = opts.find((o) => o.kind === 'deposit');
+  const opts = payChoicesOf(r);
+  const balance = opts.find((o) => o.kind === 'balance' && !o.shipping);
+  const deposit = opts.find((o) => o.kind === 'deposit' && !o.shipping);
+  // Shipping as its own line: only the shipping they chose is left to pay.
+  const shipOnly = opts.find((o) => o.kind === 'shipping');
+  if (shipOnly) {
+    return (
+      <div className={st.box} data-on="true">
+        <strong>SHIPPING DUE</strong>
+        <span>Your items are paid. {money(shipOnly.amount)} for the shipping you chose is left to pay, at cost. Your order ships once it’s in.</span>
+        <span className={st.acts}>
+          <Link href={payHref(r.id)} className={st.dark}>
+            Pay Shipping · {money(shipOnly.amount)}
+          </Link>
+        </span>
+      </div>
+    );
+  }
   const rejected = lastRejected(r);
   // The shipping price CLP sent (freight, duties and handling as one number) is part of the total.
   const ship = r.shipment?.price;
