@@ -5,6 +5,7 @@ import { PartnerApiError, call, read, retryBusy } from './partnerPages';
 import { partnerCall } from './partnerSession';
 import type { Address } from './address';
 import type { ClientSourcing, SourcingInput } from './sourcing';
+import type { QuoteTax } from './quoteTax';
 
 /**
  * Bulk & Operations (the shop's /shop/?view=bulk): CLP's catalog of team kits, staff gear, event supplies, inflatables,
@@ -131,7 +132,7 @@ export type BulkRequest = {
   sourcing?: ClientSourcing | null;
   /** CLP's quote: per piece, total, when it's ready, how long the quote holds. */
   /** `partner`: their package or deal lowered it from the list price, and why. */
-  quote?: { unitPrice: number; total: number; qty: number; lead: string; validUntil: string; sentAt: string; partner?: { list: number; why: { name: string; applies: string }[] } };
+  quote?: { unitPrice: number; total: number; qty: number; lead: string; validUntil: string; sentAt: string; partner?: { list: number; why: { name: string; applies: string }[] }; /** Sales tax on the goods (content/quoteTax.ts). */ tax?: QuoteTax };
   /** CLP's artwork check: sent back with a note, or approved; "resubmitted" once they sent a new file. */
   art?: { state: 'approved' | 'changes' | 'resubmitted'; note: string; at: string; reply?: string };
   /** What they said about the quote: asked for changes, or declined it. */

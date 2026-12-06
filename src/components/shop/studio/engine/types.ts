@@ -30,12 +30,14 @@ export type Library = {
   off?: { font: string[]; sty: string[]; gfx: string[]; tpl: string[] };
 };
 export type View = { id: string; name: string; w: number; h: number; where?: string; spot: string; wrap?: boolean; bleed?: number; safe?: number };
-export type Areas = { type: string; mode: 'spots' | 'wrap'; dpi: number; bleed?: number; safe?: number; note: string; views: View[] };
+export type Areas = { type: string; /** none: not decorated (no views). */ mode: 'spots' | 'wrap' | 'none'; dpi: number; bleed?: number; safe?: number; note: string; views: View[] };
 export type StudioData = {
   item: { id: string; name: string; shape: string; colors: string[]; sizes: string[]; min: number };
   areas: Areas;
   look: { mats: string[]; meths: string[]; mat: string; meth: string };
   library: Library;
+  /** Artwork fees from Programs & pricing › Decoration & fees, once CLP saved them (else the studio's defaults). */
+  fees?: import('./price').Fees;
   /** How it's designed: the studio, its product builder, or quote only (its builder is still a draft). */
   mode?: 'studio' | 'builder' | 'quote';
   builder?: import('../../builder/types').BuilderDef;

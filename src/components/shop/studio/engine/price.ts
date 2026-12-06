@@ -10,7 +10,9 @@ import type { El, Library, Look, View } from './types';
 export const NAMES_EACH = 8;
 const EXTRA_SPOT = 0.12;
 /** Artwork fees (Programs & pricing › Decoration & fees › Artwork fees): CLP's defaults. */
-export const FEES = { screen: 25, digitizing: 35, vector: { amt: 35, days: 1 }, help: { amt: 45, days: 2, revisions: 2 }, revision: { amt: 15, days: 1 } };
+export const FEES: Fees = { screen: 25, digitizing: 35, vector: { amt: 35, days: 1, on: true }, help: { amt: 45, days: 2, revisions: 2, on: true }, revision: { amt: 15, days: 1 } };
+/** The fees the API serves once CLP saved Decoration & fees (an off service isn't offered), else CLP's defaults. */
+export type Fees = { screen: number; digitizing: number; vector: { amt: number; days: number; on: boolean }; help: { amt: number; days: number; revisions: number; on: boolean }; revision: { amt: number; days: number } };
 
 export type Help = { k: 'redraw' | 'design'; rev?: number } | null;
 export type Price = {
@@ -31,7 +33,7 @@ export type Price = {
   next: [number, number] | null;
 };
 
-export function priceOf(item: WsItem, lib: Library, views: View[], els: Record<string, El[]>, look: Look, q: number, rosterPieces: number, help: Help): Price {
+export function priceOf(item: WsItem, lib: Library, views: View[], els: Record<string, El[]>, look: Look, q: number, rosterPieces: number, help: Help, fees: Fees = FEES): Price {
   const wrap = Boolean(views[0]?.wrap);
   const base = item.price * tierOf(item, q);
   const vis = views.flatMap((v) => (els[v.id] ?? []).filter((e) => !hidden(e) && e.k !== 'tpl').map((e) => [v, e] as const));
@@ -52,18 +54,18 @@ export function priceOf(item: WsItem, lib: Library, views: View[], els: Record<s
           colors.add(e.k === 'art' ? `art${e.lib || e.a}` : e.k === 'img' ? 'img' : e.fill || '#FFFFFF');
           if (e.stroke) colors.add(e.stroke);
         });
-      setup += colors.size * FEES.screen;
+      setup += colors.size * fees.screen;
     });
-    setupWhat = `Screen setup · one time ($${FEES.screen} per color per spot)`;
+    setupWhat = `Screen setup · one time ($${fees.screen} per color per spot)`;
   } else if (!wrap && (look.meth === 'emb' || look.meth === 'puff')) {
-    setup = spots * FEES.digitizing;
-    setupWhat = `Digitizing · one time ($${FEES.digitizing} per spot)`;
+    setup = spots * fees.digitizing;
+    setupWhat = `Digitizing · one time ($${fees.digitizing} per spot)`;
   }
   const helpRows: Price['help'] = [];
-  if (help?.k === 'redraw') helpRows.push({ n: 'Vector redraw · clean up your logo', amt: FEES.vector.amt, days: FEES.vector.days });
-  if (help?.k === 'design') {
-    helpRows.push({ n: `Design help · ${FEES.help.revisions} revisions included`, amt: FEES.help.amt, days: FEES.help.days });
-    if (help.rev) helpRows.push({ n: `Extra revisions × ${help.rev}`, amt: FEES.revision.amt * help.rev, days: help.rev * FEES.revision.days });
+  if (help?.k === 'redraw' && fees.vector.on) helpRows.push({ n: 'Vector redraw · clean up your logo', amt: fees.vector.amt, days: fees.vector.days });
+  if (help?.k === 'design' && fees.help.on) {
+    helpRows.push({ n: `Design help · ${fees.help.revisions} revisions included`, amt: fees.help.amt, days: fees.help.days });
+    if (help.rev) helpRows.push({ n: `Extra revisions × ${help.rev}`, amt: fees.revision.amt * help.rev, days: help.rev * fees.revision.days });
   }
   const helpTotal = helpRows.reduce((s, x) => s + x.amt, 0);
   const each = base + extra + nn + roy;

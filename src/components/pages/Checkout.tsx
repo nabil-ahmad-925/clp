@@ -41,10 +41,12 @@ export default function Checkout() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
 
-  // The cart, priced with the codes and delivery (again whenever they change, or the cart changes elsewhere).
+  // The ZIP typed so far (its state's tax once CLP has saved Shipping & tax).
+  const zip = delivery === 'ship' ? (/^(\d{5})(-\d{4})?$/.exec(form.postalCode.trim())?.[1] ?? '') : '';
+  // The cart, priced with the codes, delivery and ZIP (again whenever they change, or the cart changes elsewhere).
   useEffect(() => {
     let live = true;
-    getCart(slug || undefined, { codes, delivery }).then(
+    getCart(slug || undefined, { codes, delivery, zip }).then(
       (c) => {
         if (!live) return;
         setCart(c);
@@ -58,13 +60,13 @@ export default function Checkout() {
       },
       (err) => live && setLoadError(err instanceof Error ? err.message : 'Could not load your cart.'),
     );
-    const onChange = () => getCart(slug || undefined, { codes, delivery }).then((c) => live && setCart(c), () => {});
+    const onChange = () => getCart(slug || undefined, { codes, delivery, zip }).then((c) => live && setCart(c), () => {});
     window.addEventListener(CART_EVENT, onChange);
     return () => {
       live = false;
       window.removeEventListener(CART_EVENT, onChange);
     };
-  }, [slug, codes, delivery]);
+  }, [slug, codes, delivery, zip]);
 
   // The shop's header ("CLP │ SHOP"), its cart going back to the shop.
   const count = cart?.count ?? 0;
@@ -406,7 +408,7 @@ export default function Checkout() {
                   </span>
                   {totals.tax > 0 && (
                     <span>
-                      <span>Est. tax</span>
+                      <span>{cart?.taxState ? `Est. tax (${cart.taxState})` : 'Est. tax'}</span>
                       <span>{money(totals.tax)}</span>
                     </span>
                   )}

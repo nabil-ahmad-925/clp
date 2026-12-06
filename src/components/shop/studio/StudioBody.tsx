@@ -152,6 +152,7 @@ export default function StudioBody(p: BodyProps) {
       {dlg === 'help' && (
         <DesignHelp
           help={s.help}
+          fees={p.data.fees}
           close={() => setDlg('')}
           save={(help) => {
             st.set({ help });

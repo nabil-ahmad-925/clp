@@ -39,7 +39,8 @@ export function useStudioData(itemId: string, partner = false) {
   useEffect(() => {
     let live = true;
     loadStudio(itemId).then(
-      (d) => live && (setData(d), setFailed('')),
+      // A product type CLP doesn't decorate (Catalog › Print areas: None) has nothing to design on.
+      (d) => live && (d.areas.views.length ? (setData(d), setFailed('')) : setFailed(d.areas.note || 'This item isn’t decorated, so there’s nothing to design on it.')),
       (e: Error) => live && setFailed(e.message || 'Could not load the studio.'),
     );
     return () => {

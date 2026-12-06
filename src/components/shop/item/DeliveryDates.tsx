@@ -2,13 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import type { WsItem } from '@/content/wholesale';
-import { CUTOFF_HOUR_ET, cutoffToday, isoDay, longDay, planOf, shortDay, verdictOf, weekdayOf, type DeliveryPlan } from '@/content/wsArrival';
+import { cutoffToday, cutoffWords, isoDay, longDay, planOf, shortDay, verdictOf, weekdayOf, type DeliveryPlan } from '@/content/wsArrival';
 import DeliveryAddress from '../DeliveryAddress';
 import type { DeliveryAddressState } from '../useDeliveryAddress';
 import InHandsField from './InHandsField';
 import d from './delivery.module.css';
 
-const hour = `${CUTOFF_HOUR_ET % 12 || 12} ${CUTOFF_HOUR_ET < 12 ? 'am' : 'pm'}`;
 const range = ([a, b]: [Date, Date]) => (isoDay(a) === isoDay(b) ? longDay(b) : `${shortDay(a)} – ${shortDay(b)}`);
 
 /** The time left to order and keep the date ("3 h 20 min left"), kept current. */
@@ -39,7 +38,8 @@ function cutoffToKeep(item: WsItem & { measure?: number }, zip: string, inHands:
 /**
  * The product page's Delivery (the design's): where it goes (the full address: a signed-in client's saved ones or a new
  * one) and the in-hands date, then when it's proofed, made, shipped and arrives there, and whether that makes the date.
- * Dates come from the item's lead time; an item without one says the date comes with the quote, never a guess.
+ * Dates come from CLP's Delivery Dates when saved (the item's route, its maker's time standard or lead time), else from
+ * its lead time; an item without one (or with missing shipping data) says the date comes with the quote, never a guess.
  */
 export default function DeliveryDates({
   item,
@@ -65,18 +65,21 @@ export default function DeliveryDates({
   const p = planOf(item, zip);
   const cut = p ? cutoffToKeep(item, zip, inHands, p) : null;
   const left = useLeft(cut);
+  const hour = cutoffWords();
+  // CLP's Delivery Dates are missing something for it (a supplier's handling time): confirmed on the quote.
+  const waiting = item.ship?.unknown;
   return (
     <div className={d.box} aria-labelledby="ws-delivery">
       <div className={d.head}>
         <h3 id="ws-delivery">Delivery</h3>
-        <small>Dates follow this item’s lead time</small>
+        <small>{item.ship && !waiting ? 'Dates follow this item’s production time' : 'Dates follow this item’s lead time'}</small>
       </div>
       <DeliveryAddress d={address} title="Deliver To">
         <InHandsField value={inHands} onChange={onInHands} error={inHandsError} />
       </DeliveryAddress>
       {!p ? (
         <div className={d.verdict} data-k="n" role="status">
-          <b>We’ll confirm your date within 1 business day.</b> This item’s lead time isn’t set yet, so we won’t guess. {inHands ? `We’ll plan around ${longDay(new Date(`${inHands}T12:00`))}.` : 'Add your in-hands date and we’ll plan around it.'}
+          <b>We’ll confirm your date within 1 business day.</b> {waiting ? 'We’re still checking this item’s shipping times' : 'This item’s lead time isn’t set yet'}, so we won’t guess. {inHands ? `We’ll plan around ${longDay(new Date(`${inHands}T12:00`))}.` : 'Add your in-hands date and we’ll plan around it.'}
         </div>
       ) : (
         <Plan item={item} p={p} zip={zip} inHands={inHands} />

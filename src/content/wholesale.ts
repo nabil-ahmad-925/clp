@@ -6,6 +6,7 @@ import type { WsItemFields } from './wsItemFields';
 import type { WsTaxonomy } from './wsTaxonomy';
 import { SHAPES, frontSpotOf, type LogoSpot, type WsAsset } from './wsDrawing';
 import { tierOf } from './qtyBreaks';
+import { setDelivery, type WsDelivery, type WsShip } from './wsDelivery';
 
 export { breaksOf, tierOf } from './qtyBreaks';
 export { GICON, LOCN, METALS, SHAPES, WS_FONTS, isLightColor, type WsAsset, type WsShape } from './wsDrawing';
@@ -74,6 +75,8 @@ export type WsItem = WsItemFields & {
   variantStock?: Record<string, number>;
   /** Related items CLP picked (ids of live items; shown both ways). */
   related?: string[];
+  /** Its route days once CLP has saved Delivery Dates (content/wsDelivery.ts). */
+  ship?: WsShip;
 };
 export type WsProgram = 'pod' | 'pre';
 /** The programs partners sell with: print on demand and pre-order (their words; the shares come from the catalog). */
@@ -92,7 +95,8 @@ export const sellInMyStore = (input: { itemId: string; program: WsProgram; price
   partnerCall<{ item: { id: string; approval: string; status: string } }>('/my/partner/store/wholesale', { method: 'POST', body: JSON.stringify(input) }).then((r) => r.item);
 /** The catalog: its items, the categories and brands they use (the filters), and whether back-ordered items take "Notify me". */
 /** suggestAlt: a back-ordered item offers a similar one to order now (Programs & pricing's back-order rule). */
-export type WsCatalog = { items: WsItem[]; categories: string[]; brands: string[]; notify: boolean; suggestAlt?: boolean; shares?: WsShares } & WsTaxonomy;
+/** delivery: CLP's Delivery Dates once saved (none: the site's starting rules, content/wsArrival.ts). */
+export type WsCatalog = { items: WsItem[]; categories: string[]; brands: string[]; notify: boolean; suggestAlt?: boolean; shares?: WsShares; delivery?: WsDelivery } & WsTaxonomy;
 /** Its main print spot: the one its photo shows (CLP's logo spot), else the drawing's first. */
 export const firstLoc = (it: WsItem) => (it.photos[0] ? frontSpotOf(it).loc : Object.keys(SHAPES[it.shape]?.P ?? SHAPES.tee.P)[0]);
 
@@ -101,7 +105,11 @@ let catalog: Promise<WsCatalog> | null = null;
 export const loadWholesale = () =>
   (catalog ??= read<WsCatalog>('/wholesale/catalog')
     // Fields every item has on the site (an item without programs is wholesale only).
-    .then((c) => ({ ...c, items: c.items.map((i) => ({ ...i, colors: i.colors ?? [], sizes: i.sizes ?? [], photos: i.photos ?? [], programs: i.programs ?? [] })) }))
+    .then((c) => {
+      // CLP's Delivery Dates, before any item's date is shown.
+      setDelivery(c.delivery);
+      return { ...c, items: c.items.map((i) => ({ ...i, colors: i.colors ?? [], sizes: i.sizes ?? [], photos: i.photos ?? [], programs: i.programs ?? [] })) };
+    })
     .catch((err) => {
       catalog = null;
       throw err;

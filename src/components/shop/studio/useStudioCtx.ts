@@ -28,8 +28,9 @@ export function useStudioCtx(p: CtxIn) {
   const rc = useMemo(() => (s.doc.roster.rows.length ? checkRoster(s.doc.roster, item.sizes, data.areas.views, data.library.fonts) : null), [s.doc.roster, item.sizes, data.areas.views, data.library.fonts]);
   const rn = rosterPieces(s.doc.roster);
   const q = rn || s.qty;
-  const chk = useMemo(() => ({ ...art, look: s.look, itemColor: s.color, type: data.areas.type, qty: q, rosterErrors: rc?.err, vectorFee: FEES.vector }), [art, s.look, s.color, data.areas.type, q, rc]);
-  const price = useMemo(() => priceOf(item, data.library, data.areas.views, s.doc.els, s.look, q, rn, s.help), [item, data, s.doc.els, s.look, q, rn, s.help]);
+  const fees = data.fees ?? FEES;
+  const chk = useMemo(() => ({ ...art, look: s.look, itemColor: s.color, type: data.areas.type, qty: q, rosterErrors: rc?.err, vectorFee: fees.vector.on ? fees.vector : undefined }), [art, s.look, s.color, data.areas.type, q, rc, fees.vector]);
+  const price = useMemo(() => priceOf(item, data.library, data.areas.views, s.doc.els, s.look, q, rn, s.help, fees), [item, data, s.doc.els, s.look, q, rn, s.help, fees]);
   return useMemo(() => {
     const base = { ...p, art, chk, rc, colors, partner: p.brand.partner };
     const c = base as Ctx;

@@ -1,4 +1,5 @@
 import type { BulkRequest, Payment } from '@/content/bulk';
+import { taxRow } from '@/content/quoteTax';
 import p from './pay.module.css';
 
 export const money = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -10,6 +11,7 @@ const STATUS = { submitted: ['Being confirmed', '#F2F1ED', '#444444'], confirmed
 /** The order and its money: item, quantity, total, the 50% deposit, the balance, what's paid and waiting. */
 export function OrderSummary({ r }: { r: BulkRequest }) {
   const m = r.money!;
+  const tax = taxRow(r.quote?.tax);
   return (
     <section className={p.card} aria-label="Your order">
       <span className={p.kicker}>YOUR ORDER</span>
@@ -22,6 +24,12 @@ export function OrderSummary({ r }: { r: BulkRequest }) {
           <>
             <dt>Shipping (freight, duties and handling)</dt>
             <dd>{money(r.shipment.price.amount)}</dd>
+          </>
+        )}
+        {tax && (
+          <>
+            <dt>{tax[0]}</dt>
+            <dd>{tax[1]}</dd>
           </>
         )}
         <dt>Order total</dt>

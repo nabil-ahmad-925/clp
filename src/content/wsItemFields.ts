@@ -23,6 +23,8 @@ export type WsItemFields = {
   files?: WsFile[];
   variantOff?: string[];
   variantPrice?: Record<string, number>;
+  /** CLP's quantity breaks for it: [from quantity, price factor] past the list price (content/qtyBreaks.ts). */
+  breaks?: [number, number][];
   options?: WsOption[];
   upsells?: string[];
   kit?: string[];

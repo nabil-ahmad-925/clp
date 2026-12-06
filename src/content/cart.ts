@@ -21,6 +21,8 @@ export type Cart = {
   badCodes?: string[];
   /** Every store in the cart offers pick-up. */
   pickup?: boolean;
+  /** The tax is this state's rate (from the ZIP sent); none: CLP's flat rate. */
+  taxState?: string;
   payments: 'online' | 'offline';
   removed?: number;
 };
@@ -108,10 +110,10 @@ export async function joinAccountCart() {
 const path = (rest = '') => `/cart/${cartId()}${rest}`;
 const slugQuery = (slug?: string) => (slug ? `?slug=${encodeURIComponent(slug)}` : '');
 
-/** Pricing the cart: the codes typed and the delivery (pick-up when every store offers it). */
-export type Pricing = { codes?: string[]; delivery?: Delivery };
+/** Pricing the cart: the codes typed, the delivery (pick-up when every store offers it) and the ship-to ZIP (its state's tax). */
+export type Pricing = { codes?: string[]; delivery?: Delivery; zip?: string };
 const pricingQuery = (slug?: string, p: Pricing = {}) => {
-  const qs = new URLSearchParams({ ...(slug ? { slug } : {}), ...(p.codes?.length ? { codes: p.codes.join(',') } : {}), ...(p.delivery === 'pickup' ? { delivery: 'pickup' } : {}) }).toString();
+  const qs = new URLSearchParams({ ...(slug ? { slug } : {}), ...(p.codes?.length ? { codes: p.codes.join(',') } : {}), ...(p.delivery === 'pickup' ? { delivery: 'pickup' } : {}), ...(p.delivery !== 'pickup' && p.zip && /^\d{5}$/.test(p.zip) ? { zip: p.zip } : {}) }).toString();
   return qs ? `?${qs}` : '';
 };
 
