@@ -33,12 +33,14 @@ import {
   startText,
   workplaceLabel,
   type Job,
+  unpaidText,
 } from '@/content/jobs';
 import { ADMIN_URL, PARTNER_SPORTS, fetchPartnerPage, partnerHref } from '@/content/partnerPages';
 import { site } from '@/content/site';
 import type { FacilityCard } from '@/content/types';
 import c from './jobs.module.css';
 import ApplyWithClp from './ApplyWithClp';
+import PartnerRating from './PartnerRating';
 
 const PAGE_SIZES = [12, 24, 48];
 const sportLabel = (id: string) => PARTNER_SPORTS.find((s) => s.id === id)?.label ?? id;
@@ -98,7 +100,7 @@ const closingSoon = (j: Job) => Boolean(j.deadline) && daysUntil(j.deadline) <= 
 /** "Apply by Oct 24", or "Rolling" (open until filled). */
 const applyBy = (j: Job) => (j.deadline ? `Apply by ${shortDate(j.deadline)}` : 'Rolling');
 /** "$25–$30 / hr", "Unpaid · Volunteer" or "Pay Not Listed". */
-const payLine = (j: Job) => payShort(j) || (j.type === 'volunteer' ? 'Unpaid · Volunteer' : 'Pay Not Listed');
+const payLine = (j: Job) => payShort(j) || unpaidText(j) || 'Pay Not Listed';
 /** "San Jose, CA (On-site)", "Remote". */
 const where = (j: Job) => (j.location ? `${j.location} (${workplaceLabel(j.workplace)})` : workplaceLabel(j.workplace));
 /** Its photo: its own cover, else its partner's page photo; '' for none (its colour and CLP's mark). */
@@ -800,7 +802,7 @@ function JobPanel({
   );
   const facts = job
     ? [
-        { k: 'Pay', v: payShort(job) || (job.type === 'volunteer' ? 'Unpaid' : 'Not listed'), tone: payShort(job) ? c.factPay : '' },
+        { k: 'Pay', v: payShort(job) || unpaidText(job) || 'Not listed', tone: payShort(job) ? c.factPay : '' },
         { k: 'Type', v: jobTypeLabel(job.type), tone: '' },
         { k: 'Workplace', v: workplaceLabel(job.workplace), tone: '' },
         { k: 'Location', v: job.location || workplaceLabel(job.workplace), tone: '' },
@@ -843,6 +845,7 @@ function JobPanel({
                     <strong className={c.panelOrg}>{job.organization}</strong>
                   )}
                   {badgeOf(job) && <span className={c.badge}>✓ {badgeOf(job)}</span>}
+                  {job.partner && <PartnerRating slug={job.partner.slug} />}
                 </span>
               </div>
               <span className={c.panelTitleGroup}>

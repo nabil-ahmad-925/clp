@@ -34,7 +34,7 @@
   },
   "health": {
     "label": "Health & performance",
-    "lookFor": ["Holds the right licence or certification", "Explains things simply to athletes", "Puts safety first", "Plans by age and level"],
+    "lookFor": ["Holds the right license or certification", "Explains things simply to athletes", "Puts safety first", "Plans by age and level"],
     "questions": [
       { "q": "How do you build a plan for a young athlete in season?", "listen": "Load management, age-appropriate, talks to the coach" },
       { "q": "An athlete says they’re fine but you think they’re hurt. What do you do?", "listen": "Safety first, follows protocol, involves guardians" },

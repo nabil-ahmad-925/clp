@@ -68,6 +68,9 @@ const UNIT_SHORT: Record<string, string> = { hour: 'hr' };
 export const payShort = (job: Pick<Job, 'payMin' | 'payMax' | 'payUnit'>) =>
   payText({ ...job, payUnit: UNIT_SHORT[job.payUnit] ?? job.payUnit }).replace(' – ', '–');
 
+/** A role with no pay listed that is unpaid by design: volunteers, and interns (an unpaid internship gives school credit; a paid one must show its pay). '' otherwise. */
+export const unpaidText = (job: Pick<Job, 'type'>) => (job.type === 'volunteer' ? 'Unpaid · Volunteer' : job.type === 'internship' ? 'Unpaid · School Credit' : '');
+
 /**
  * About how many hours of work each pay unit is, for "Highest pay" across units: a session about an hour, a day 8, a
  * week 40, a month 173, a year 2,080, a stipend (the total) 12 weeks.

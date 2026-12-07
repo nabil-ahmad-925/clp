@@ -3,10 +3,10 @@
     "id": "head-coach-youth", "label": "Head coach (youth)", "guide": "coaching",
     "title": "Head Coach", "category": "coaching", "type": "part-time", "workplace": "on-site", "payMin": 35, "payMax": 45, "payUnit": "hour",
     "youth": true, "checks": ["background", "safesport", "licence", "firstaid"],
-    "questions": [{ "text": "Do you hold a coaching licence (e.g. USSF C) or higher?", "dealbreaker": "no" }, { "text": "Are you free for weekday evening practices and weekend games?", "dealbreaker": "no" }, { "text": "Are you 18 or older?", "dealbreaker": "no" }],
+    "questions": [{ "text": "Do you hold a coaching license (e.g. USSF C) or higher?", "dealbreaker": "no" }, { "text": "Are you free for weekday evening practices and weekend games?", "dealbreaker": "no" }, { "text": "Are you 18 or older?", "dealbreaker": "no" }],
     "description": "Lead a youth team through the season: plan and run practices, coach on game days and keep families in the loop.",
     "duties": "Plan and run 2 practices a week\nCoach the team on game days\nKeep families up to date in CLP Messages\nWork with the director of coaching on player development",
-    "requirements": "Coaching licence or 2+ years coaching youth\nGreat with kids and parents\nBackground check and SafeSport training\nFirst aid / CPR"
+    "requirements": "Coaching license or 2+ years coaching youth\nGreat with kids and parents\nBackground check and SafeSport training\nFirst aid / CPR"
   },
   {
     "id": "assistant-coach", "label": "Assistant coach", "guide": "coaching",
@@ -87,7 +87,7 @@
     "questions": [{ "text": "Are you a licensed athletic trainer or EMT?", "dealbreaker": "no" }],
     "description": "Provide first care at games and tournaments, from taping to concussion checks.",
     "duties": "Cover games and tournament fields\nAssess and treat injuries\nRun concussion protocol and write incident reports",
-    "requirements": "ATC or EMT licence\nCPR / AED\nConcussion protocol training"
+    "requirements": "ATC or EMT license\nCPR / AED\nConcussion protocol training"
   },
   {
     "id": "camp-counselor", "label": "Camp counselor", "guide": "events",

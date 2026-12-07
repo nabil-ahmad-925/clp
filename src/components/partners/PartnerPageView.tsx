@@ -21,7 +21,8 @@ import { ProductDetail, type DetailStore } from '@/components/shop/ShopView';
 import { articleDate, fetchArticle, storyCard, type Article } from '@/content/articles';
 import { CART_EVENT, cartChanged, checkoutHref, getCart, keepCodes, readCodes, removeLine, setLineQty, type Cart } from '@/content/cart';
 import { fetchAllAlbums, type LiveAlbum } from '@/content/albums';
-import { fetchJobs, jobTypeLabel, payText, placeText, postedAgo, type Job } from '@/content/jobs';
+import { fetchJobs, jobTypeLabel, payText, placeText, postedAgo, unpaidText, type Job } from '@/content/jobs';
+import PartnerRating from '@/components/jobs/PartnerRating';
 import ResumeField from '@/components/jobs/ResumeField';
 import { JOB_STARTS, useJobApplication } from '@/components/jobs/useJobApplication';
 import { isBookable, toItem, waitlistPageHref } from '@/content/listings';
@@ -586,6 +587,7 @@ function Jobs({ page, jobs, onOpen }: { page: PartnerPageData; jobs: Job[]; onOp
             Open Roles <span className={s.countText}>{shown.length === jobs.length ? jobs.length : `${shown.length} of ${jobs.length}`}</span>
           </span>
           <span className={s.mutedText}>Work with {page.short}. Every role is also on CLP Jobs &amp; Internships.</span>
+          <PartnerRating slug={page.slug} />
         </div>
         <PartnerListBar
           search={{ label: 'Search roles', placeholder: 'Role or keyword', value: q, onChange: setQ }}
@@ -671,7 +673,7 @@ function Jobs({ page, jobs, onOpen }: { page: PartnerPageData; jobs: Job[]; onOp
                 <span className={s.jobText}>{summary(j)}</span>
                 {j.backgroundCheck && <span className={s.cleared}>✓ Background check &amp; SafeSport</span>}
                 <div className={s.jobCardFoot}>
-                  <strong>{payText(j) || 'Pay on request'}</strong>
+                  <strong>{payText(j) || unpaidText(j) || 'Pay on request'}</strong>
                   <span className={s.mutedSmall}>Posted {postedAgo(j.postedAt, now).toLowerCase()}</span>
                 </div>
                 <button type="button" className={`${s.btnAccent} ${s.btnLg}`} onClick={() => onOpen(j)}>

@@ -1,0 +1,147 @@
+/* Verify a document (/verify/): one column under the site's header, like the tracking page. */
+.page {
+  min-height: 70vh;
+  padding: calc(var(--header-height) + 40px) 16px 72px;
+  background: #fff;
+}
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.kicker {
+  color: #8a6f33;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 40px;
+  line-height: 1.1;
+}
+
+.sub {
+  margin: 0;
+  color: #555;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.form input {
+  flex: 1 1 220px;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid #d9d7d2;
+  border-radius: 8px;
+  font: inherit;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.form button {
+  height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #111;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.card {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid #e7e5e0;
+  border-radius: 12px;
+  background: #fcfbf8;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 17px;
+}
+
+.chip {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #e7f3ec;
+  color: #1e7a45;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.kv dt {
+  color: #666;
+}
+
+.kv dd {
+  margin: 0;
+}
+
+.note {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fbf0ee;
+  color: #8c2f24;
+  font-size: 14px;
+}
+
+.bone {
+  display: block;
+  height: 14px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #efece6 25%, #f7f5f1 50%, #efece6 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .title {
+    font-size: 30px;
+  }
+
+  .kv {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .kv dd {
+    margin-bottom: 8px;
+  }
+}

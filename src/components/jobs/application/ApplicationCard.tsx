@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { KIND_WORD, dayWord, timeWord, type Application } from '@/content/jobApplication';
 import g from '../../pages/GuestMessages.module.css';
+import InternshipBox from './InternshipBox';
 import NetworkBox from './NetworkBox';
 import OfferDialog from './OfferDialog';
 import PickTimeDialog from './PickTimeDialog';
@@ -91,6 +92,7 @@ export default function ApplicationCard({ id, t, version, onAnswered }: Props) {
           </button>
         </div>
       )}
+      {app.internship && <InternshipBox key={JSON.stringify(app.internship)} id={id} t={t} internship={app.internship} />}
       {app.network && <NetworkBox key={String(app.network.open)} id={id} t={t} network={app.network} />}
       {open === 'rate' && toRate && <RateDialog id={id} t={t} item={toRate} onClose={() => setOpen('')} onDone={() => (setOpen(''), setRated((n) => n + 1))} />}
       {open === 'pick' && app.interview && <PickTimeDialog id={id} t={t} interview={app.interview} onClose={() => setOpen('')} onDone={done} />}

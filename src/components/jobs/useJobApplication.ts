@@ -4,6 +4,7 @@ import { useState, type ChangeEvent, type FormEvent } from 'react';
 import type { Job } from '@/content/jobs';
 import { linkParts, setOpenToOffers } from '@/content/jobApplication';
 import { MAX_RESUME_BYTES, RESUME_TYPES, applyToJob, saveConversation, sitePath, uploadResume } from '@/content/messages';
+import { partnerUser } from '@/content/partnerSession';
 
 /** "When can you start?" (the API's choices). */
 export const JOB_STARTS = [
@@ -25,7 +26,12 @@ export const fileSize = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1,
  * kept on this device, and `sent` opens it.
  */
 export function useJobApplication(job: Job, partnerName: string) {
-  const [form, setForm] = useState({ name: '', email: '', phone: '', link: '', note: '', start: 'now', coverLetter: '', accommodation: '', website: '' });
+  // Signed in on the site: their name and e-mail start filled in (still theirs to change). The form opens on a click, so
+  // this runs in the browser only.
+  const [form, setForm] = useState(() => {
+    const me = partnerUser();
+    return { name: me?.name ?? '', email: me?.email ?? '', phone: '', link: '', note: '', start: 'now', coverLetter: '', accommodation: '', website: '' };
+  });
   // The poster's quick questions, answered by id.
   const [answers, setAnswers] = useState<Record<string, string>>({});
   // Open to Offers (the CLP Network): other partners may invite them; off unless they tick it.

@@ -1,4 +1,5 @@
 import { mfg } from './manufacturingApi';
+import type { Internship } from './internship';
 import { call, read } from './partnerPages';
 
 /**
@@ -14,7 +15,7 @@ export type InterviewFeedback = { id: string; title: string; date: string; withN
 /** The CLP Network: Open to Offers, and the roles other partners invited them to. */
 export type NetworkInvite = { jobId: string; jobTitle: string; org: string; at: string };
 export type Network = { open: boolean; invites: NetworkInvite[] };
-export type Application = { job: { title: string; org: string }; stage: string; interview: ApplicationInterview | null; offer: ApplicationOffer | null; feedback?: InterviewFeedback[]; network?: Network };
+export type Application = { job: { title: string; org: string }; stage: string; interview: ApplicationInterview | null; offer: ApplicationOffer | null; feedback?: InterviewFeedback[]; network?: Network; internship?: Internship | null };
 /** What the candidate rates an interview on (clp-api feedback-rules CONTEXTS.interview.p, the admin's labels). */
 export const RATE_QUESTIONS = ['Clear Communication', 'Respectful and On Time', 'Role Matched the Post', 'Overall Experience'];
 

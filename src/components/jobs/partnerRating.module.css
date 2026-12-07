@@ -1,0 +1,22 @@
+/* "Candidates rate them": stars, the score and how many reviews. */
+.rating {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-size: 13px;
+}
+
+.stars {
+  color: #d7d2c7;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+.stars .on {
+  color: #c9a24a;
+}
+
+.muted {
+  color: #666;
+}
