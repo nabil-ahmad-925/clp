@@ -21,9 +21,10 @@ import { ProductDetail, type DetailStore } from '@/components/shop/ShopView';
 import { articleDate, fetchArticle, storyCard, type Article } from '@/content/articles';
 import { CART_EVENT, cartChanged, checkoutHref, getCart, keepCodes, readCodes, removeLine, setLineQty, type Cart } from '@/content/cart';
 import { fetchAllAlbums, type LiveAlbum } from '@/content/albums';
-import { fetchJobs, jobTypeLabel, payText, placeText, postedAgo, unpaidText, type Job } from '@/content/jobs';
+import { fetchJobsPage, jobTypeLabel, payText, placeText, postedAgo, unpaidText, type Job } from '@/content/jobs';
 import PartnerRating from '@/components/jobs/PartnerRating';
 import ResumeField from '@/components/jobs/ResumeField';
+import ApplyMinor from '@/components/jobs/ApplyMinor';
 import { JOB_STARTS, useJobApplication } from '@/components/jobs/useJobApplication';
 import { isBookable, toItem, waitlistPageHref } from '@/content/listings';
 import { useWaitlists } from '@/components/sections/useWaitlists';
@@ -149,8 +150,9 @@ export default function PartnerPageView({ data }: { data: PartnerPageResponse })
   const [jobs, setJobs] = useState<Job[]>([]);
   useEffect(() => {
     let live = true;
-    fetchJobs().then(
-      (items) => live && setJobs(items.filter((j) => j.partner?.slug === page.slug)),
+    // The API picks this partner's open roles (newest first); a partner's page shows up to 100.
+    fetchJobsPage({ q: '', loc: '', sports: [], types: [], roles: [], workplaces: [], sort: 'newest', page: 1, size: 100, partner: page.slug }).then(
+      (r) => live && setJobs(r.items),
       () => {},
     );
     return () => {
@@ -750,6 +752,7 @@ function JobDialog({ page, job, onClose }: { page: PartnerPageData; job: Job; on
               <input type="tel" autoComplete="tel" maxLength={40} value={form.phone} onChange={set('phone')} />
             </label>
           </div>
+          <ApplyMinor minor={app.minor} guardianName={form.guardianName} guardianEmail={form.guardianEmail} onMinor={app.setMinor} set={set} />
           <ResumeField file={app.resume} onChoose={app.chooseResume} onRemove={app.removeResume} disabled={Boolean(app.busy) || page.preview} />
           <label className={s.applyField}>
             <span>

@@ -80,6 +80,9 @@ export type ApplyInput = {
   coverLetter?: string;
   accommodation?: string;
   website?: string;
+  /** Under 18: their guardian is on the conversation. */
+  minor?: boolean;
+  guardian?: { name: string; email: string };
 };
 export const applyToJob = (input: ApplyInput) =>
   call<{ link: string; threadId: string; already?: boolean }>('/messages/job', { method: 'POST', body: JSON.stringify(input) });

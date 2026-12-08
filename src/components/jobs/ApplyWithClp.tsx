@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import type { Job } from '@/content/jobs';
+import ApplyMinor from './ApplyMinor';
 import ResumeField from './ResumeField';
 import c from './jobs.module.css';
 import { JOB_STARTS, useJobApplication } from './useJobApplication';
@@ -55,6 +56,7 @@ export default function ApplyWithClp({ job, onBack, onClose, onSent }: { job: Jo
             <input type="tel" autoComplete="tel" maxLength={40} value={form.phone} onChange={set('phone')} />
           </label>
         </div>
+        <ApplyMinor minor={app.minor} guardianName={form.guardianName} guardianEmail={form.guardianEmail} onMinor={app.setMinor} set={set} />
         <ResumeField file={app.resume} onChoose={app.chooseResume} onRemove={app.removeResume} disabled={Boolean(app.busy)} />
         <label className={c.applyField}>
           <span>

@@ -71,17 +71,6 @@ export const payShort = (job: Pick<Job, 'payMin' | 'payMax' | 'payUnit'>) =>
 /** A role with no pay listed that is unpaid by design: volunteers, and interns (an unpaid internship gives school credit; a paid one must show its pay). '' otherwise. */
 export const unpaidText = (job: Pick<Job, 'type'>) => (job.type === 'volunteer' ? 'Unpaid · Volunteer' : job.type === 'internship' ? 'Unpaid · School Credit' : '');
 
-/**
- * About how many hours of work each pay unit is, for "Highest pay" across units: a session about an hour, a day 8, a
- * week 40, a month 173, a year 2,080, a stipend (the total) 12 weeks.
- */
-const UNIT_HOURS: Record<string, number> = { hour: 1, session: 1, day: 8, week: 40, month: 173, year: 2080, stipend: 480 };
-/** A role's top pay per hour (as near as its unit allows); -1 when not given (last under "Highest pay"). */
-export const hourlyPay = (job: Pick<Job, 'payMin' | 'payMax' | 'payUnit'>) => {
-  const top = job.payMax ?? job.payMin;
-  return top == null ? -1 : top / (UNIT_HOURS[job.payUnit] ?? 1);
-};
-
 /** Whole days from today (the reader's) to a YYYY-MM-DD day: 0 today, negative past. */
 export const daysUntil = (day: string, now = new Date()) => {
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
@@ -148,8 +137,24 @@ async function read<T>(path: string): Promise<T> {
   }
 }
 
-/** The open roles, newest first. */
-export const fetchJobs = () => read<{ items: Job[] }>('/jobs').then((r) => r.items);
+
+/** The board's choices, sent to the API, which searches, filters, sorts and pages (the board never loads every role). */
+export type JobsQuery = { q: string; loc: string; sports: string[]; types: string[]; roles: string[]; workplaces: string[]; sort: 'newest' | 'pay' | 'closing'; page: number; size: number; ids?: string[]; partner?: string };
+/** Roles matching the search and location, counted by type, kind, workplace and sports: the filter menus' counts. */
+export type JobCell = { type: string; role: string; workplace: string; sports: string[]; n: number };
+export type JobsPage = { items: Job[]; total: number; page: number; size: number; cells: JobCell[]; places: { value: string; count: number }[]; gone: string[] };
+export function fetchJobsPage(x: JobsQuery) {
+  const p = new URLSearchParams({ page: String(x.page), size: String(x.size), sort: x.sort });
+  if (x.q) p.set('q', x.q);
+  if (x.loc) p.set('loc', x.loc);
+  if (x.sports.length) p.set('sport', x.sports.join(','));
+  if (x.types.length) p.set('type', x.types.join(','));
+  if (x.roles.length) p.set('role', x.roles.join(','));
+  if (x.workplaces.length) p.set('workplace', x.workplaces.join(','));
+  if (x.ids) p.set('ids', x.ids.join(','));
+  if (x.partner) p.set('partner', x.partner);
+  return read<JobsPage>(`/jobs?${p}`);
+}
 /** One open role (a shared link to one no longer open: an error). */
 export const fetchJob = (id: string) => read<{ job: Job }>(`/jobs/${encodeURIComponent(id)}`).then((r) => r.job);
 

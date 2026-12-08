@@ -47,6 +47,8 @@ export default function ApplicationCard({ id, t, version, onAnswered }: Props) {
   const canPick = app.interview?.status === 'invited' && app.interview.slots.length > 0;
   // A past round they haven't rated yet (the design's note under the card).
   const toRate = (app.feedback ?? []).find((f) => !f.mine);
+  // Rated already (now or before): a line says so, so the button leaving isn't a mystery.
+  const ratedWith = rated ? toRate?.withName : !toRate ? (app.feedback ?? []).find((f) => f.mine)?.withName : undefined;
   const done = (next: Application, said: string) => {
     replace(next);
     setOpen('');
@@ -90,6 +92,11 @@ export default function ApplicationCard({ id, t, version, onAnswered }: Props) {
           <button type="button" className={`${g.primary} ${s.small}`} onClick={() => setOpen('rate')}>
             Rate Interview
           </button>
+        </div>
+      )}
+      {ratedWith && (
+        <div className={s.rate} role="status">
+          <span>✓ You rated your interview with {ratedWith}. Thank you.</span>
         </div>
       )}
       {app.internship && <InternshipBox key={JSON.stringify(app.internship)} id={id} t={t} internship={app.internship} />}

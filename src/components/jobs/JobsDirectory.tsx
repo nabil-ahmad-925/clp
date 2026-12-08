@@ -8,7 +8,7 @@ import { createPortal } from 'react-dom';
 import { LuArrowUpDown, LuBriefcase, LuBuilding2, LuHeart, LuMapPin, LuSearch, LuShapes, LuShieldCheck, LuVolleyball } from 'react-icons/lu';
 import BecomePartner from '@/components/partners/BecomePartner';
 import BioModal from '@/components/sections/BioModal';
-import { NO_SEARCH, fold, useSharedSearch, type Search } from '@/components/sections/DirectorySearch';
+import { NO_SEARCH, useSharedSearch } from '@/components/sections/DirectorySearch';
 import t from '@/components/sections/TeamDirectory.module.css';
 import FilterChip from '@/components/ui/FilterChip';
 import { AppliedPill } from '@/components/ui/FilterPopover';
@@ -22,8 +22,6 @@ import {
   JOB_WORKPLACES,
   daysUntil,
   fetchJob,
-  fetchJobs,
-  hourlyPay,
   jobCategoryLabel,
   jobTypeLabel,
   lines,
@@ -41,6 +39,8 @@ import type { FacilityCard } from '@/content/types';
 import c from './jobs.module.css';
 import ApplyWithClp from './ApplyWithClp';
 import PartnerRating from './PartnerRating';
+import { countCells } from './jobCounts';
+import { useJobsPage } from './useJobsPage';
 
 const PAGE_SIZES = [12, 24, 48];
 const sportLabel = (id: string) => PARTNER_SPORTS.find((s) => s.id === id)?.label ?? id;
@@ -55,38 +55,12 @@ const VALID: Record<keyof Filters, string[]> = {
   workplaces: JOB_WORKPLACES.map((x) => x.id),
 };
 
-const matches = (j: Job, f: Filters, search: Search) => {
-  // A role listing no sport is for any sport.
-  if (f.sports.length && j.sports.length && !j.sports.some((s) => f.sports.includes(s))) return false;
-  if (f.types.length && !f.types.includes(j.type)) return false;
-  if (f.roles.length && !f.roles.includes(j.category)) return false;
-  if (f.workplaces.length && !f.workplaces.includes(j.workplace)) return false;
-  const text = fold([j.title, j.organization, j.description, jobCategoryLabel(j.category), jobTypeLabel(j.type)].join(' '));
-  if (
-    !fold(search.q)
-      .split(/\s+/)
-      .filter(Boolean)
-      .every((w) => text.includes(w))
-  )
-    return false;
-  if (!search.loc) return true;
-  const where = fold(`${j.location} ${j.workplace === 'remote' ? 'remote' : ''}`);
-  return where.includes(fold(search.loc));
-};
-
 const SORTS = [
   { value: 'newest', label: 'Newest' },
   { value: 'pay', label: 'Highest Pay' },
   { value: 'closing', label: 'Closing Soon' },
 ] as const;
 type JobSort = (typeof SORTS)[number]['value'];
-const ORDER: Record<JobSort, (a: Job, b: Job) => number> = {
-  newest: (a, b) => b.postedAt.localeCompare(a.postedAt),
-  // The best paid (per hour, as near as each unit allows) first; those without pay last.
-  pay: (a, b) => hourlyPay(b) - hourlyPay(a) || b.postedAt.localeCompare(a.postedAt),
-  // Those with a deadline first, the nearest first.
-  closing: (a, b) => (a.deadline || '9999').localeCompare(b.deadline || '9999') || b.postedAt.localeCompare(a.postedAt),
-};
 
 /** A role's job type tag colours (the design's): internships gold, contracts teal, volunteering grey, the rest neutral. */
 const TYPE_TAG: Record<string, string> = { internship: c.tagGold, contract: c.tagTeal, volunteer: c.tagGrey };
@@ -169,8 +143,6 @@ function Directory() {
   const params = useSearchParams();
   const shared = useSharedSearch();
   const search = shared?.search ?? NO_SEARCH;
-  const [items, setItems] = useState<Job[] | null>(null);
-  const [failed, setFailed] = useState('');
   const [filters, setFilters] = useState<Filters>(() => {
     const f = { ...NO_FILTERS };
     (Object.keys(PARAMS) as (keyof Filters)[]).forEach((k) => (f[k] = params.getAll(PARAMS[k]).filter((v) => VALID[k].includes(v))));
@@ -191,27 +163,16 @@ function Directory() {
   const [toast, setToast] = useState<{ text: string; n: number; action?: { label: string; run: () => void } }>({ text: '', n: 0 });
   const top = useRef<HTMLDivElement>(null);
 
+  // One page from the API: it searches, filters, sorts and pages (Saved: this device's roles, by id).
+  const key = JSON.stringify([filters, search, size, sort, savedOnly]);
+  const index = page.key === key ? page.index : 0;
+  const { data, error: failed } = useJobsPage({ q: search.q, loc: search.loc, ...filters, sort, page: index + 1, size, ...(savedOnly ? { ids: saved.ids } : {}) });
+  // The location field suggests the roles' cities, and Remote (the API counts them).
   const setPlaces = shared?.setPlaces;
+  const places = data?.places;
   useEffect(() => {
-    let active = true;
-    fetchJobs().then(
-      (jobs) => {
-        if (!active) return;
-        setItems(jobs);
-        // The location field suggests the roles' cities, and Remote.
-        const places = new Map<string, number>();
-        jobs.forEach((j) => {
-          if (j.location) places.set(j.location, (places.get(j.location) ?? 0) + 1);
-          if (j.workplace === 'remote') places.set('Remote', (places.get('Remote') ?? 0) + 1);
-        });
-        setPlaces?.([...places].map(([value, count]) => ({ value, label: value, count })));
-      },
-      (err) => active && (setFailed(err instanceof Error ? err.message : 'Could not load the jobs.'), setItems([])),
-    );
-    return () => {
-      active = false;
-    };
-  }, [setPlaces]);
+    if (places) setPlaces?.(places.map((x) => ({ value: x.value, label: x.value, count: x.count })));
+  }, [places, setPlaces]);
 
   const register = shared?.register;
   const setSearch = shared?.setSearch;
@@ -289,16 +250,13 @@ function Directory() {
     }));
   };
 
-  if (!items) return <Skeleton />;
-  const savedJobs = items.filter((j) => saved.has(j.id));
+  if (!data) return failed ? <div className={t.listingEmpty} role="alert">{failed}</div> : <Skeleton />;
   // Saved roles no longer on the board (filled, or past their deadline).
-  const closed = failed ? [] : saved.ids.filter((id) => !items.some((j) => j.id === id));
-  const shown = (savedOnly ? savedJobs : items.filter((j) => matches(j, filters, search))).sort(ORDER[sort]);
-  const count = (f: Filters) => items.filter((j) => matches(j, f, search)).length;
-  const key = JSON.stringify([filters, search, size, sort, savedOnly]);
-  const pageCount = Math.max(1, Math.ceil(shown.length / size));
-  const index = page.key === key ? Math.min(page.index, pageCount - 1) : 0;
-  const pageItems = shown.slice(index * size, (index + 1) * size);
+  const closed = savedOnly ? data.gone : [];
+  const shownTotal = data.total;
+  const count = (f: Filters) => countCells(data.cells, f);
+  const pageCount = Math.max(1, Math.ceil(shownTotal / size));
+  const pageItems = data.items;
   const goTo = (n: number) => {
     setPage({ key, index: n });
     top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -308,7 +266,7 @@ function Directory() {
     apply(NO_FILTERS);
     if (search.q || search.loc) setSearch?.(NO_SEARCH);
   };
-  const lastPage = index === pageCount - 1;
+  const lastPage = data.page >= pageCount;
 
   // Each filter's options A to Z.
   const options = (k: keyof Filters, list: { id: string; label: string }[]) =>
@@ -326,7 +284,7 @@ function Directory() {
   )
     // The filters A to Z by name (as the experiences').
     .sort((a, b) => a.name.localeCompare(b.name));
-  const selected = jobId ? items.find((j) => j.id === jobId) : undefined;
+  const selected = jobId ? pageItems.find((j) => j.id === jobId) : undefined;
 
   return (
     <div ref={top} className={`${t.directory} ${t.listing}`} data-listing="">
@@ -391,16 +349,16 @@ function Directory() {
             {!savedOnly && (
               <button
                 type="button"
-                className={`${c.savedBtn} ${savedJobs.length ? c.savedBtnOn : ''}`}
-                aria-label={`Saved jobs, ${savedJobs.length}`}
+                className={`${c.savedBtn} ${saved.ids.length ? c.savedBtnOn : ''}`}
+                aria-label={`Saved jobs, ${saved.ids.length}`}
                 onClick={() => showSaved(true)}
               >
                 <LuHeart aria-hidden />
                 <span className={c.savedLabel}>Saved</span>
-                {savedJobs.length > 0 && (
+                {saved.ids.length > 0 && (
                   // Keyed by the count: it pops on each save.
-                  <span key={savedJobs.length} className={c.savedCount}>
-                    {savedJobs.length}
+                  <span key={saved.ids.length} className={c.savedCount}>
+                    {saved.ids.length}
                   </span>
                 )}
               </button>
@@ -426,7 +384,7 @@ function Directory() {
           <div className={t.listingEmpty} role="alert">
             {failed}
           </div>
-        ) : savedOnly && shown.length === 0 ? (
+        ) : savedOnly && shownTotal === 0 ? (
           <div className={c.savedEmpty} role="status">
             <span className={c.savedEmptyHeart} aria-hidden>
               <LuHeart />
@@ -437,7 +395,7 @@ function Directory() {
               Browse Jobs
             </button>
           </div>
-        ) : shown.length === 0 && items.length > 0 ? (
+        ) : shownTotal === 0 && countCells(data.cells, NO_FILTERS) > 0 ? (
           <div className={t.listingEmpty} role="status">
             No jobs match these filters.{' '}
             <button type="button" className={t.listingClear} onClick={clearAll}>
@@ -458,16 +416,16 @@ function Directory() {
                 onCard={() => (j.partner ? setAbout(j.partner.slug) : openJob(j.id))}
               />
             ))}
-            {lastPage && !savedOnly && <Hiring empty={items.length === 0} />}
+            {lastPage && !savedOnly && <Hiring empty={countCells(data.cells, NO_FILTERS) === 0} />}
           </div>
         )}
 
-        {shown.length > PAGE_SIZES[0] && (
+        {shownTotal > PAGE_SIZES[0] && (
           <Pager
             className={t.pager}
-            page={index}
+            page={data.page - 1}
             pageCount={pageCount}
-            total={shown.length}
+            total={shownTotal}
             shown={pageItems.length}
             pageSize={size}
             sizes={PAGE_SIZES}

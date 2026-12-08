@@ -30,8 +30,9 @@ export function useJobApplication(job: Job, partnerName: string) {
   // this runs in the browser only.
   const [form, setForm] = useState(() => {
     const me = partnerUser();
-    return { name: me?.name ?? '', email: me?.email ?? '', phone: '', link: '', note: '', start: 'now', coverLetter: '', accommodation: '', website: '' };
+    return { name: me?.name ?? '', email: me?.email ?? '', phone: '', link: '', note: '', start: 'now', coverLetter: '', accommodation: '', website: '', guardianName: '', guardianEmail: '' };
   });
+  const [minor, setMinor] = useState(false);
   // The poster's quick questions, answered by id.
   const [answers, setAnswers] = useState<Record<string, string>>({});
   // Open to Offers (the CLP Network): other partners may invite them; off unless they tick it.
@@ -61,6 +62,7 @@ export function useJobApplication(job: Job, partnerName: string) {
     if (!form.name.trim() || !form.email.trim() || !form.note.trim()) return setError('Add your name, your e-mail and a few lines about you, please.');
     if (questions.some((q) => !answers[q.id]?.trim())) return setError('Answer each of the quick questions, please.');
     if (cover === 'required' && !form.coverLetter.trim()) return setError('This role asks for a cover letter.');
+    if (minor && (!form.guardianName.trim() || !form.guardianEmail.trim())) return setError('Add your guardian’s name and e-mail, please.');
     setError('');
     try {
       let uploaded;
@@ -71,9 +73,11 @@ export function useJobApplication(job: Job, partnerName: string) {
         uploaded = await uploadResume(job.id, resume.type ? resume : new File([resume], resume.name, { type: typed }));
       }
       setBusy('sending');
+      const { guardianName, guardianEmail, ...fields } = form;
       const r = await applyToJob({
         jobId: job.id,
-        ...form,
+        ...fields,
+        ...(minor ? { minor: true, guardian: { name: guardianName.trim(), email: guardianEmail.trim() } } : {}),
         name: form.name.trim(),
         email: form.email.trim(),
         phone: form.phone.trim(),
@@ -99,5 +103,5 @@ export function useJobApplication(job: Job, partnerName: string) {
     }
   };
   const answer = (id: string) => (e: { target: { value: string } }) => setAnswers((a) => ({ ...a, [id]: e.target.value }));
-  return { form, set, openToOffers, setOpenToOffers: setOpenToOffersOn, questions, answers, answer, cover, resume, chooseResume, removeResume: () => setResume(null), busy, error, sent, submit };
+  return { form, set, minor, setMinor, openToOffers, setOpenToOffers: setOpenToOffersOn, questions, answers, answer, cover, resume, chooseResume, removeResume: () => setResume(null), busy, error, sent, submit };
 }
