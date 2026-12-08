@@ -3,12 +3,12 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useRef, useState, type MouseEvent } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { LuArrowUpDown, LuBriefcase, LuBuilding2, LuHeart, LuMapPin, LuSearch, LuShapes, LuShieldCheck, LuVolleyball } from 'react-icons/lu';
+import { LuArrowUpDown, LuBriefcase, LuBuilding2, LuHeart, LuMapPin, LuSearch, LuShapes, LuVolleyball } from 'react-icons/lu';
 import BecomePartner from '@/components/partners/BecomePartner';
-import BioModal from '@/components/sections/BioModal';
 import { NO_SEARCH, useSharedSearch } from '@/components/sections/DirectorySearch';
+import grid from '@/components/sections/ListingCardGrid.module.css';
 import t from '@/components/sections/TeamDirectory.module.css';
 import FilterChip from '@/components/ui/FilterChip';
 import { AppliedPill } from '@/components/ui/FilterPopover';
@@ -26,18 +26,18 @@ import {
   jobTypeLabel,
   lines,
   payShort,
-  postedAgo,
   shortDate,
   startText,
   workplaceLabel,
   type Job,
   unpaidText,
 } from '@/content/jobs';
-import { ADMIN_URL, PARTNER_SPORTS, fetchPartnerPage, partnerHref } from '@/content/partnerPages';
+import { ADMIN_URL, PARTNER_SPORTS, partnerHref } from '@/content/partnerPages';
 import { site } from '@/content/site';
-import type { FacilityCard } from '@/content/types';
 import c from './jobs.module.css';
 import ApplyWithClp from './ApplyWithClp';
+import JobLearnMore from './JobLearnMore';
+import JobListingCard from './JobListingCard';
 import PartnerRating from './PartnerRating';
 import { countCells } from './jobCounts';
 import { useJobsPage } from './useJobsPage';
@@ -62,21 +62,9 @@ const SORTS = [
 ] as const;
 type JobSort = (typeof SORTS)[number]['value'];
 
-/** A role's job type tag colours (the design's): internships gold, contracts teal, volunteering grey, the rest neutral. */
-const TYPE_TAG: Record<string, string> = { internship: c.tagGold, contract: c.tagTeal, volunteer: c.tagGrey };
 
-/** Posted in the last 3 days: NEW on its card. */
-const isNew = (j: Job) => Date.now() - Date.parse(j.postedAt) < 3 * 86_400_000;
-/** "Posted today", "Yesterday", "5 days ago"… */
-const posted = (j: Job) => (postedAgo(j.postedAt) === 'Today' ? 'Posted today' : postedAgo(j.postedAt));
 /** Its deadline in a week or less: shown in red. */
 const closingSoon = (j: Job) => Boolean(j.deadline) && daysUntil(j.deadline) <= 7;
-/** "Apply by Oct 24", or "Rolling" (open until filled). */
-const applyBy = (j: Job) => (j.deadline ? `Apply by ${shortDate(j.deadline)}` : 'Rolling');
-/** "$25–$30 / hr", "Unpaid · Volunteer" or "Pay Not Listed". */
-const payLine = (j: Job) => payShort(j) || unpaidText(j) || 'Pay Not Listed';
-/** "San Jose, CA (On-site)", "Remote". */
-const where = (j: Job) => (j.location ? `${j.location} (${workplaceLabel(j.workplace)})` : workplaceLabel(j.workplace));
 /** Its photo: its own cover, else its partner's page photo; '' for none (its colour and CLP's mark). */
 const photoOf = (j: Job) => j.image || j.partner?.hero || '';
 
@@ -130,7 +118,7 @@ function Skeleton() {
   return (
     <div className={`${t.directory} ${t.listing}`} data-listing="">
       <div className={t.bar} />
-      <div className={t.listingGrid} aria-hidden>
+      <div className={`${t.listingGrid} ${grid.twoUp}`} aria-hidden>
         {Array.from({ length: 8 }, (_, i) => (
           <div key={i} className={`${t.skeleton} ${c.skeleton}`} />
         ))}
@@ -154,8 +142,8 @@ function Directory() {
   const [view, setView] = useState<ResultsView>(() => (params.get('cards') === 'list' ? 'list' : 'grid'));
   const [page, setPage] = useState({ key: '', index: 0 });
   const [jobId, setJobId] = useState(() => params.get('job') ?? '');
-  // The partner whose Learn More is open (a click on their role's card).
-  const [about, setAbout] = useState('');
+  // The role whose Learn More is open (a click on its card).
+  const [about, setAbout] = useState<Job | null>(null);
   const saved = useStoredIds('clp-saved-jobs');
   const applied = useStoredIds('clp-applied-jobs');
   // Only the saved roles (Saved, ?saved=1).
@@ -403,17 +391,18 @@ function Directory() {
             </button>
           </div>
         ) : (
-          <div key={view} className={view === 'list' ? c.list : t.listingGrid}>
-            {pageItems.map((j) => (
-              <JobCard
+          <div key={view} className={view === 'list' ? t.listingList : `${t.listingGrid} ${grid.twoUp}`}>
+            {pageItems.map((j, i) => (
+              <JobListingCard
                 key={j.id}
                 job={j}
                 view={view}
+                eager={i < 4}
                 saved={saved.has(j.id)}
                 onSave={() => toggleSaved(j)}
-                onOpen={() => openJob(j.id)}
-                // A partner's role: who they are (their Learn More); CLP's own: the role itself.
-                onCard={() => (j.partner ? setAbout(j.partner.slug) : openJob(j.id))}
+                onView={() => openJob(j.id)}
+                // The card: the role's Learn More (as the experiences'); View Job: the role itself.
+                onOpen={() => setAbout(j)}
               />
             ))}
             {lastPage && !savedOnly && <Hiring empty={countCells(data.cells, NO_FILTERS) === 0} />}
@@ -449,7 +438,9 @@ function Directory() {
           onClose={() => openJob('')}
         />
       )}
-      {about && <PartnerAbout slug={about} onClose={() => setAbout('')} onError={(text) => setToast((x) => ({ text, n: x.n + 1 }))} />}
+      {about && (
+        <JobLearnMore job={about} onClose={() => setAbout(null)} />
+      )}
       {toast.text && (
         <div className={c.toast} role="status">
           {toast.text}
@@ -493,183 +484,6 @@ function OrgMark({ job, size }: { job: Job; size: number }) {
 
 /** "✓ CLP Partner" (a partner with a live page), "✓ CLP" (CLP's own); nothing for others. */
 const badgeOf = (j: Job) => (j.partner ? 'CLP Partner' : j.clp ? 'CLP' : '');
-
-/** The heart: saves the role on this device. */
-function SaveHeart({ job, saved, onSave }: { job: Job; saved: boolean; onSave: () => void }) {
-  return (
-    <button
-      type="button"
-      className={`${c.heart} ${saved ? c.heartOn : ''}`}
-      aria-label={saved ? `Remove ${job.title} from saved jobs` : `Save ${job.title}`}
-      aria-pressed={saved}
-      onClick={(e: MouseEvent) => {
-        e.stopPropagation();
-        onSave();
-      }}
-    >
-      <svg width="18" height="18" viewBox="0 0 24 24" fill={saved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden>
-        <path d="M12 20.5 4.2 12.9A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 7.8 6.3z" />
-      </svg>
-    </button>
-  );
-}
-
-/** A role's photo (its cover, its partner's page photo, else its colour with CLP's mark), NEW and Youth Role, the heart. */
-function JobPhoto({ job: j, saved, onSave, children }: { job: Job; saved: boolean; onSave: () => void; children?: React.ReactNode }) {
-  const photo = photoOf(j);
-  return (
-    <span className={c.photo} style={photo ? { backgroundImage: `url("${photo}")` } : { background: j.partner?.color ?? (j.clp ? '#0a0a0a' : '#333') }}>
-      {!photo && <img className={c.photoMark} src={site.logo.light} alt="" />}
-      <span className={c.badges}>
-        {isNew(j) && <span className={c.newTag}>NEW</span>}
-        {j.backgroundCheck && (
-          <span className={c.youthTag}>
-            <LuShieldCheck aria-hidden /> Youth Role
-          </span>
-        )}
-      </span>
-      <SaveHeart job={j} saved={saved} onSave={onSave} />
-      {children}
-    </span>
-  );
-}
-
-/** A role's type and sports tags. */
-function Tags({ job: j }: { job: Job }) {
-  return (
-    <span className={c.tags}>
-      <span className={`${c.tag} ${TYPE_TAG[j.type] ?? ''}`}>{jobTypeLabel(j.type)}</span>
-      {j.sports.slice(0, 2).map((s) => (
-        <span key={s} className={c.tag}>
-          {sportLabel(s)}
-        </span>
-      ))}
-      {j.sports.length > 2 && <span className={c.tag}>+{j.sports.length - 2}</span>}
-    </span>
-  );
-}
-
-/**
- * A role's card (the Jobs Board design): its photo, the poster's logo half over its bottom edge with their name and how
- * they're verified beside it, the kind of role, the title, its tags, where and the pay, then when it was posted, its
- * deadline and View Job; in the list view a row (photo, the role, then the pay, dates, View Job and Save). View Job opens
- * the role; the rest of the card who posted it (a partner's Learn More, as the experiences').
- */
-function JobCard({
-  job: j,
-  view,
-  saved,
-  onSave,
-  onOpen,
-  onCard,
-}: {
-  job: Job;
-  view: ResultsView;
-  saved: boolean;
-  /** The heart; View Job (the role's popup); the rest of the card (its partner's Learn More). */
-  onSave: () => void;
-  onOpen: () => void;
-  onCard: () => void;
-}) {
-  const badge = badgeOf(j);
-  const paid = Boolean(payShort(j));
-  const deadline = <span className={closingSoon(j) ? c.deadlineSoon : c.deadline}>{applyBy(j)}</span>;
-  const viewJob = (
-    <button
-      type="button"
-      className={c.viewJob}
-      aria-haspopup="dialog"
-      onClick={(e) => {
-        e.stopPropagation();
-        onOpen();
-      }}
-    >
-      View Job{' '}
-      <span className="glyph" aria-hidden>
-        →
-      </span>
-    </button>
-  );
-  if (view === 'list')
-    return (
-      <article className={c.row} onClick={onCard}>
-        <JobPhoto job={j} saved={saved} onSave={onSave}>
-          <span className={c.rowMark}>
-            <OrgMark job={j} size={64} />
-          </span>
-        </JobPhoto>
-        <span className={c.rowBody}>
-          <span className={c.rowOrg}>
-            <strong>{j.organization}</strong>
-            {badge && <span className={c.badge}>✓ {badge}</span>}
-          </span>
-          <span className={c.kind}>{jobCategoryLabel(j.category)}</span>
-          <span className={`${c.title} ${c.rowTitle}`}>{j.title}</span>
-          <Tags job={j} />
-          <span className={c.fact}>
-            <LuMapPin aria-hidden /> {where(j)}
-          </span>
-        </span>
-        <span className={c.rowSide}>
-          <span className={c.rowDates}>
-            <strong className={paid ? c.rowPay : c.rowPayNone}>{payLine(j)}</strong>
-            <span className={c.posted}>{posted(j)}</span>
-            {deadline}
-          </span>
-          <span className={c.rowActions}>
-            {viewJob}
-            <button
-              type="button"
-              className={c.saveBtn}
-              aria-pressed={saved}
-              onClick={(e) => {
-                e.stopPropagation();
-                onSave();
-              }}
-            >
-              {saved ? '♥ Saved' : '♡ Save'}
-            </button>
-          </span>
-        </span>
-      </article>
-    );
-  return (
-    <article className={c.card} onClick={onCard}>
-      <JobPhoto job={j} saved={saved} onSave={onSave} />
-      {/* The poster's logo half over the photo's edge, their name and how they're verified beside it (the design's). */}
-      <span className={c.cardHead}>
-        <OrgMark job={j} size={64} />
-        <span className={c.cardOrg}>
-          <strong>{j.organization}</strong>
-          {badge && <span className={c.badge}>✓ {badge}</span>}
-        </span>
-      </span>
-      <span className={c.cardBody}>
-        <span className={c.kind}>{jobCategoryLabel(j.category)}</span>
-        <span className={c.title}>{j.title}</span>
-        <Tags job={j} />
-        <span className={c.facts}>
-          <span className={c.fact}>
-            <LuMapPin aria-hidden /> {where(j)}
-          </span>
-          <span className={`${c.fact} ${paid ? c.pay : c.payNone}`}>
-            <span className={c.dollar} aria-hidden>
-              $
-            </span>
-            {payLine(j)}
-          </span>
-        </span>
-      </span>
-      <span className={c.cardFoot}>
-        <span className={c.dates}>
-          <span className={c.posted}>{posted(j)}</span>
-          {deadline}
-        </span>
-        {viewJob}
-      </span>
-    </article>
-  );
-}
 
 /** "Hiring?": how roles get here (a CLP partner posts them from their dashboard). */
 function Hiring({ empty }: { empty: boolean }) {
@@ -901,55 +715,5 @@ function JobPanel({
       </div>
     </div>,
     document.body,
-  );
-}
-
-/**
- * Who a partner is (a click on their role's card): their Learn More, the experiences' full-screen popup, from their
- * live page: their name, kind and area, about, photos and socials, with their profile to open.
- */
-function PartnerAbout({ slug, onClose, onError }: { slug: string; onClose: () => void; onError: (text: string) => void }) {
-  const [card, setCard] = useState<FacilityCard | null>(null);
-  const done = useRef({ onClose, onError });
-  useEffect(() => {
-    done.current = { onClose, onError };
-  });
-  useEffect(() => {
-    let active = true;
-    const escape = (text: string) => text.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]!);
-    fetchPartnerPage(slug).then(
-      ({ page: p }) =>
-        active &&
-        setCard({
-          image: p.logo || p.hero,
-          subtitle: [p.category, p.area].filter(Boolean).join(' · '),
-          title: p.name,
-          excerpt: '',
-          bio: '',
-          // The popup shows its buttons with a rich-text bio: their about, as paragraphs.
-          bioHtml: (p.about || `${p.name} is a CLP Partner.`)
-            .split(/\n{2,}/)
-            .map((para) => `<p>${escape(para)}</p>`)
-            .join(''),
-          bioImages: [p.hero, ...p.photos.map((x) => x.src)].filter(Boolean).slice(0, 8),
-          socials: p.socials,
-          buttons: [{ label: 'View Profile', href: partnerHref(p.slug) }],
-        }),
-      () => {
-        if (!active) return;
-        done.current.onError('Could not load this partner. Please try again.');
-        done.current.onClose();
-      },
-    );
-    return () => {
-      active = false;
-    };
-  }, [slug]);
-  return card ? (
-    <BioModal card={card} variant="wps" onClose={onClose} />
-  ) : (
-    <div className={c.toast} role="status">
-      Loading…
-    </div>
   );
 }

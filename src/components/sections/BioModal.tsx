@@ -20,6 +20,8 @@ type Props = {
    * "wps" = the team-directory plugin's popup (directories, /services/<slug>/), styled by the site's custom CSS.
    */
   variant?: 'nectar' | 'wps';
+  /** Long text (a role's Learn More): the text column scrolls instead of being cut off at the foot. */
+  scroll?: boolean;
 };
 
 /** Swipes shorter than this (px) are taps. */
@@ -32,7 +34,7 @@ const AUTOPLAY_MS = 4000;
  * press Esc to close. Several photos (`bioImages`) show as a carousel: arrows, dots, ←/→ keys and swiping; it also
  * moves on by itself every AUTOPLAY_MS, looping from the last photo to the first, only while the overlay is open.
  */
-export default function BioModal({ card, onClose, variant = 'nectar' }: Props) {
+export default function BioModal({ card, onClose, variant = 'nectar', scroll }: Props) {
   const [visible, setVisible] = useState(false);
   const photos = card.bioImages ?? [];
   const [slide, setSlide] = useState(0);
@@ -94,7 +96,7 @@ export default function BioModal({ card, onClose, variant = 'nectar' }: Props) {
   return createPortal(
     <div
       ref={dialogRef}
-      className={[styles.overlay, variant === 'wps' && styles.wps, visible && styles.open].filter(Boolean).join(' ')}
+      className={[styles.overlay, variant === 'wps' && styles.wps, scroll && styles.scroll, visible && styles.open].filter(Boolean).join(' ')}
       role="dialog"
       aria-modal="true"
       aria-label={`${card.subtitle} – ${card.title}`}

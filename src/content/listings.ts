@@ -305,7 +305,7 @@ export function hasValue(item: { tags: string[]; startDate?: string; endDate?: s
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /** Plain-text bio -> paragraphs (blank line = new paragraph, single line break kept), escaped. */
-const bioToHtml = (bio: string) =>
+export const bioToHtml = (bio: string) =>
   bio
     .split(/\n\s*\n/)
     .map((p) => p.trim())

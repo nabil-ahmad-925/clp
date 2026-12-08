@@ -465,6 +465,13 @@
   letter-spacing: -1px;
 }
 
+/* Long text (scroll): the same column, scrolling instead of being cut off at the foot. */
+.wps.scroll .details {
+  padding-bottom: 48px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 @media (max-width: 999px) {
   .wps .innerWrap {
     align-items: stretch;
@@ -475,6 +482,12 @@
     height: auto;
     max-height: none;
     padding: 0;
+  }
+
+  /* One column: the whole overlay scrolls (the text, then the photos), as without `scroll`. */
+  .wps.scroll .details {
+    padding: 0;
+    overflow: visible;
   }
 }
 

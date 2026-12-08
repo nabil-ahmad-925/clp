@@ -1,0 +1,83 @@
+/* What a role's card adds to the experiences' card (ListingCard.module.css). */
+
+/* The heart where it always was: the photo's top right, the size of the CLP tag across from it. */
+.heart.heart {
+  z-index: 2;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+}
+
+/* CLP's mark on a role without a photo, faint on its colour. */
+.mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 96px;
+  height: auto;
+  opacity: 0.35;
+  transform: translate(-50%, -50%);
+}
+
+/* Who posted it, on one line (their full name on hover), so every card's title starts at the same height. */
+.org {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Apply by within a week. */
+.soon {
+  color: #b03a2e;
+  font-weight: 700;
+}
+
+/* A narrow card (two to a row on a phone): the heart shrinks with the CLP tag (ListingCardTags). */
+@container listing-card (max-width: 260px) {
+  .heart.heart {
+    top: 8px;
+    right: 8px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .heart.heart svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+/* The sports line: the icon level with its first line (it may wrap to a second), at most two lines. */
+.sportFact {
+  align-items: flex-start;
+}
+
+.sportFact svg {
+  margin-top: calc((1.5em - 15px) / 2);
+}
+
+.sportText {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.5;
+}
+
+.more {
+  white-space: nowrap;
+}
+
+/* A narrow card cuts its facts to one line; the sports may still take two (then "+N"), the icon at its smaller size. */
+@container listing-card (max-width: 260px) {
+  .sportFact.sportFact {
+    display: flex;
+    gap: 5px;
+    white-space: normal;
+  }
+
+  .sportFact.sportFact svg {
+    margin-top: calc((1.5em - 12px) / 2);
+    margin-right: 0;
+    vertical-align: 0;
+  }
+}
