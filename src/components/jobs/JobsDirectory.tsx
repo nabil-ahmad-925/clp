@@ -41,6 +41,7 @@ import JobListingCard from './JobListingCard';
 import PartnerRating from './PartnerRating';
 import { countCells } from './jobCounts';
 import { useJobsPage } from './useJobsPage';
+import { MAX_SAVED, useSaved } from '@/components/saved/savedStore';
 
 const PAGE_SIZES = [12, 24, 48];
 const sportLabel = (id: string) => PARTNER_SPORTS.find((s) => s.id === id)?.label ?? id;
@@ -68,7 +69,7 @@ const closingSoon = (j: Job) => Boolean(j.deadline) && daysUntil(j.deadline) <= 
 /** Its photo: its own cover, else its partner's page photo; '' for none (its colour and CLP's mark). */
 const photoOf = (j: Job) => j.image || j.partner?.hero || '';
 
-/** Job ids kept on this device (saved, applied to): read once, written on each change. */
+/** Job ids kept on this device (applied to; saved ones are in components/saved): read once, written on each change. */
 function useStoredIds(key: string) {
   const [ids, setIds] = useState<string[]>(() => {
     try {
@@ -144,7 +145,8 @@ function Directory() {
   const [jobId, setJobId] = useState(() => params.get('job') ?? '');
   // The role whose Learn More is open (a click on its card).
   const [about, setAbout] = useState<Job | null>(null);
-  const saved = useStoredIds('clp-saved-jobs');
+  // The hearts: the site's one saved store (components/saved), the jobs' list as before (clp-saved-jobs).
+  const saved = useSaved('jobs');
   const applied = useStoredIds('clp-applied-jobs');
   // Only the saved roles (Saved, ?saved=1).
   const [savedOnly, setSavedOnly] = useState(() => params.get('saved') === '1');
@@ -154,7 +156,7 @@ function Directory() {
   // One page from the API: it searches, filters, sorts and pages (Saved: this device's roles, by id).
   const key = JSON.stringify([filters, search, size, sort, savedOnly]);
   const index = page.key === key ? page.index : 0;
-  const { data, error: failed } = useJobsPage({ q: search.q, loc: search.loc, ...filters, sort, page: index + 1, size, ...(savedOnly ? { ids: saved.ids } : {}) });
+  const { data, error: failed, loading, shown } = useJobsPage({ q: search.q, loc: search.loc, ...filters, sort, page: index + 1, size, ...(savedOnly ? { ids: saved.ids } : {}) });
   // The location field suggests the roles' cities, and Remote (the API counts them).
   const setPlaces = shared?.setPlaces;
   const places = data?.places;
@@ -229,7 +231,11 @@ function Directory() {
   };
   const toggleSaved = (j: Job) => {
     const was = saved.has(j.id);
-    saved.toggle(j.id);
+    if (was) saved.remove(j.id);
+    else if (!saved.add(j.id)) {
+      setToast((x) => ({ text: `You can save up to ${MAX_SAVED}. Remove some to save more.`, n: x.n + 1 }));
+      return;
+    }
     setToast((x) => ({
       text: was ? 'Removed from saved jobs' : 'Job saved',
       n: x.n + 1,
@@ -240,7 +246,9 @@ function Directory() {
 
   if (!data) return failed ? <div className={t.listingEmpty} role="alert">{failed}</div> : <Skeleton />;
   // Saved roles no longer on the board (filled, or past their deadline).
-  const closed = savedOnly ? data.gone : [];
+  // Saved opening or closing: the page on screen is the other list's until its own comes (placeholders meanwhile).
+  const switching = loading && Boolean(shown?.ids) !== savedOnly;
+  const closed = savedOnly && !switching ? data.gone : [];
   const shownTotal = data.total;
   const count = (f: Filters) => countCells(data.cells, f);
   const pageCount = Math.max(1, Math.ceil(shownTotal / size));
@@ -368,7 +376,13 @@ function Directory() {
             </button>
           </div>
         )}
-        {failed ? (
+        {switching ? (
+          <div className={view === 'list' ? t.listingList : `${t.listingGrid} ${grid.twoUp}`} aria-busy>
+            {Array.from({ length: view === 'list' ? 3 : 8 }, (_, i) => (
+              <div key={i} className={`${t.skeleton} ${view === 'list' ? t.listingSkeletonRow : c.skeleton}`} aria-hidden />
+            ))}
+          </div>
+        ) : failed ? (
           <div className={t.listingEmpty} role="alert">
             {failed}
           </div>
@@ -409,7 +423,7 @@ function Directory() {
           </div>
         )}
 
-        {shownTotal > PAGE_SIZES[0] && (
+        {!switching && shownTotal > PAGE_SIZES[0] && (
           <Pager
             className={t.pager}
             page={data.page - 1}

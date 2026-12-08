@@ -102,6 +102,7 @@ export default function PartnerExperiences({ page, items, onOpen, waitOf }: Prop
                   card={card}
                   view={view}
                   eager={i < 4}
+                  savable
                   facts={listingFacts(card)}
                   onOpen={() => onOpen(l)}
                   onBook={() => onOpen(l)}

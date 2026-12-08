@@ -27,6 +27,12 @@ import type { FilterPost } from '@/content/types';
 import DirectorySearch, { NO_SEARCH, fold, useSharedSearch, type Place, type Search } from './DirectorySearch';
 import dir from './TeamDirectory.module.css';
 import styles from './PostFilter.module.css';
+import SavedHeart from '@/components/saved/SavedHeart';
+import { SavedButton, SavedEmpty, SavedHeading } from '@/components/saved/SavedBar';
+import SavedScope from '@/components/saved/SavedScope';
+import { useSavedIds } from '@/components/saved/savedStore';
+import { useSavedCount } from '@/components/saved/useSavedCount';
+import saved from '@/components/saved/saved.module.css';
 
 type FilterCategory = { id: string; label: string; count: number };
 type Props = {
@@ -56,6 +62,8 @@ type Result = {
   authors: Record<string, number>;
   tags: Record<string, number>;
   places: Place[];
+  /** Saved's articles (&slugs=), not the list's. */
+  saved: boolean;
 };
 
 /** The tag filters' icons (Client Stories, Trending). */
@@ -130,8 +138,20 @@ export default function PostFilter({ categories: builtInCategories, posts: built
   const toggleTag = (tag: string, on: boolean) => applyTags(on ? [...tags, tag] : tags.filter((t) => t !== tag));
   const applySearch = (next: Search) => {
     setSearch({ q: tidy(next.q), loc: tidy(next.loc) });
+    // A search is across all the articles: back from Saved.
+    setSavedOnly(false);
     setPage(0);
   };
+  // Saved: this device's saved articles of the category alone, by the same request (&slugs=), its filters set aside
+  // (kept for coming back). A heart taken off in it takes the card out at once.
+  const [savedOnly, setSavedOnly] = useState(false);
+  const savedSlugs = useSavedIds('articles');
+  const showSaved = (on: boolean) => {
+    setSavedOnly(on);
+    setPage(0);
+    topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const savedCount = useSavedCount('articles', live ? (source ?? '') : null, (slugs) => countArticles({ category: source, slugs }));
   // The page's bar runs its searches here (back to page 1).
   const searchLatest = useRef(applySearch);
   useEffect(() => {
@@ -165,13 +185,14 @@ export default function PostFilter({ categories: builtInCategories, posts: built
 
   // The API's page for the current search, location, sports, lengths, page and page size.
   const [retry, setRetry] = useState(0);
-  const requestKey = JSON.stringify([source, sports, writer, lengths, tags, q, loc, sort, page, pageSize, retry]);
+  const requestKey = JSON.stringify([source, sports, writer, lengths, tags, q, loc, sort, page, pageSize, retry, savedOnly ? savedSlugs : null]);
   const [result, setResult] = useState<Result | null>(null);
   const [failedKey, setFailedKey] = useState<string | null>(null);
   useEffect(() => {
     if (!live) return;
     let active = true;
-    fetchArticles({ category: source, writer, sports, lengths, tags, q: q || undefined, loc: loc || undefined, sort, page: page + 1, limit: pageSize, counts: 1 }).then(
+    const shown = savedOnly ? { slugs: savedSlugs } : { writer, sports, lengths, tags, q: q || undefined, loc: loc || undefined };
+    fetchArticles({ category: source, ...shown, sort, page: page + 1, limit: pageSize, counts: 1 }).then(
       (r) => {
         if (!active) return;
         // Past the last page (articles removed meanwhile): the last page.
@@ -180,14 +201,14 @@ export default function PostFilter({ categories: builtInCategories, posts: built
         const places = Object.entries(r.places ?? {})
           .map(([slug, count]) => ({ value: slug, label: locationName(slug), count }))
           .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
-        setResult({ key: requestKey, posts: r.items.map(toFilterPost), total: r.total, counts: r.counts ?? {}, lengths: r.lengths ?? {}, authors: r.authors ?? {}, tags: r.tags ?? {}, places });
+        setResult({ key: requestKey, posts: r.items.map(toFilterPost), total: r.total, counts: r.counts ?? {}, lengths: r.lengths ?? {}, authors: r.authors ?? {}, tags: r.tags ?? {}, places, saved: savedOnly });
       },
       () => active && setFailedKey(requestKey),
     );
     return () => {
       active = false;
     };
-    // requestKey stands for source, sports, writer, lengths, tags, q, loc, sort, page, pageSize and retry.
+    // requestKey stands for source, sports, writer, lengths, tags, q, loc, sort, page, pageSize, retry and Saved.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [live, requestKey]);
   const failed = failedKey === requestKey;
@@ -223,6 +244,8 @@ export default function PostFilter({ categories: builtInCategories, posts: built
 
   const loading = live && !result && !failed;
   const pending = live && result !== null && result.key !== requestKey && !failed;
+  // Saved opening or closing: the cards on screen are the other list's until its own come (placeholders meanwhile).
+  const switching = pending && result?.saved !== savedOnly;
   const total = local ? localMatches.length : (result?.total ?? 0);
   const posts = local ? localMatches.slice(page * pageSize, (page + 1) * pageSize) : (result?.posts ?? []);
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
@@ -262,6 +285,10 @@ export default function PostFilter({ categories: builtInCategories, posts: built
       )}
       <div className={dir.bar}>
         <div className={dir.barRow}>
+          {savedOnly ? (
+            <SavedHeading noun="Articles" onBack={() => showSaved(false)} />
+          ) : (
+          <>
           <div className={`${dir.filters} ${loading ? dir.busy : ''}`} inert={loading}>
             {sportOptions.length > 0 && (
               <FilterChip
@@ -370,7 +397,10 @@ export default function PostFilter({ categories: builtInCategories, posts: built
               }}
             />
           </div>
+          </>
+          )}
           <div className={`${dir.sortSlot} ${loading ? dir.busy : ''}`} inert={loading}>
+            {live && !local && !savedOnly && <SavedButton count={savedCount} noun="articles" onClick={() => showSaved(true)} />}
             <span className={dir.sortDesktop}>
               <PillSelect value={sort} options={ARTICLE_SORTS} onChange={chooseSort} label="Sort articles" icon={<LuArrowUpDown />} />
             </span>
@@ -386,8 +416,9 @@ export default function PostFilter({ categories: builtInCategories, posts: built
           </div>
         )}
       </div>
+      <SavedScope onView={!local ? () => showSaved(true) : undefined}>
       <div className={`${styles.results} ${pending ? styles.pending : ''}`} aria-busy={loading || pending}>
-        {loading ? (
+        {loading || switching ? (
           <div className={display === 'list' ? styles.list : styles.grid} aria-hidden>
             {Array.from({ length: display === 'list' ? 3 : 6 }, (_, i) => (
               <div key={i} className={`${styles.skeleton} ${display === 'list' ? styles.skeletonRow : styles.skeletonCard}`} />
@@ -396,22 +427,25 @@ export default function PostFilter({ categories: builtInCategories, posts: built
         ) : display === 'list' ? (
           <div className={styles.list}>
             {posts.map((post, i) => (
-              <ArticleCard key={post.id} post={post} eager={i < 3} row />
+              <ArticleCard key={post.id} post={post} eager={i < 3} row savable={!local} />
             ))}
           </div>
         ) : (
           <div className={styles.grid}>
             {posts.map((post, i) => (
-              <ArticleCard key={post.id} post={post} eager={i < 3} />
+              <ArticleCard key={post.id} post={post} eager={i < 3} savable={!local} />
             ))}
           </div>
         )}
-        {!loading && !pending && posts.length === 0 && (
-          <p className={styles.empty} role="status">
-            No articles match these filters yet.
-          </p>
-        )}
-        {!loading && total > PAGE_SIZES[0] && (
+        {!loading && !pending && posts.length === 0 &&
+          (savedOnly ? (
+            <SavedEmpty noun="Articles" onBrowse={() => showSaved(false)} />
+          ) : (
+            <p className={styles.empty} role="status">
+              No articles match these filters yet.
+            </p>
+          ))}
+        {!loading && !switching && total > PAGE_SIZES[0] && (
           <Pager
             page={page}
             pageCount={pageCount}
@@ -425,6 +459,7 @@ export default function PostFilter({ categories: builtInCategories, posts: built
           />
         )}
       </div>
+      </SavedScope>
     </div>
   );
 }
@@ -446,8 +481,8 @@ function DateBadge({ post }: { post: FilterPost }) {
  * row, left-aligned. `external`: another site's piece (press), opened in a new tab. `onOpen`: a click opens it in place
  * (a partner page's popup); the link still opens it in a new tab.
  */
-export function ArticleCard({ post, eager, row, external, onOpen }: { post: FilterPost; eager: boolean; row?: boolean; external?: boolean; onOpen?: () => void }) {
-  return (
+export function ArticleCard({ post, eager, row, external, onOpen, savable }: { post: FilterPost; eager: boolean; row?: boolean; external?: boolean; onOpen?: () => void; savable?: boolean }) {
+  const link = (
     <a
       href={post.href}
       className={row ? styles.row : styles.card}
@@ -482,5 +517,13 @@ export function ArticleCard({ post, eager, row, external, onOpen }: { post: Filt
         )}
       </div>
     </a>
+  );
+  // `savable`: an API article (its id is its slug), with the heart that saves it on this device.
+  if (!savable) return link;
+  return (
+    <div className={`${saved.article} ${row ? saved.articleRow : ''}`}>
+      {link}
+      <SavedHeart kind="articles" id={post.id} title={post.title} />
+    </div>
   );
 }

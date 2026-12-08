@@ -395,13 +395,15 @@ export type ListingsSort = 'recommended' | 'price-asc' | 'price-desc' | 'soonest
  * found), `loc` a place among the tags (a city or destination starting with it), `sort` orders it, `providers` keeps
  * the listings of those providers (any of them). The API ignores case and accents.
  */
-export type ListingsOptions = { q?: string; loc?: string; sort?: ListingsSort; providers?: Provider[]; timeoutMs?: number };
+/** `ids`: only these listings (a directory's Saved, at most 100; [] finds none). */
+export type ListingsOptions = { q?: string; loc?: string; sort?: ListingsSort; providers?: Provider[]; ids?: string[]; timeoutMs?: number };
 
-/** The search, location and provider of a request (lists and counts alike). */
-const searchParam = ({ q, loc, providers }: ListingsOptions = {}) =>
+/** The search, location, provider and saved ids of a request (lists and counts alike). */
+const searchParam = ({ q, loc, providers, ids }: ListingsOptions = {}) =>
   (q?.trim() ? `&q=${encodeURIComponent(q.trim())}` : '') +
   (loc?.trim() ? `&loc=${encodeURIComponent(loc.trim())}` : '') +
-  (providers?.length ? `&provider=${providers.join(',')}` : '');
+  (providers?.length ? `&provider=${providers.join(',')}` : '') +
+  (ids ? `&ids=${ids.map(encodeURIComponent).join(',')}` : '');
 
 const listPath = (widgetId: number, groups: string[][], facets: number[], limit: number, cursor?: string, options: ListingsOptions = {}) =>
   `/listings?widget=${widgetId}${typeParam(widgetId)}&${filtersParam(groups)}${facets.length ? `&facets=${facets.join(',')}` : ''}&limit=${limit}` +

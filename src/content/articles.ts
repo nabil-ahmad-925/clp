@@ -109,15 +109,18 @@ export const ARTICLE_LENGTHS = [
  * A page of published articles, newest first: of a category path, an author, some sports or reading lengths, a
  * location, matching search words, or all of them.
  */
-export type ArticleQuery = { category?: string; author?: string; writer?: string; sports?: string[]; lengths?: string[]; tags?: string[]; loc?: string; q?: string };
+/** `slugs`: only these articles (a list's Saved, at most 100; [] finds none). */
+export type ArticleQuery = { category?: string; author?: string; writer?: string; sports?: string[]; lengths?: string[]; tags?: string[]; slugs?: string[]; loc?: string; q?: string };
 
 /** The query string of a list request (sports, lengths and tags comma-separated; empty values left out). */
-const listQuery = ({ sports, lengths, tags, ...rest }: ArticleQuery & { limit?: number; page?: number; counts?: 1; count?: 1 }) => {
+const listQuery = ({ sports, lengths, tags, slugs, ...rest }: ArticleQuery & { limit?: number; page?: number; counts?: 1; count?: 1 }) => {
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries(rest)) if (v !== undefined && v !== '') qs.set(k, String(v));
   if (sports?.length) qs.set('sport', sports.join(','));
   if (lengths?.length) qs.set('length', lengths.join(','));
   if (tags?.length) qs.set('tag', tags.join(','));
+  // Saved: sent even when empty (none saved finds none).
+  if (slugs) qs.set('slugs', slugs.join(','));
   return qs;
 };
 

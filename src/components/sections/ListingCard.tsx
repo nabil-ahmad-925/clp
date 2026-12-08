@@ -11,6 +11,7 @@ import type { RowFacts } from './DirectoryRow';
 import ListingClaim from './ListingClaim';
 import { CornerTags } from './ListingCardTags';
 import { ProviderBadge } from './ProviderBadge';
+import SavedHeart from '@/components/saved/SavedHeart';
 import styles from './ListingCard.module.css';
 
 type Props = {
@@ -43,6 +44,8 @@ type Props = {
   fallbackImage?: string;
   /** Cards near the top load their image at once rather than when scrolled near. */
   eager?: boolean;
+  /** An API listing: the heart that saves it on this device (a directory's Saved finds it again by its id). */
+  savable?: boolean;
 };
 
 const CalendarIcon = () => (
@@ -63,7 +66,7 @@ const PinIcon = () => (
  * A listing in the new design's results: photo, provider, title, when and where, the ages, and the price with
  * "Learn More" (which opens the listing's full-screen bio, as a click anywhere on the card does).
  */
-export default function ListingCard({ card, facts, view, variant = 'listing', onOpen, onBook, onProject, onPermit, onClaim, soldOut, onWaitlist, place, fallbackImage, eager }: Props) {
+export default function ListingCard({ card, facts, view, variant = 'listing', onOpen, onBook, onProject, onPermit, onClaim, soldOut, onWaitlist, place, fallbackImage, eager, savable }: Props) {
   const [failed, setFailed] = useState(false);
   const src = (failed ? fallbackImage : card.image) || fallbackImage;
   const facility = view === 'grid';
@@ -184,7 +187,8 @@ export default function ListingCard({ card, facts, view, variant = 'listing', on
         )}
         <span className={styles.shade} aria-hidden />
         <ProviderBadge provider={card.provider} />
-        <CornerTags card={card} soldOut={waitlist} />
+        <CornerTags card={card} soldOut={waitlist} besideHeart={savable} />
+        {savable && card.id && <SavedHeart kind="listings" id={card.id} title={named || card.title} />}
         {waitlist && <span className={styles.soldOut}>SOLD OUT · WAITLIST OPEN</span>}
       </div>
       <div className={styles.body}>

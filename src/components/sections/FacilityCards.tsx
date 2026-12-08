@@ -41,6 +41,8 @@ export default function FacilityCards({ items, live, services }: Props) {
   const enabled = live != null && listingsEnabled(live.widgetId);
   const count = items.length || 4;
   const builtIn = items.map(asItem);
+  // The page's own cards (shown when the API has none or fails) have no heart: only API listings can be found again.
+  const builtInIds = new Set(builtIn.map((c) => c.id));
   // null: still loading from the API.
   const [cards, setCards] = useState<DirectoryItem[] | null>(enabled ? null : builtIn);
   const [open, setOpen] = useState<DirectoryItem | null>(null);
@@ -88,6 +90,7 @@ export default function FacilityCards({ items, live, services }: Props) {
                     soldOut={live ? soldOut[`${live.widgetId}.${card.id}`] : undefined}
                     place={live ? places[`${live.widgetId}.${card.id}`] : undefined}
                     onWaitlist={() => setWaiting({ item: card })}
+                    savable={!builtInIds.has(card.id ?? '')}
                   />
                 </Reveal>
               ))}

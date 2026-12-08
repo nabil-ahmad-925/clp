@@ -44,6 +44,10 @@ import PartnerSpotlight from './PartnerSpotlight';
 import TeamCard from './TeamCard';
 import styles from './TeamDirectory.module.css';
 import grid from './ListingCardGrid.module.css';
+import { SavedButton, SavedEmpty, SavedHeading } from '@/components/saved/SavedBar';
+import SavedScope from '@/components/saved/SavedScope';
+import { useDirectorySaved, type SavedDirectory } from '@/components/saved/useDirectorySaved';
+import { useSavedCount } from '@/components/saved/useSavedCount';
 
 type Props = {
   layout: DirectoryLayout;
@@ -276,7 +280,10 @@ const PAGE_SIZES = [12, 24, 48];
 const apiSort = (sort: Sort) => (sort === 'featured' ? undefined : sort);
 
 /** What the shown results were loaded with (view.resultKey): filters, search, sort and page size. */
-type ResultKey = Search & { g: string[][]; sort: Sort; size: number; p?: Provider[] };
+type ResultKey = Search & { g: string[][]; sort: Sort; size: number; p?: Provider[]; ids?: string[] };
+
+/** A listing page's Saved view heading and pill: "Saved Experiences". */
+const SAVED_NOUN: Record<ListingSetup['section'], string> = { experiences: 'Experiences', resources: 'Resources', services: 'Services', facilities: 'Facilities' };
 
 /** API mode: the listing service filters and counts in DynamoDB. Local mode: the built-in cards, filtered here. */
 type Mode = 'loading' | 'api' | 'local';
@@ -359,7 +366,10 @@ export default function TeamDirectory({ layout, filters: pageFilters, items: bui
   // Listing pages' provider select. The ref is what every request sends (set before a change reloads the results).
   const [provider, setProvider] = useState<string[]>([]);
   const providersNow = useRef<Provider[] | undefined>(undefined);
-  const withProviders = <T extends object>(options: T) => ({ ...options, providers: providersNow.current });
+  // Saved (listing pages with API results): this device's saved listings of the page, by the same request (&ids=),
+  // sent instead of the provider choice while it is open.
+  const saved = useDirectorySaved();
+  const withProviders = <T extends object>(options: T) => ({ ...options, providers: saved.ids() ? undefined : providersNow.current, ids: saved.ids() });
 
   const [chosen, setChosen] = useState<string[][]>(presets);
   // The applied search (searched by the API in API mode, else here over the built-in cards). On a directory page the
@@ -556,7 +566,7 @@ export default function TeamDirectory({ layout, filters: pageFilters, items: bui
         setView((v) => ({
           ...v,
           result: r,
-          resultKey: JSON.stringify({ g: next, ...nextSearch, sort: nextSort, size: nextSize, p: providersNow.current } satisfies ResultKey),
+          resultKey: JSON.stringify({ g: next, ...nextSearch, sort: nextSort, size: nextSize, p: saved.ids() ? undefined : providersNow.current, ids: saved.ids() } satisfies ResultKey),
           pending: false,
           more: false,
           pages: [r.items],
@@ -657,6 +667,11 @@ export default function TeamDirectory({ layout, filters: pageFilters, items: bui
   // Page changes bring the top of the directory (its filter bar) back into view.
   const topRef = useRef<HTMLDivElement>(null);
   const toTop = () => topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const savedDirectory = (): SavedDirectory => ({ chosen, search, setSearch, apply: (g, s) => apply(g, s), presets, toTop });
+  const showSaved = (on: boolean) => saved.show(on, savedDirectory());
+  useEffect(() => saved.follow(() => apply(chosen, search)));
+  const savable = mode === 'api' && Boolean(listing);
+  const savedCount = useSavedCount('listings', savable ? JSON.stringify([widgetId, presets]) : null, (ids) => countListings(widgetId!, presets, { ids }));
   /**
    * Page `target` (0-based): built-in cards are sliced here; an API page is fetched with its cursor, after the pages
    * before it that aren't fetched yet (cursors only lead to the next page). Fetched pages are kept for going back.
@@ -670,7 +685,7 @@ export default function TeamDirectory({ layout, filters: pageFilters, items: bui
     }
     const request = latest.current;
     const key = view.resultKey;
-    const { g: groups, q, loc, sort: shownSort, size, p: providers } = JSON.parse(key) as ResultKey;
+    const { g: groups, q, loc, sort: shownSort, size, p: providers, ids } = JSON.parse(key) as ResultKey;
     const pages = [...view.pages];
     const cursors = [...view.cursors];
     setView((v) => ({ ...v, more: true, error: false }));
@@ -678,7 +693,7 @@ export default function TeamDirectory({ layout, filters: pageFilters, items: bui
       for (let i = pages.length; i <= target; i++) {
         const cursor = cursors[i];
         if (!cursor) break;
-        const next = await listingsPage(widgetId, groups, cursor, size, { q, loc, sort: apiSort(shownSort), providers });
+        const next = await listingsPage(widgetId, groups, cursor, size, { q, loc, sort: apiSort(shownSort), providers, ids });
         pages[i] = next.items;
         cursors[i + 1] = next.nextCursor;
       }
@@ -712,7 +727,8 @@ export default function TeamDirectory({ layout, filters: pageFilters, items: bui
   /** A search from the bar (searched by the API with the filters as they are). */
   const runSearch = (next: Search) => {
     setSearch(next);
-    apply(chosen, next);
+    // From the Saved view: back to every listing, with the filters it set aside.
+    apply(saved.close() ?? chosen, next);
   };
   // The bar under the page heading searches through this directory.
   const runLatest = useRef(runSearch);
@@ -866,7 +882,8 @@ export default function TeamDirectory({ layout, filters: pageFilters, items: bui
 
   /** A listing page's cards (grid or list), new ones fading in. */
   const listingCards = (items: DirectoryItem[], offset: number) => (
-    <div key={display} className={display === 'list' ? styles.listingList : `${styles.listingGrid} ${grid.twoUp}`}>
+    <SavedScope key={display} onView={savable ? () => showSaved(true) : undefined}>
+    <div className={display === 'list' ? styles.listingList : `${styles.listingGrid} ${grid.twoUp}`}>
       {items.map((item, i) => (
         <div key={item.id} className={`${styles.listingItem} ${isNew(item.id) ? styles.listItemIn : ''}`}>
           <ListingCard
@@ -876,6 +893,7 @@ export default function TeamDirectory({ layout, filters: pageFilters, items: bui
             eager={offset + i < 4}
             facts={rowFacts(item, filters, prices)}
             fallbackImage={(item as AddedItem).fallbackImage}
+            savable={mode === 'api'}
             onOpen={() => setOpen(item)}
             onBook={() => setBooking(item)}
             onProject={() => setRequesting({ kind: 'project', item })}
@@ -888,6 +906,7 @@ export default function TeamDirectory({ layout, filters: pageFilters, items: bui
         </div>
       ))}
     </div>
+    </SavedScope>
   );
 
   /**
@@ -895,8 +914,10 @@ export default function TeamDirectory({ layout, filters: pageFilters, items: bui
    * and the pager (fewer cards: the pager first). Facilities show theirs once there are facility partners.
    */
   const listingResults = (setup: ListingSetup) => {
-    const spotlight = <PartnerSpotlight section={setup.section} category={setup.partnerCategory} sport={setup.sport} />;
-    if (loading) {
+    const spotlight = saved.savedOnly ? null : <PartnerSpotlight section={setup.section} category={setup.partnerCategory} sport={setup.sport} />;
+    // Saved opening or closing: the cards on screen are the other list's until its own come, so placeholders instead.
+    const savedSwitching = view.pending && Boolean((JSON.parse(view.resultKey) as ResultKey).ids) !== saved.savedOnly;
+    if (loading || savedSwitching) {
       // The grid's two full rows: eight cards, trimmed by the CSS to six, four or two as the columns drop.
       return (
         <div className={display === 'list' ? styles.listingList : `${styles.listingGrid} ${grid.twoUp}`} aria-hidden>
@@ -906,7 +927,9 @@ export default function TeamDirectory({ layout, filters: pageFilters, items: bui
         </div>
       );
     }
-    const empty = !view.pending && pageItems.length === 0 && (
+    const empty = !view.pending && pageItems.length === 0 && saved.savedOnly ? (
+      <SavedEmpty noun={SAVED_NOUN[setup.section]} onBrowse={() => showSaved(false)} />
+    ) : !view.pending && pageItems.length === 0 && (
       <div className={styles.listingEmpty} role="status">
         {setup.kind === 'facilities' ? 'Nothing matches yet. Try another filter.' : `No results match ${anyChosen ? 'these filters' : 'this page yet'}.`}
         {anyChosen && (
@@ -922,7 +945,7 @@ export default function TeamDirectory({ layout, filters: pageFilters, items: bui
     const first = pageItems.slice(0, SPOTLIGHT_AFTER);
     const rest = pageItems.slice(SPOTLIGHT_AFTER);
     // Sponsored placements first (with every provider shown), as two wide cards; they are in the results too.
-    const strip = stripPage && provider.length === 0 && sponsored.length > 0 && (
+    const strip = stripPage && !saved.savedOnly && provider.length === 0 && sponsored.length > 0 && (
       <SponsoredStrip items={sponsored.slice(0, SPONSORED_STRIP)} factsOf={(item) => rowFacts(item, filters, prices)} onOpen={setOpen} />
     );
     return rest.length > 0 && spotlight ? (
@@ -957,6 +980,10 @@ export default function TeamDirectory({ layout, filters: pageFilters, items: bui
       ) : (
         <div className={styles.bar}>
           <div className={styles.barRow}>
+            {saved.savedOnly && listing ? (
+              <SavedHeading noun={SAVED_NOUN[listing.section]} onBack={() => showSaved(false)} />
+            ) : (
+            <>
             <div className={`${styles.filters} ${loading ? styles.busy : ''}`} inert={loading}>
               {/* Listing pages: who provides the listings (the cards' labels), then the filters. */}
               {listing && (
@@ -1085,7 +1112,12 @@ export default function TeamDirectory({ layout, filters: pageFilters, items: bui
                 />
               )}
             </div>
+            </>
+            )}
             <div className={`${styles.sortSlot} ${loading ? styles.busy : ''}`} inert={loading}>
+              {savable && !saved.savedOnly && listing && (
+                <SavedButton count={savedCount} noun={SAVED_NOUN[listing.section].toLowerCase()} onClick={() => showSaved(true)} />
+              )}
               {sorts.length > 1 && (
                 <span className={styles.sortDesktop}>
                   <SortSelect value={sort} onChange={chooseSort} options={sorts} />

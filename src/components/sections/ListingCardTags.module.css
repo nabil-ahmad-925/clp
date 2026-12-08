@@ -107,6 +107,12 @@
   max-width: 55%;
 }
 
+.corner.besideHeart {
+  /* Left of the heart (36px at 12px from the edge), level with its middle. */
+  top: 19px;
+  right: 58px;
+}
+
 .cornerTag {
   padding: 6px 10px;
   border-radius: 4px;
@@ -153,7 +159,8 @@
     left: 13px;
   }
 
-  .corner {
+  .corner,
+  .corner.besideHeart {
     top: auto;
     right: 8px;
     bottom: 8px;

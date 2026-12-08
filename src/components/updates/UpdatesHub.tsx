@@ -12,7 +12,8 @@ import strip from '@/components/sections/SponsoredStrip.module.css';
 import styles from './UpdatesHub.module.css';
 
 /** A story on the hub: a live article, or a built-in post until they load (no author or reading time). */
-type Story = { href: string; title: string; image: string; date?: string; author?: string; read?: string; topic?: string };
+/** `slug`: an API article's (its heart saves it on this device; the built-in posts have none). */
+type Story = { href: string; title: string; image: string; date?: string; author?: string; read?: string; topic?: string; slug?: string };
 
 /** A built-in section of the page (its category's slug and built-in posts). */
 export type HubSection = { title: string; category?: string; href: string; posts: Post[] };
@@ -27,6 +28,7 @@ const topicShort = (category?: string) => (category ? updatesTopics[category]?.s
 const topicOf = (a: ArticleSummary) => a.categories.map((c) => c.split('/')[0]).find((c) => updatesTopics[c]);
 
 const fromArticle = (a: ArticleSummary): Story => ({
+  slug: a.slug,
   href: a.path,
   title: a.title,
   image: a.image,
@@ -131,7 +133,7 @@ export function TopicSection({ section }: { section: HubSection }) {
       {/* The article lists' cards: the date on the photo, then "6 min read | By Compete Like Pros". */}
       <div className={styles.topicGrid}>
         {stories.map((s) => (
-          <ArticleCard key={s.href} post={storyCard({ ...s, readingTime: s.read })} eager={false} />
+          <ArticleCard key={s.href} post={{ ...storyCard({ ...s, readingTime: s.read }), ...(s.slug ? { id: s.slug } : {}) }} eager={false} savable={Boolean(s.slug)} />
         ))}
       </div>
       <Link className={styles.viewAll} href={section.href}>

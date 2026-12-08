@@ -20,5 +20,6 @@ export function useJobsPage(query: JobsQuery) {
       active = false;
     };
   }, [key]);
-  return { data: state.data, error: state.error, loading: state.key !== key };
+  // `shown`: the query of the page on screen (while another loads, it is the last one's).
+  return { data: state.data, error: state.error, loading: state.key !== key, shown: state.key ? (JSON.parse(state.key) as JobsQuery) : null };
 }
