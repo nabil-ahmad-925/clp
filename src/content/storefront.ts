@@ -50,9 +50,9 @@ export const isNewProduct = (p: ShopProduct) => Boolean(p.addedAt) && Date.now()
  */
 // The store tabs, by the partner account types (partnerConfig.json).
 export const SHOP_GROUPS = [
-  { id: 'clubs', label: 'Clubs & Teams', types: ['club', 'organizer', 'governing', 'facility'] },
+  { id: 'clubs', label: 'Clubs & Teams', types: ['club', 'organizer', 'governing', 'facility', 'athletics', 'hsorg', 'foundation'] },
   { id: 'coaches', label: 'Coaches & Trainers', types: ['coach', 'sc'] },
-  { id: 'brands', label: 'Brands', types: ['brand'] },
+  { id: 'brands', label: 'Brands', types: ['brand', 'agent', 'agency'] },
   { id: 'creators', label: 'Photo & Video', types: ['photo'] },
 ] as const;
 export type ShopGroup = (typeof SHOP_GROUPS)[number];

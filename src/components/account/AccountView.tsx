@@ -49,9 +49,21 @@ export default function AccountView({ user, next }: { user: PartnerUser; next: s
                 </a>
               </>
             ) : (
-              <Link href={shopHref()} className={auth.secondary}>
-                Shop CLP
-              </Link>
+              <>
+                {/* A member's job search, recruiting and CLP's programs (the people pages, /my-recruiting/ and /programs/). */}
+                <Link href="/my-recruiting/applications/" className={auth.secondary}>
+                  My Applications
+                </Link>
+                <Link href="/my-recruiting/" className={auth.secondary}>
+                  My Recruiting
+                </Link>
+                <Link href="/programs/" className={auth.secondary}>
+                  CLP Programs
+                </Link>
+                <Link href={shopHref()} className={auth.secondary}>
+                  Shop CLP
+                </Link>
+              </>
             )}
             <button type="button" className={auth.secondary} onClick={() => void partnerSignOut()}>
               Sign Out

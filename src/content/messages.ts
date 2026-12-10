@@ -12,7 +12,7 @@ export type GuestThread = {
   kind: 'booking' | 'question' | 'intro' | 'staff' | 'partner' | 'clp' | 'job';
   status: 'open' | 'pending' | 'declined';
   subject: string;
-  context: { label?: string; bookingId?: string };
+  context: { type?: string; label?: string; bookingId?: string };
   youth: boolean;
   openUntil: string;
   people: { name: string; role: string; you: boolean; guardian: boolean }[];

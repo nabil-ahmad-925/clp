@@ -44,6 +44,9 @@ export default function PartnerApplicationForm({ type = '', lockType, contributo
   const [form, setForm] = useState({ ...EMPTY, ...(initial ? { name: initial.name, email: initial.email } : {}) });
   // An old link's type (?type=school) preselects the type it merged into.
   const [partnerType, setPartnerType] = useState(partnerTypeId(type));
+  // The type's specialty (its job templates): only for the types that have some, cleared when the type changes.
+  const [specialty, setSpecialty] = useState('');
+  const specialties = PARTNER_TYPES.find((t) => t.id === partnerType)?.specialties ?? [];
   const locked = lockType ? partnerTypeId(type) : '';
   const typeOptions = locked ? TYPE_OPTIONS.map((t) => ({ ...t, disabled: t.value !== locked })) : TYPE_OPTIONS;
   const [sports, setSports] = useState<string[]>([]);
@@ -100,6 +103,7 @@ export default function PartnerApplicationForm({ type = '', lockType, contributo
         email,
         phone: form.phone.trim() || undefined,
         partnerType,
+        specialty: specialties.some((x) => x.id === specialty) ? specialty : undefined,
         organization: form.organization.trim(),
         area: form.area.trim(),
         sports,
@@ -167,9 +171,15 @@ export default function PartnerApplicationForm({ type = '', lockType, contributo
             {input('phone', 'Phone (optional)', { max: 40, type: 'tel', autoComplete: 'tel' })}
             <div className={s.field}>
               <span>I’m applying as</span>
-              <FieldSelect label="I’m applying as" className={s.input} value={partnerType} options={typeOptions} invalid={tried && Boolean(errors.partnerType)} onChange={setPartnerType} />
+              <FieldSelect label="I’m applying as" className={s.input} value={partnerType} options={typeOptions} invalid={tried && Boolean(errors.partnerType)} onChange={(v) => (setPartnerType(v), setSpecialty(''))} />
               {error('partnerType')}
             </div>
+            {specialties.length > 0 && (
+              <div className={`${s.field} ${s.wide}`}>
+                <span>Specialty (optional)</span>
+                <FieldSelect label="Specialty" className={s.input} value={specialty} options={[{ value: '', label: 'Choose one' }, ...specialties.map((x) => ({ value: x.id, label: x.label }))]} onChange={setSpecialty} />
+              </div>
+            )}
             {input('organization', 'Organization or name', { max: 100, autoComplete: 'organization' })}
             {input('area', 'City or area', { max: 80, autoComplete: 'address-level2' })}
             <label className={`${s.field} ${s.wide}`}>

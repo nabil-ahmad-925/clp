@@ -25,6 +25,8 @@ const post = (id: string, action: string, body: object) => call<Application>(pat
 export const pickTime = (id: string, t: string, interviewId: string, slot: Slot) => post(id, 'pick', { t, interviewId, ...slot });
 export const acceptOffer = (id: string, t: string) => post(id, 'accept', { t });
 export const declineOffer = (id: string, t: string, reason: string) => post(id, 'decline', { t, reason });
+/** They withdraw before an offer is accepted (My Applications): the application closes. */
+export const withdrawApplication = (id: string, t: string) => post(id, 'withdraw', { t });
 export const rateInterview = (id: string, t: string, feedbackId: string, ratings: number[], text: string) =>
   call<{ row: InterviewFeedback }>(path(id, 'rate'), { method: 'POST', body: JSON.stringify({ t, feedbackId, ratings, text }) });
 

@@ -317,6 +317,8 @@ export default function WholesaleItem({
         // The API keeps a design as plain settings: here the item colour, the uploaded logo, the Wholesale item and its spots.
         design: { base: /^#[0-9A-Fa-f]{6}$/.test(color) ? color : '#111111', logo, logoOn: Boolean(logo), wholesaleItem: item.id, ...(placements ? { placements } : {}), ...(sp ? { studio: sp.studio, studioMockups: sp.mockups } : {}), ...(bp ? { builder: bp.builder, builderMockups: bp.mockups } : {}), ...(specsUi.specs ? { specs: specsUi.payload() } : {}) } as unknown as StudioDesign,
         mockup,
+        // A reorder names the earlier order, so Artwork Fees' reorder waiver applies (clp-api shared/reorder.mjs).
+        ...(ro.ref && ro.past ? { reorderOf: ro.past.id } : {}),
         ...(partner
           ? address
             ? { contact: { name: '', organization: '', email: '', inHands: contact.inHands, message: '', logoLink: '', address } }

@@ -9,7 +9,18 @@
       "single": "program",
       "color": "#7A1F2B",
       "donations": true,
-      "partnerCategory": "clubs-teams"
+      "partnerCategory": "clubs-teams",
+      "store": true,
+      "specialties": [],
+      "jobs": {
+        "recruit": "club",
+        "scout": true,
+        "nonprofit": true,
+        "ncaa": false,
+        "fifa": false,
+        "draft": false,
+        "invite": "Trials"
+      }
     },
     {
       "id": "coach",
@@ -20,7 +31,27 @@
       "single": "session",
       "color": "#1E5B33",
       "donations": false,
-      "partnerCategory": "performance-training-coaching"
+      "partnerCategory": "performance-training-coaching",
+      "store": true,
+      "specialties": [
+        {
+          "id": "coach",
+          "label": "Coach or trainer"
+        },
+        {
+          "id": "writer",
+          "label": "Writer"
+        }
+      ],
+      "jobs": {
+        "recruit": "",
+        "scout": false,
+        "nonprofit": false,
+        "ncaa": false,
+        "fifa": false,
+        "draft": false,
+        "invite": ""
+      }
     },
     {
       "id": "sc",
@@ -31,7 +62,31 @@
       "single": "session",
       "color": "#1B4F8C",
       "donations": false,
-      "partnerCategory": "performance-training-coaching"
+      "partnerCategory": "performance-training-coaching",
+      "store": true,
+      "specialties": [
+        {
+          "id": "sc",
+          "label": "Strength & conditioning"
+        },
+        {
+          "id": "dietitian",
+          "label": "Dietitian or nutritionist"
+        },
+        {
+          "id": "mental",
+          "label": "Mental health & resilience"
+        }
+      ],
+      "jobs": {
+        "recruit": "",
+        "scout": false,
+        "nonprofit": false,
+        "ncaa": false,
+        "fifa": false,
+        "draft": false,
+        "invite": ""
+      }
     },
     {
       "id": "photo",
@@ -42,7 +97,27 @@
       "single": "shoot",
       "color": "#5B4636",
       "donations": false,
-      "partnerCategory": "athletes-brands-influencers"
+      "partnerCategory": "athletes-brands-influencers",
+      "store": true,
+      "specialties": [
+        {
+          "id": "photographer",
+          "label": "Photographer"
+        },
+        {
+          "id": "creator",
+          "label": "Content creator"
+        }
+      ],
+      "jobs": {
+        "recruit": "",
+        "scout": false,
+        "nonprofit": false,
+        "ncaa": false,
+        "fifa": false,
+        "draft": false,
+        "invite": ""
+      }
     },
     {
       "id": "organizer",
@@ -53,7 +128,18 @@
       "single": "event",
       "color": "#1F4E8C",
       "donations": false,
-      "partnerCategory": "clubs-teams"
+      "partnerCategory": "clubs-teams",
+      "store": true,
+      "specialties": [],
+      "jobs": {
+        "recruit": "",
+        "scout": false,
+        "nonprofit": false,
+        "ncaa": false,
+        "fifa": false,
+        "draft": false,
+        "invite": ""
+      }
     },
     {
       "id": "facility",
@@ -64,7 +150,18 @@
       "single": "event",
       "color": "#35605A",
       "donations": false,
-      "partnerCategory": "facilities-parks"
+      "partnerCategory": "facilities-parks",
+      "store": true,
+      "specialties": [],
+      "jobs": {
+        "recruit": "",
+        "scout": false,
+        "nonprofit": false,
+        "ncaa": false,
+        "fifa": false,
+        "draft": false,
+        "invite": ""
+      }
     },
     {
       "id": "brand",
@@ -75,7 +172,18 @@
       "single": "activation",
       "color": "#111111",
       "donations": false,
-      "partnerCategory": "athletes-brands-influencers"
+      "partnerCategory": "athletes-brands-influencers",
+      "store": true,
+      "specialties": [],
+      "jobs": {
+        "recruit": "",
+        "scout": false,
+        "nonprofit": false,
+        "ncaa": false,
+        "fifa": false,
+        "draft": false,
+        "invite": ""
+      }
     },
     {
       "id": "governing",
@@ -86,7 +194,18 @@
       "single": "event",
       "color": "#4A3F6B",
       "donations": false,
-      "partnerCategory": "advancement-educational"
+      "partnerCategory": "advancement-educational",
+      "store": true,
+      "specialties": [],
+      "jobs": {
+        "recruit": "governing",
+        "scout": true,
+        "nonprofit": true,
+        "ncaa": false,
+        "fifa": false,
+        "draft": true,
+        "invite": "ID Camps"
+      }
     },
     {
       "id": "referee",
@@ -97,18 +216,158 @@
       "single": "assignment",
       "color": "#7A3E1D",
       "donations": false,
-      "partnerCategory": "performance-training-coaching"
+      "partnerCategory": "performance-training-coaching",
+      "store": true,
+      "specialties": [],
+      "jobs": {
+        "recruit": "",
+        "scout": false,
+        "nonprofit": false,
+        "ncaa": false,
+        "fifa": false,
+        "draft": false,
+        "invite": ""
+      }
+    },
+    {
+      "id": "athletics",
+      "label": "College athletics department",
+      "short": "Athletics",
+      "group": "MY DEPARTMENT",
+      "listings": "Programs",
+      "single": "program",
+      "color": "#23395B",
+      "donations": true,
+      "partnerCategory": "advancement-educational",
+      "store": true,
+      "specialties": [],
+      "jobs": {
+        "recruit": "college",
+        "scout": true,
+        "nonprofit": true,
+        "ncaa": true,
+        "fifa": false,
+        "draft": false,
+        "invite": "Visits & Camps"
+      }
+    },
+    {
+      "id": "hsorg",
+      "label": "High school",
+      "short": "High school",
+      "group": "MY SCHOOL",
+      "listings": "Programs",
+      "single": "program",
+      "color": "#2F5D50",
+      "donations": true,
+      "partnerCategory": "advancement-educational",
+      "store": true,
+      "specialties": [],
+      "jobs": {
+        "recruit": "",
+        "scout": false,
+        "nonprofit": true,
+        "ncaa": false,
+        "fifa": false,
+        "draft": false,
+        "invite": ""
+      }
+    },
+    {
+      "id": "agent",
+      "label": "Sports agent",
+      "short": "Agent",
+      "group": "MY CLIENTS",
+      "listings": "Listings",
+      "single": "listing",
+      "color": "#3B3B4F",
+      "donations": false,
+      "partnerCategory": "athletes-brands-influencers",
+      "store": true,
+      "specialties": [],
+      "jobs": {
+        "recruit": "agent",
+        "scout": true,
+        "nonprofit": false,
+        "ncaa": false,
+        "fifa": true,
+        "draft": false,
+        "invite": "Showcases"
+      }
+    },
+    {
+      "id": "agency",
+      "label": "Sports agency",
+      "short": "Agency",
+      "group": "MY AGENCY",
+      "listings": "Listings",
+      "single": "listing",
+      "color": "#2E3A59",
+      "donations": false,
+      "partnerCategory": "athletes-brands-influencers",
+      "store": true,
+      "specialties": [],
+      "jobs": {
+        "recruit": "agent",
+        "scout": true,
+        "nonprofit": false,
+        "ncaa": false,
+        "fifa": true,
+        "draft": false,
+        "invite": "Showcases"
+      }
+    },
+    {
+      "id": "athlete",
+      "label": "Athlete",
+      "short": "Athlete",
+      "group": "MY ATHLETE PAGE",
+      "listings": "Appearances",
+      "single": "appearance",
+      "color": "#8C2F39",
+      "donations": false,
+      "partnerCategory": "athletes-brands-influencers",
+      "store": false,
+      "specialties": [],
+      "jobs": {
+        "recruit": "",
+        "scout": false,
+        "nonprofit": false,
+        "ncaa": false,
+        "fifa": false,
+        "draft": false,
+        "invite": ""
+      }
+    },
+    {
+      "id": "foundation",
+      "label": "Foundation",
+      "short": "Foundation",
+      "group": "MY FOUNDATION",
+      "listings": "Programs",
+      "single": "program",
+      "color": "#5A4A2F",
+      "donations": true,
+      "partnerCategory": "advancement-educational",
+      "store": true,
+      "specialties": [],
+      "jobs": {
+        "recruit": "",
+        "scout": false,
+        "nonprofit": true,
+        "ncaa": false,
+        "fifa": false,
+        "draft": false,
+        "invite": ""
+      }
     }
   ],
-  "_aboutLegacyTypes": "The partner account types, as the Events & Bookings design has them (8). An account made before 2026-11-05 may still hold an old id: legacyTypes says which type it is now (site, admin and API read it so), and clp-api/scripts/migrate-partner-types.mjs moves the stored ids.",
+  "_aboutLegacyTypes": "The partner account types: the Events & Bookings design’s 8 (2026-11-05) and, since 2026-12-09, the Jobs & Recruiting design’s Athletics Department, High School, Agent, Agency, Athlete and Foundation. An account made before 2026-11-05 may still hold an old id: legacyTypes says which type it is now (site, admin and API read it so). `jobs` is the type’s place in Jobs & Recruiting (recruit: the athlete contact rule it follows, or none; scout: may add Scouting; nonprofit: may post volunteer roles). `specialties` pick the job templates (Writer, Dietitian…). `store`: false hides Wholesale and Sell & earn.",
   "legacyTypes": {
     "org": "club",
     "school": "club",
     "nutrition": "sc",
-    "athlete": "brand",
     "creator": "brand",
-    "agency": "brand",
-    "agent": "brand",
     "writer": "coach",
     "analyst": "coach"
   },
@@ -249,7 +508,11 @@
     "Accessories",
     "Team gear"
   ],
-  "storeCollections": ["Club merch", "Season gear", "Fundraiser"],
+  "storeCollections": [
+    "Club merch",
+    "Season gear",
+    "Fundraiser"
+  ],
   "partnerCategories": [
     {
       "id": "advancement-educational",

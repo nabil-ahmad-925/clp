@@ -19,13 +19,20 @@ export function useSavedCount(kind: SavedKind, scope: string | null, count: (ids
   useEffect(() => {
     if (!key) return;
     let live = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const [, list] = JSON.parse(key) as [string, string[]];
-    counter.current(list).then(
-      (n) => live && setCounted({ key, n }),
-      () => {},
-    );
+    // A busy API (429/503) gets two more tries: a failed count would leave the pill at its last number.
+    const tryCount = (attempt: number) =>
+      counter.current(list).then(
+        (n) => live && setCounted({ key, n }),
+        () => {
+          if (live && attempt < 3) timer = setTimeout(() => tryCount(attempt + 1), 600 * attempt);
+        },
+      );
+    tryCount(1);
     return () => {
       live = false;
+      clearTimeout(timer);
     };
   }, [key]);
   if (!key) return 0;

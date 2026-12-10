@@ -62,6 +62,49 @@
     ],
     "referee": [
       "officials"
+    ],
+    "athletics": [
+      "pickups",
+      "teams",
+      "tournaments",
+      "appointments",
+      "documents",
+      "adults",
+      "sponsors",
+      "shipments",
+      "trips",
+      "officials"
+    ],
+    "hsorg": [
+      "pickups",
+      "teams",
+      "tournaments",
+      "appointments",
+      "documents",
+      "adults",
+      "sponsors",
+      "shipments",
+      "trips",
+      "officials"
+    ],
+    "foundation": [
+      "pickups",
+      "teams",
+      "tournaments",
+      "appointments",
+      "documents",
+      "adults",
+      "sponsors",
+      "shipments",
+      "trips",
+      "officials"
+    ],
+    "agent": [],
+    "agency": [],
+    "athlete": [
+      "sponsors",
+      "documents",
+      "shipments"
     ]
   },
   "menuByType": {
@@ -126,6 +169,39 @@
     "photo": [
       "projects",
       "listedservices"
+    ],
+    "athletics": [
+      "teams",
+      "schedule",
+      "programs",
+      "tournaments",
+      "registrations",
+      "trips",
+      "volunteers",
+      "pickups",
+      "adults"
+    ],
+    "hsorg": [
+      "teams",
+      "schedule",
+      "programs",
+      "tournaments",
+      "registrations",
+      "trips",
+      "volunteers",
+      "pickups",
+      "adults"
+    ],
+    "foundation": [
+      "teams",
+      "schedule",
+      "programs",
+      "tournaments",
+      "registrations",
+      "trips",
+      "volunteers",
+      "pickups",
+      "adults"
     ]
   },
   "adminMenu": [
@@ -153,20 +229,26 @@
     "governing"
   ],
   "activationTypes": [
-    "brand"
+    "brand",
+    "athlete"
   ],
   "projectTypes": [
     "photo"
   ],
   "noBookingsTypes": [
     "governing",
-    "referee"
+    "referee",
+    "agent",
+    "agency"
   ],
   "checkinTypes": [
     "club",
     "organizer",
     "coach",
-    "sc"
+    "sc",
+    "athletics",
+    "hsorg",
+    "foundation"
   ],
   "listingWidgetsByType": {
     "referee": [],
@@ -227,6 +309,47 @@
       "47",
       "37",
       "48"
+    ],
+    "athletics": [
+      "45",
+      "46",
+      "47",
+      "6",
+      "37",
+      "41",
+      "48",
+      "103",
+      "104",
+      "107"
+    ],
+    "hsorg": [
+      "45",
+      "46",
+      "47",
+      "6",
+      "37",
+      "41",
+      "48",
+      "103",
+      "104",
+      "107"
+    ],
+    "foundation": [
+      "45",
+      "46",
+      "47",
+      "6",
+      "37",
+      "41",
+      "48",
+      "103",
+      "104",
+      "107"
+    ],
+    "agent": [],
+    "agency": [],
+    "athlete": [
+      "46"
     ]
   },
   "serviceTypes": [
@@ -234,7 +357,10 @@
     "coach",
     "sc",
     "photo",
-    "facility"
+    "facility",
+    "athletics",
+    "hsorg",
+    "foundation"
   ],
   "retreatOnlyTypes": [
     "sc"

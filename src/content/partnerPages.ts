@@ -228,6 +228,8 @@ export type PartnerApplicationInput = {
   email: string;
   phone?: string;
   partnerType: string;
+  /** The type's specialty (Writer, Dietitian, Content creator…), when it has some. */
+  specialty?: string;
   organization: string;
   area: string;
   sports: string[];

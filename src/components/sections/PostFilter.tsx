@@ -246,6 +246,8 @@ export default function PostFilter({ categories: builtInCategories, posts: built
   const pending = live && result !== null && result.key !== requestKey && !failed;
   // Saved opening or closing: the cards on screen are the other list's until its own come (placeholders meanwhile).
   const switching = pending && result?.saved !== savedOnly;
+  // Its request failed: the message above with Try Again, never the other list's cards.
+  const crossedFailed = failed && result !== null && result.saved !== savedOnly;
   const total = local ? localMatches.length : (result?.total ?? 0);
   const posts = local ? localMatches.slice(page * pageSize, (page + 1) * pageSize) : (result?.posts ?? []);
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
@@ -424,7 +426,7 @@ export default function PostFilter({ categories: builtInCategories, posts: built
               <div key={i} className={`${styles.skeleton} ${display === 'list' ? styles.skeletonRow : styles.skeletonCard}`} />
             ))}
           </div>
-        ) : display === 'list' ? (
+        ) : crossedFailed ? null : display === 'list' ? (
           <div className={styles.list}>
             {posts.map((post, i) => (
               <ArticleCard key={post.id} post={post} eager={i < 3} row savable={!local} />
@@ -437,7 +439,7 @@ export default function PostFilter({ categories: builtInCategories, posts: built
             ))}
           </div>
         )}
-        {!loading && !pending && posts.length === 0 &&
+        {!loading && !pending && !crossedFailed && posts.length === 0 &&
           (savedOnly ? (
             <SavedEmpty noun="Articles" onBrowse={() => showSaved(false)} />
           ) : (
@@ -445,7 +447,7 @@ export default function PostFilter({ categories: builtInCategories, posts: built
               No articles match these filters yet.
             </p>
           ))}
-        {!loading && !switching && total > PAGE_SIZES[0] && (
+        {!loading && !switching && !crossedFailed && total > PAGE_SIZES[0] && (
           <Pager
             page={page}
             pageCount={pageCount}

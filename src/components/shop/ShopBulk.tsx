@@ -1371,7 +1371,7 @@ function RequestDetail({ r, partner, onChange }: { r: BulkRequest; partner: bool
               </div>
             </div>
           )}
-          {!expired(r) && <span className={b.reqFine}>Approving starts production. We’ll send the invoice and a final proof by e-mail.</span>}
+          {!expired(r) && <span className={b.reqFine}>Approving starts production. Your invoice shows on your order right away, and we’ll send a final proof.</span>}
         </div>
       )}
 

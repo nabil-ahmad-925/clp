@@ -5,14 +5,16 @@ import type { Address } from '@/content/address';
 import { createDesign, sendGuestQuote, type BulkRequest } from '@/content/bulk';
 import { checkoutRef, type BagLine } from '@/content/wsBag';
 import { changeBag } from './bagStore';
+import type { Split } from './split';
 
 /**
- * Checkout's send: each line goes as its own request (CLP's desk works one product at a time), every brief starting
- * with the checkout's reference, so the desk sees them as one order, plus the shipping, payment and delivery choices.
- * One that fails stops the rest: what went is out of the list, what didn't stays to send again (same reference).
+ * Checkout's send: each line goes as its own request (CLP's desk works one product at a time), several of them as one
+ * order (`order`: the checkout's reference, which item, how it ships: content/bulkOrder.ts), so they get one quote and
+ * one deposit. Every brief starts with the reference and the shipping, payment and delivery choices. One that fails
+ * stops the rest: what went is out of the list, what didn't stays to send again (same reference).
  */
 export type Who = { name: string; organization: string; email: string; phone: string; type: string };
-export type Choices = { who: Who; address: Address; inHands: string; notes: string; ship: string; pay: string };
+export type Choices = { who: Who; address: Address; inHands: string; notes: string; ship: string; pay: string; split: Split };
 export type Sent = { ref: string; items: BulkRequest[]; orders: boolean };
 
 /** The checkout's lines at the top of a request's brief. Pure. */
@@ -47,7 +49,9 @@ export function useBagSend(partner: boolean, onSent: (r: BulkRequest) => void) {
       try {
         // No sizes: the quantity alone, its sizes confirmed on the proof (what the drawer tells them).
         const later = line.input.styles.length ? {} : { sizesLater: true };
-        const r = await (partner ? createDesign : sendGuestQuote)({ ...line.input, ...later, kind: line.kind, brief, contact });
+        // Several items: one order (a checkout of one item is a request as before).
+        const order = of > 1 ? { order: { ref, n: before + i + 1, of, ship: c.split } } : {};
+        const r = await (partner ? createDesign : sendGuestQuote)({ ...line.input, ...later, ...order, kind: line.kind, brief, contact });
         part.current.done.push(r);
         onSent(r);
         await changeBag((bag) => bag.filter((x) => x.key !== line.key));

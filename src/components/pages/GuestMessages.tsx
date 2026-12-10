@@ -21,7 +21,8 @@ import styles from './GuestMessages.module.css';
 
 /** What the conversation is about, in the guest's words (the partner's inbox calls it "Question from your page"). */
 const aboutOf = (thread: GuestConversation['thread']) =>
-  thread.kind === 'question' ? 'Your question' : thread.kind === 'intro' ? 'Your partnership intro' : thread.context.label || thread.subject;
+  // A program's contact request the family approved (T482) says so, not "Your question".
+  thread.context?.type === 'athlete' && thread.context.label ? thread.context.label : thread.kind === 'question' ? 'Your question' : thread.kind === 'intro' ? 'Your partnership intro' : thread.context.label || thread.subject;
 
 const when = (iso: string) => {
   const d = new Date(iso);

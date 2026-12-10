@@ -78,7 +78,7 @@ export function useCheckout(bag: BagLine[], items: (id: string) => WsItem | unde
     if (!address) return setStep(1);
     const payWords = quoteOnly ? '' : pay === 'po' ? `Purchase order ${po.trim()}` : (PAY.find((p) => p[0] === pay)?.[1] ?? '');
     const shipWords = `${chosen?.name ?? 'Standard'} (${chosen?.at ? `arrives by ${dayWords(chosen.at)}` : 'date on the quote'})${bag.length > 1 ? ` · ${SPLIT_WORDS[split]}` : ''}`;
-    if (await s.send(bag, { who, address, inHands, notes, ship: shipWords, pay: payWords })) void delivery.keep();
+    if (await s.send(bag, { who, address, inHands, notes, ship: shipWords, pay: payWords, split })) void delivery.keep();
   };
   return { guest, partner, step, setStep, who, setWho, delivery, inHands, setInHands, notes, setNotes, ship, setShip, pay, setPay, po, setPo, err, options, chosen, late: lateFor(chosen, inHands), t, quoteOnly, next, submit, s };
 }

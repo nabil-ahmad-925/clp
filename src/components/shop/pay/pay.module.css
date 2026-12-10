@@ -206,6 +206,46 @@
   cursor: default;
 }
 
+/* The open card payment's two choices (CardOpen): side by side, stacked on a phone. */
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.acts .pay {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 22px;
+  text-decoration: none;
+}
+
+/* A link styled as the pay button: the site's link color would hide its label on black. */
+.acts a.pay,
+.acts a.pay:visited,
+.acts a.pay:hover {
+  color: #fff;
+}
+
+.light {
+  height: 48px;
+  padding: 0 22px;
+  border: 1px solid #d8d6d0;
+  border-radius: 10px;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.light:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 .note {
   margin: 0;
   padding: 14px 16px;
@@ -263,6 +303,10 @@
 }
 
 @media (max-width: 520px) {
+  .acts > * {
+    flex: 1 1 100%;
+  }
+
   .page {
     padding: 20px 16px 48px;
   }

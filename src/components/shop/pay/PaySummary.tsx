@@ -81,6 +81,7 @@ export function PaymentHistory({ list }: { list: Payment[] }) {
                 <span className={p.mut}>
                   {METHOD[x.method] ?? x.method} · ref {x.reference || '—'} · {x.sentOn ? `sent ${day(x.sentOn)}` : day(x.at)}
                 </span>
+                {x.asked ? <span className={p.warn}>{`${money(x.amount)} of ${money(x.asked)} arrived. The rest is still due.`}</span> : null}
                 {x.reviewNote && <span className={p.warn}>{x.reviewNote}</span>}
               </span>
               <span className={p.chip} style={{ background: bg, color: fg }}>

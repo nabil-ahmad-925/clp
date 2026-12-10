@@ -44,7 +44,7 @@ import PartnerSpotlight from './PartnerSpotlight';
 import TeamCard from './TeamCard';
 import styles from './TeamDirectory.module.css';
 import grid from './ListingCardGrid.module.css';
-import { SavedButton, SavedEmpty, SavedHeading } from '@/components/saved/SavedBar';
+import { SavedButton, SavedEmpty, SavedFailed, SavedHeading } from '@/components/saved/SavedBar';
 import SavedScope from '@/components/saved/SavedScope';
 import { useDirectorySaved, type SavedDirectory } from '@/components/saved/useDirectorySaved';
 import { useSavedCount } from '@/components/saved/useSavedCount';
@@ -672,6 +672,10 @@ export default function TeamDirectory({ layout, filters: pageFilters, items: bui
   useEffect(() => saved.follow(() => apply(chosen, search)));
   const savable = mode === 'api' && Boolean(listing);
   const savedCount = useSavedCount('listings', savable ? JSON.stringify([widgetId, presets]) : null, (ids) => countListings(widgetId!, presets, { ids }));
+  // The cards on screen are the other list's (Saved opened or closed, its request not answered yet or failed).
+  const savedCrossed = Boolean((JSON.parse(view.resultKey) as ResultKey).ids) !== saved.savedOnly;
+  // Saved's request failed: Try Again in place of the cards (the filter bar with its own message is hidden there).
+  const savedFailed = view.error && !view.pending && (savedCrossed || saved.savedOnly);
   /**
    * Page `target` (0-based): built-in cards are sliced here; an API page is fetched with its cursor, after the pages
    * before it that aren't fetched yet (cursors only lead to the next page). Fetched pages are kept for going back.
@@ -916,7 +920,7 @@ export default function TeamDirectory({ layout, filters: pageFilters, items: bui
   const listingResults = (setup: ListingSetup) => {
     const spotlight = saved.savedOnly ? null : <PartnerSpotlight section={setup.section} category={setup.partnerCategory} sport={setup.sport} />;
     // Saved opening or closing: the cards on screen are the other list's until its own come, so placeholders instead.
-    const savedSwitching = view.pending && Boolean((JSON.parse(view.resultKey) as ResultKey).ids) !== saved.savedOnly;
+    const savedSwitching = view.pending && savedCrossed;
     if (loading || savedSwitching) {
       // The grid's two full rows: eight cards, trimmed by the CSS to six, four or two as the columns drop.
       return (
@@ -927,6 +931,7 @@ export default function TeamDirectory({ layout, filters: pageFilters, items: bui
         </div>
       );
     }
+    if (savedFailed) return <SavedFailed onRetry={() => apply(chosen, search)} />;
     const empty = !view.pending && pageItems.length === 0 && saved.savedOnly ? (
       <SavedEmpty noun={SAVED_NOUN[setup.section]} onBrowse={() => showSaved(false)} />
     ) : !view.pending && pageItems.length === 0 && (
@@ -1126,7 +1131,7 @@ export default function TeamDirectory({ layout, filters: pageFilters, items: bui
               <ViewToggle value={display} onChange={chooseView} />
             </div>
           </div>
-          {view.error && !loading && !view.pending && (
+          {view.error && !loading && !view.pending && !savedFailed && (
             <div className={styles.found} role="status">
               Could not update the results. Please try again.
             </div>

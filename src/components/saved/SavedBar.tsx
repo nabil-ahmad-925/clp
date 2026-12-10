@@ -51,3 +51,16 @@ export function SavedEmpty({ noun, onBrowse }: { noun: string; onBrowse: () => v
     </div>
   );
 }
+
+/** Opening or closing Saved failed (the API busy or down): Try Again, never the other list's cards in its place. */
+export function SavedFailed({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div className={s.savedEmpty} role="alert">
+      <strong>Couldn’t Load These</strong>
+      <span>The list couldn’t be loaded. Please try again.</span>
+      <button type="button" className={s.browse} onClick={onRetry}>
+        Try Again
+      </button>
+    </div>
+  );
+}

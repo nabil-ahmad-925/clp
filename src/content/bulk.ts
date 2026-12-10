@@ -6,6 +6,7 @@ import { partnerCall } from './partnerSession';
 import type { Address } from './address';
 import type { ClientSourcing, SourcingInput } from './sourcing';
 import type { QuoteTax } from './quoteTax';
+import type { OrderInfo, OrderLine } from './bulkOrder';
 
 /**
  * Bulk & Operations (the shop's /shop/?view=bulk): CLP's catalog of team kits, staff gear, event supplies, inflatables,
@@ -101,6 +102,27 @@ export type StudioDesign = {
   locations: string[];
   style: number;
 };
+/** An order's invoice (clp-api shared/invoices.mjs): every figure is the order's own money. dueOn '' : by its terms. */
+export type Invoice = {
+  number: string;
+  issuedAt: string;
+  dueOn: string;
+  status: 'Due' | 'Overdue' | 'Paid' | 'Cancelled';
+  daysOverdue: number;
+  lines: { label: string; amount: number }[];
+  total: number;
+  paid: number;
+  pending: number;
+  balance: number;
+  payments: { at: string; method: string; reference: string; amount: number }[];
+  refunds: { at: string; method: string; amount: number }[];
+  kept?: number;
+  refundDue?: number;
+  po?: string;
+};
+
+/** One message on an order between the client and CLP (Send Message writes the client's). */
+export type ClientMessage = { id: string; from: 'client' | 'clp'; name: string; text: string; at: string };
 export type BulkRequest = {
   id: string;
   itemId: string;
@@ -141,6 +163,10 @@ export type BulkRequest = {
   /** After the quote: the 50% deposit due and what CLP received, a verified buyer's PO, and the proof to approve. */
   /** The money (clp-api shared/bulk-payments.mjs): total, 50% deposit, paid, waiting for CLP, left; what can be paid now. */
   money?: PayMoney;
+  /** Its invoice from CLP, issued when the quote was approved (clp-api shared/invoices.mjs). */
+  invoice?: Invoice;
+  /** Messages with CLP on this order (clp-api shared/client-messages.mjs): CLP's are signed "Compete Like Pros". */
+  clientMessages?: ClientMessage[];
   /** How it travels and the shipping price CLP sent (freight, duties and handling as one number, part of the total). */
   shipment?: { mode?: 'ground' | 'air' | 'sea' | 'express'; price?: { amount: number; note: string; sentAt: string } };
   payOptions?: PayOption[];
@@ -156,6 +182,9 @@ export type BulkRequest = {
   methods?: string[];
   /** CLP's payment details, only while something can be paid. */
   payTo?: PayTo;
+  /** One of several items checked out together (content/bulkOrder.ts): which order, and the order as it is now. */
+  order?: Pick<OrderLine, 'ref' | 'n' | 'of' | 'ship'>;
+  orderInfo?: OrderInfo;
   po?: { number: string };
   /** The proof: its file, what it shows (color, placement, size, method), where it stands, their change. */
   /** The proof: every file of it (pictures, PDFs, links), our note, where it stands and what it shows. */
@@ -170,6 +199,10 @@ export type BulkRequest = {
   designer?: { email: string; at: string; note?: string } | null;
   /** Paid artwork services we offered on their files, and their answers (clp-api shared/file-services.mjs). */
   services?: { id: string; kind: string; label: string; fileKey: FileKey; price: number; note?: string; status: 'offered' | 'accepted' | 'declined' | 'cancelled'; at: string; decidedAt?: string; askedBy?: 'client' }[];
+  /** What CLP charges now to make each file still open (Programs & pricing › Artwork Fees, clp-api shared/art-fees.mjs). */
+  clpFees?: Partial<Record<FileKey, ClpFee>>;
+  /** The earlier order this one repeats (clp-api shared/reorder.mjs): Artwork Fees' reorder waiver reads it. */
+  reorderOf?: { id: string; ref: string };
   /** The two checkpoints: their files cleared for manufacturing, and their proof approved (clp-api shared/client-history.mjs). */
   checkpoints?: { files: { cleared: boolean; at?: string }; proof: { approved: boolean; at?: string } };
   /** Their own history of the order, newest first: what they and we did, with dates. */
@@ -196,7 +229,7 @@ export type RequestSample = {
   decidedAt?: string;
 };
 /** What a requester does with their quote request or order (My quote requests). */
-export type RequestAction = 'approve-quote' | 'ask-changes' | 'decline' | 'new-artwork' | 'approve-proof' | 'proof-changes' | 'submit-payment' | 'add-file' | 'approve-sample' | 'sample-changes' | 'approve-file-change' | 'decline-file-change' | 'authorize-fixes' | 'accept-service' | 'decline-service' | 'confirm-delivered' | 'ask-clp-make' | 'send-to-designer' | 'project-reply' | 'ship-choose';
+export type RequestAction = 'approve-quote' | 'ask-changes' | 'decline' | 'new-artwork' | 'approve-proof' | 'proof-changes' | 'submit-payment' | 'add-file' | 'approve-sample' | 'sample-changes' | 'approve-file-change' | 'decline-file-change' | 'authorize-fixes' | 'accept-service' | 'decline-service' | 'confirm-delivered' | 'ask-clp-make' | 'send-to-designer' | 'project-reply' | 'ship-choose' | 'pay-card' | 'cancel-card' | 'send-message';
 export type RequestActionInput = { note?: string; logo?: string; link?: string; kind?: PayKind; method?: PayMethod; reference?: string; sentOn?: string; fileKey?: FileKey; name?: string; data?: string; text?: string; sampleId?: string; on?: boolean; serviceId?: string; email?: string; askId?: string; /** Shipping as its own line: the option they choose, and whether a payment includes the shipping. */ optionId?: string; withShipping?: boolean };
 /** A production file category (clp-api shared/file-specs.mjs), or one CLP asked for (`ask-…`). */
 export type FileKey = 'vector' | 'png' | 'small' | `ask-${string}` | 'stitch' | 'threads' | 'inks' | 'yarns' | 'print' | 'roster' | 'mockup' | 'back' | 'logos' | 'fonts' | 'refs';
@@ -234,9 +267,15 @@ export type PayOption = { kind: PayKind; amount: number; /** The part of it that
 /** One way it can ship, at cost: how, the price for the whole order, how many days, a note. */
 export type ShipChoice = { id: string; mode: 'ground' | 'express' | 'air' | 'sea'; label: string; price: number; days: number; note: string; chosen: boolean };
 export type PayMoney = { total: number; deposit: number; paid: number; pending: number; balance: number; depositMet: boolean; /** Shipping as its own line: the items and the shipping, each paid and left. */ items?: number; shipping?: number; shippingDue?: number; itemsBalance?: number };
-export type Payment = { id: string; kind: PayKind; amount: number; /** The part of it that paid the shipping. */ shipping?: number; method: string; reference: string; sentOn?: string; note?: string; status: 'submitted' | 'confirmed' | 'rejected'; at: string; confirmedAt?: string; reviewNote?: string };
-export type PayTo = { payee: string; bank: string; zelle: string; checks: string; note: string };
-export type BulkInput = Omit<BulkRequest, 'id' | 'itemName' | 'status' | 'createdAt' | 'design' | 'mockup' | 'brief' | 'addons' | 'mode' | 'contact' | 'sourcing'> & {
+export type Payment = { id: string; kind: PayKind; amount: number; /** The part of it that paid the shipping. */ shipping?: number; method: string; reference: string; sentOn?: string; note?: string; status: 'submitted' | 'confirmed' | 'rejected'; at: string; confirmedAt?: string; reviewNote?: string; /** What they said they sent, when less arrived (amount is what CLP received). */ asked?: number; /** A card payment still open: its Stripe page. */ payUrl?: string };
+/** CLP's payment details, and the ways the client may pay now (clp-api shared/pay-methods.mjs). */
+export type PayTo = { payee: string; bank: string; zelle: string; checks: string; note: string; methods?: PayMethods };
+export type PayMethods = { bank: boolean; zelle: boolean; check: boolean; card: boolean };
+/** CLP's price to make one file: off means CLP doesn't offer it; waived says why it's free. */
+export type ClpFee = { amount: number; feeId: string; name: string; waived: 'reorder' | 'licensed' | null; on: boolean };
+export type BulkInput = Omit<BulkRequest, 'id' | 'itemName' | 'status' | 'createdAt' | 'design' | 'mockup' | 'brief' | 'addons' | 'mode' | 'contact' | 'sourcing' | 'reorderOf' | 'clpFees'> & {
+  /** The earlier order (its id) this request repeats: checked by the API (the same buyer's, the same item). */
+  reorderOf?: string;
   mode?: 'logo' | 'design';
   brief?: string;
   addons?: string[];

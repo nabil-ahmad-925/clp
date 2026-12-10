@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { BulkRequest, PayKind, PayMethod, RequestActionInput } from '@/content/bulk';
+import type { BulkRequest, PayKind, PayMethod, PayMethods, RequestActionInput } from '@/content/bulk';
 import { payChoicesOf } from '@/content/bulkStages';
 import PayShipping from './PayShipping';
 import { money } from './PaySummary';
@@ -20,17 +20,23 @@ const METHODS: [PayMethod | 'card', string][] = [
   ['card', 'Card'],
 ];
 
+/** Before the API said which ways are on: bank transfer, Zelle and check (CLP confirms them), no card. */
+const MANUAL_ONLY: PayMethods = { bank: true, zelle: true, check: true, card: false };
+
 /**
- * How much (the deposit or all of it, later the balance, with or without their shipping), how (bank transfer, Zelle or
- * check, with CLP's details), and the transfer's reference. Card waits for the payment provider. Sending it tells CLP, who confirms it.
+ * How much (the deposit or all of it, later the balance, with or without their shipping) and how: only the ways CLP
+ * offers now (clp-api shared/pay-methods.mjs). Bank transfer, Zelle or check: CLP's details and their reference, then
+ * CLP confirms it. Card: Stripe's secure page, confirmed as soon as it goes through.
  */
-export default function PayForm({ r, busy, error, onSend }: { r: BulkRequest; busy: boolean; error: string; onSend: (input: RequestActionInput) => void }) {
+export default function PayForm({ r, busy, error, onSend, onCard }: { r: BulkRequest; busy: boolean; error: string; onSend: (input: RequestActionInput) => void; onCard: (input: RequestActionInput) => void }) {
   // Shipping as its own line: each kind comes with and without the shipping, and they choose (one choice per kind here).
   const all = payChoicesOf(r);
   const opts = all.filter((o, i) => all.findIndex((x) => x.kind === o.kind) === i);
   const [kind, setKind] = useState<PayKind>(opts[0]!.kind);
   const [withShipping, setWithShipping] = useState(true);
-  const [method, setMethod] = useState<PayMethod | 'card'>('bank');
+  const on = r.payTo?.methods ?? MANUAL_ONLY;
+  const methods = METHODS.filter(([id]) => on[id]);
+  const [method, setMethod] = useState<PayMethod | 'card'>(methods[0]?.[0] ?? 'bank');
   const [reference, setReference] = useState('');
   const [sentOn, setSentOn] = useState('');
   const [note, setNote] = useState('');
@@ -62,14 +68,27 @@ export default function PayForm({ r, busy, error, onSend }: { r: BulkRequest; bu
       <PayShipping r={r} shipping={shipped && plain ? shipped.shipping! : 0} on={withShipping} onToggle={setWithShipping} />
       <span className={p.kicker}>HOW YOU PAY</span>
       <div className={p.tabs} role="tablist" aria-label="How you pay">
-        {METHODS.map(([id, label]) => (
+        {methods.map(([id, label]) => (
           <button key={id} type="button" role="tab" aria-selected={method === id} className={p.tab} onClick={() => setMethod(id)}>
             {label}
           </button>
         ))}
       </div>
       {method === 'card' ? (
-        <p className={p.note}>Card payments are coming soon. Pay by bank transfer, Zelle or check for now.</p>
+        <>
+          <div className={p.details}>
+            <span className={p.mut}>Pay {money(amount)} on Stripe’s secure page. We never see your card number.</span>
+          </div>
+          {error && (
+            <span className={p.error} role="alert">
+              {error}
+            </span>
+          )}
+          <button type="button" className={p.pay} disabled={busy} onClick={() => onCard({ kind, ...(chosen?.shipping ? { withShipping: true } : {}) })}>
+            {busy ? 'Opening…' : `Pay ${money(amount)} by Card`}
+          </button>
+          <span className={p.mut}>It’s confirmed as soon as it goes through, and the receipt comes from Stripe.</span>
+        </>
       ) : (
         <>
           <div className={p.details}>
