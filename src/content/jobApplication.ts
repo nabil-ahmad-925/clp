@@ -44,3 +44,12 @@ export const linkParts = (link: string) => {
   const u = new URL(link, 'https://competelikepros.com');
   return { id: u.searchParams.get('thread') ?? '', t: u.searchParams.get('t') ?? '' };
 };
+
+/**
+ * Voluntary self-ID (adults, after applying): the US EEO-1 categories, kept apart from the application and never shown
+ * to the hiring team, reported only as totals (clp-api shared/self-id.mjs). Both questions optional.
+ */
+export const SELF_ID_GENDERS = ['Woman', 'Man', 'Another gender', 'Prefer not to say'];
+export const SELF_ID_RACES = ['Hispanic or Latino', 'White', 'Black or African American', 'Asian', 'Native Hawaiian or Other Pacific Islander', 'American Indian or Alaska Native', 'Two or more races', 'Prefer not to say'];
+export type SelfId = { gender: string; race: string };
+export const saveSelfId = (id: string, t: string, s: SelfId) => call<{ saved: true }>(path(id, 'self-id'), { method: 'POST', body: JSON.stringify({ t, ...s }) });

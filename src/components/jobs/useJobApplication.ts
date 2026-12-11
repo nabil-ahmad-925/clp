@@ -2,7 +2,7 @@
 
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import type { Job } from '@/content/jobs';
-import { linkParts, setOpenToOffers } from '@/content/jobApplication';
+import { type SelfId, linkParts, saveSelfId, setOpenToOffers } from '@/content/jobApplication';
 import { MAX_RESUME_BYTES, RESUME_TYPES, applyToJob, saveConversation, sitePath, uploadResume } from '@/content/messages';
 import { partnerUser } from '@/content/partnerSession';
 
@@ -37,6 +37,8 @@ export function useJobApplication(job: Job, partnerName: string) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   // Open to Offers (the CLP Network): other partners may invite them; off unless they tick it.
   const [openToOffers, setOpenToOffersOn] = useState(false);
+  // Voluntary self-ID (adults): sent after the application, apart from it.
+  const [selfId, setSelfId] = useState<SelfId>({ gender: '', race: '' });
   const questions = job.questions ?? [];
   const cover = job.coverLetter ?? 'optional';
   const [resume, setResume] = useState<File | null>(null);
@@ -89,6 +91,11 @@ export function useJobApplication(job: Job, partnerName: string) {
         resume: uploaded,
       });
       const path = sitePath(r.link);
+      if (!minor && (selfId.gender || selfId.race)) {
+        const { id, t } = linkParts(r.link);
+        // Optional and apart from the application: a failure here never undoes it.
+        await saveSelfId(id, t, selfId).catch(() => {});
+      }
       if (openToOffers && !r.already) {
         const { id, t } = linkParts(r.link);
         // The application is sent either way; Open to Offers can be turned on later from the conversation.
@@ -103,5 +110,5 @@ export function useJobApplication(job: Job, partnerName: string) {
     }
   };
   const answer = (id: string) => (e: { target: { value: string } }) => setAnswers((a) => ({ ...a, [id]: e.target.value }));
-  return { form, set, minor, setMinor, openToOffers, setOpenToOffers: setOpenToOffersOn, questions, answers, answer, cover, resume, chooseResume, removeResume: () => setResume(null), busy, error, sent, submit };
+  return { form, set, minor, setMinor, openToOffers, setOpenToOffers: setOpenToOffersOn, selfId, setSelfId, questions, answers, answer, cover, resume, chooseResume, removeResume: () => setResume(null), busy, error, sent, submit };
 }

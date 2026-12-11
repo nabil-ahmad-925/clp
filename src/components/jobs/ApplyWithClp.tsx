@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import type { Job } from '@/content/jobs';
 import ApplyMinor from './ApplyMinor';
+import SelfIdFields from './SelfIdFields';
 import ResumeField from './ResumeField';
 import c from './jobs.module.css';
 import { JOB_STARTS, useJobApplication } from './useJobApplication';
@@ -88,6 +89,7 @@ export default function ApplyWithClp({ job, onBack, onClose, onSent }: { job: Jo
           </span>
           <input type="text" maxLength={300} placeholder="e.g. an interview by video" value={form.accommodation} onChange={set('accommodation')} />
         </label>
+        {!app.minor && <SelfIdFields value={app.selfId} onChange={app.setSelfId} />}
         <label className={c.applyField}>
           When can you start?
           <select value={form.start} onChange={set('start')}>
