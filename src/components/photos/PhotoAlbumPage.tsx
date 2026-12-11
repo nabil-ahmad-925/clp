@@ -195,7 +195,8 @@ export default function PhotoAlbumPage({ id, photoId }: { id: string; photoId: s
               <div className={s.grid}>
                 {page.photos.map((p, i) => (
                   <Link key={p.id} href={photoHref(album.id, p.id)} className={s.tile} aria-label={`Photo ${(page.page - 1) * page.limit + i + 1}`}>
-                    <img src={p.thumb} alt="" loading={i < 8 ? 'eager' : 'lazy'} />
+                    <img className={p.blurred ? s.blurred : undefined} src={p.thumb} alt="" loading={i < 8 ? 'eager' : 'lazy'} />
+                    {p.blurred && <span className={s.minor}>Under 18 · Blurred</span>}
                     {p.download ? <span className={s.free}>Free</span> : p.print && from ? <span className={s.from}>From {dollars(from)}</span> : null}
                   </Link>
                 ))}
@@ -339,7 +340,10 @@ function PhotoView({ album, photo, number, photos }: { album: LiveAlbum; photo: 
                 />
               </>
             ) : (
-              <img className={s.plain} src={photo.web} alt={`${album.name}, photo ${number}`} />
+              <>
+                <img className={`${s.plain} ${photo.blurred ? s.blurred : ''}`} src={photo.web} alt={`${album.name}, photo ${number}`} />
+                {photo.blurred && <span className={s.minor}>Shows someone under 18 · blurred on public galleries</span>}
+              </>
             )}
           </div>
           {printable && (

@@ -1,0 +1,396 @@
+/* A partner's careers page (the design's v7 templates), in their colors: --c-main and --c-accent. */
+.page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 120px 20px 40px;
+  color: #1a1a1a;
+}
+
+.embedded {
+  padding: 0;
+}
+
+.message,
+.loading {
+  max-width: 640px;
+  margin: 160px auto 80px;
+  padding: 0 20px;
+  text-align: center;
+  color: #555;
+}
+
+.loading {
+  height: 240px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #f1efea, #f8f6f1, #f1efea);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 22px;
+  border-top: 4px solid var(--c-main);
+  border-bottom: 1px solid #eee;
+  background: #fff;
+}
+
+.name {
+  font: 800 15px var(--font-heading);
+}
+
+.grow {
+  flex: 1;
+}
+
+.kicker {
+  color: var(--c-main);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.crest {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 8px;
+  object-fit: contain;
+  background: var(--c-main);
+  color: #fff;
+  font: 800 12px var(--font-heading);
+}
+
+.seg {
+  display: inline-flex;
+  border: 1px solid #ddd;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.seg button {
+  padding: 5px 12px;
+  border: 0;
+  background: #fff;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.seg .on {
+  background: var(--c-main);
+  color: #fff;
+}
+
+.pad {
+  padding: 24px 22px;
+  background: #fff;
+}
+
+.tint {
+  background: #faf8f3;
+}
+
+.title {
+  margin: 0;
+  font: 800 26px var(--font-heading);
+}
+
+.h2 {
+  margin: 0 0 10px;
+  font: 800 19px var(--font-heading);
+}
+
+.intro {
+  margin: 4px 0 14px;
+  color: #555;
+  line-height: 1.55;
+}
+
+.hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 280px;
+  overflow: hidden;
+  background: var(--c-main);
+  color: #fff;
+}
+
+.heroImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.heroText {
+  position: relative;
+  width: 100%;
+  padding: 60px 22px 22px;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.6));
+}
+
+.heroText h1 {
+  margin: 0;
+  font: 800 30px var(--font-heading);
+}
+
+.heroText p {
+  max-width: 560px;
+  margin: 6px 0 0;
+  line-height: 1.5;
+}
+
+.play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  display: grid;
+  width: 68px;
+  height: 48px;
+  place-items: center;
+  transform: translate(-50%, -60%);
+  border: 0;
+  border-radius: 12px;
+  background: rgb(0 0 0 / 0.72);
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.gallery img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 14px;
+}
+
+.chip {
+  padding: 7px 14px;
+  border: 1px solid #ddd;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chipOn {
+  border-color: var(--c-main);
+  background: var(--c-main);
+  color: #fff;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.role {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid #eee;
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+}
+
+.role:hover {
+  border-color: var(--c-main);
+}
+
+.roleCover {
+  width: 72px;
+  height: 56px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.roleText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  grid-column: 2;
+}
+
+.roleText b {
+  font-size: 15px;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #f1efea;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pillGold {
+  background: #f6f0df;
+  color: #7a5a12;
+}
+
+.muted {
+  color: #6b6b6b;
+  font-size: 13px;
+}
+
+.empty {
+  margin: 8px 0;
+  color: #6b6b6b;
+}
+
+.benefits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.benefit {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px;
+  border: 1px solid #eee;
+  border-radius: 12px;
+}
+
+.benefit b {
+  color: var(--c-main);
+}
+
+.quote {
+  margin: 8px 0;
+  padding-left: 12px;
+  border-left: 3px solid var(--c-accent);
+}
+
+.compact {
+  margin: 16px;
+  padding: 16px;
+  border: 2px solid var(--c-main);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.compactHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.roleCompact {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 8px 10px;
+}
+
+.roleCompact .roleText {
+  grid-column: 1;
+}
+
+.applyWord {
+  color: var(--c-main);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.foot {
+  margin: 14px 22px 0;
+  color: #6b6b6b;
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 96px 0 24px;
+  }
+
+  .embedded {
+    padding: 0;
+  }
+
+  .head,
+  .pad {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .role {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .roleCover {
+    width: 100%;
+    height: 120px;
+  }
+
+  .roleText {
+    grid-column: 1;
+  }
+
+  .pills {
+    justify-content: flex-start;
+  }
+
+  .gallery,
+  .benefits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .benefits {
+    grid-template-columns: 1fr;
+  }
+
+  .hero {
+    min-height: 200px;
+  }
+
+  .heroText h1 {
+    font-size: 22px;
+  }
+
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .chip {
+    flex: none;
+  }
+}

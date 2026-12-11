@@ -28,6 +28,10 @@ export type AthleteProfile = {
   open: boolean;
   openBy: { name: string; at: string; guardian: boolean } | null;
   shareFile: boolean;
+  /** On CLP's public Athletes page (adults only, their own choice, off by default). */
+  publicProfile: boolean;
+  /** Image rules: an adult's own photo (none for under-18s), and whether partners see it. */
+  photo?: { shown: boolean } | null;
   windows: Window[];
   viewedBy: { program: string; last: string }[];
 };
@@ -95,6 +99,7 @@ export const addProfile = (profile: ProfileInput, guardian: boolean) => post<{ p
 export const editProfile = (p: AthleteProfile, profile: ProfileInput) => post<{ profile: AthleteProfile }>(`/${p.id}/edit`, { profile, version: p.version });
 export const setOpen = (p: AthleteProfile, on: boolean) => post<{ profile: AthleteProfile }>(`/${p.id}/open`, { on, version: p.version });
 export const setShare = (p: AthleteProfile, on: boolean) => post<{ profile: AthleteProfile }>(`/${p.id}/share`, { on, version: p.version });
+export const setPublic = (p: AthleteProfile, on: boolean) => post<{ profile: AthleteProfile }>(`/${p.id}/public`, { on, version: p.version });
 export const removeProfile = (p: AthleteProfile) => post<{ profile: AthleteProfile }>(`/${p.id}/remove`, { version: p.version });
 export const answerRequest = (r: ContactRequest, action: 'approve' | 'decline', note: string) => post<{ request: ContactRequest }>(`/requests/${r.id}/${action}`, { note, version: r.version });
 export const answerInvite = (i: TrialInvite, action: 'accept' | 'decline') => post<{ invite: TrialInvite }>(`/invites/${i.id}/${action}`, { version: i.version });
@@ -123,3 +128,14 @@ export const inputOf = (p: AthleteProfile): ProfileInput => ({
   ncaa: p.ncaa,
   registered: p.registered,
 });
+
+/** Image rules: an adult's photo goes straight to CLP's private bucket, then the profile names it. */
+export async function uploadPhoto(p: AthleteProfile, file: File) {
+  const { upload } = await post<{ upload: { url: string; headers: Record<string, string>; key: string } }>(`/${p.id}/photo-upload`, { type: file.type, size: file.size });
+  const put = await fetch(upload.url, { method: 'PUT', headers: upload.headers, body: file });
+  if (!put.ok) throw new Error('The photo didn’t upload. Try again.');
+  return post<{ profile: AthleteProfile; photo: { url: string; shown: boolean } | null }>(`/${p.id}/photo`, { key: upload.key, version: p.version });
+}
+export const setPhotoShown = (p: AthleteProfile, on: boolean) => post<{ profile: AthleteProfile; photo: { url: string; shown: boolean } | null }>(`/${p.id}/photo-show`, { on, version: p.version });
+export const removePhoto = (p: AthleteProfile) => post<{ profile: AthleteProfile; photo: null }>(`/${p.id}/photo-remove`, { version: p.version });
+export const fetchPhoto = (p: AthleteProfile) => partnerCall<{ photo: { url: string; shown: boolean } | null }>(mfg(`${base}?view=photo&id=${encodeURIComponent(p.id)}`));

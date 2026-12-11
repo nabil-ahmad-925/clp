@@ -238,3 +238,10 @@ em {
 .glyph {
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
+
+/* A careers page inside a partner's own site (careers.js) or the admin's preview: no CLP header, footer or extras. */
+html[data-embed] #site-header,
+html[data-embed] footer,
+html[data-embed] [data-site-extra] {
+  display: none !important;
+}

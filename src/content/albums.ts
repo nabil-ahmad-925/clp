@@ -57,7 +57,14 @@ export type LiveAlbum = {
   preview: string;
 };
 
-export type LivePhoto = { id: string; width: number; height: number; thumb: string; web: string; print: boolean; download?: string; takenAt?: string; description?: string };
+export type LivePhoto = { id: string; width: number; height: number; thumb: string; web: string; print: boolean; download?: string; takenAt?: string; description?: string; blurred?: boolean; preview?: string };
+
+/**
+ * Image rules: a photo that shows an under-18 on a public gallery comes with only its tiny preview (never a full-size
+ * link, download or print, unless the families agreed): it's shown from that preview, blurred.
+ */
+const shown = (p: LivePhoto): LivePhoto => (p.blurred ? { ...p, thumb: p.preview ?? '', web: p.preview ?? '' } : p);
+const shownPage = <T extends { photos: LivePhoto[] }>(r: T): T => ({ ...r, photos: r.photos.map(shown) });
 
 /** The photo tabs of an album page (the API's `show`). */
 export type PhotoShow = 'all' | 'free' | 'paid' | 'prints';
@@ -144,14 +151,14 @@ const albumPath = (id: string, q: PhotoQuery, viewer: boolean) => {
  */
 export async function fetchAlbum(id: string, q: PhotoQuery = FIRST_PAGE): Promise<AlbumResult> {
   try {
-    const r = await call<{ item: LiveAlbum } & PhotoPage>(albumPath(id, q, false));
+    const r = shownPage(await call<{ item: LiveAlbum } & PhotoPage>(albumPath(id, q, false)));
     return { status: 'open', ...r };
   } catch (err) {
     if (err instanceof AlbumError && err.code === 'LOCKED' && err.item) return { status: 'locked', item: err.item };
     if (err instanceof AlbumError && err.code === 'SIGN_IN' && err.item) {
       if (!readLogin()) return { status: 'locked', item: err.item };
       try {
-        const r = await viewerCall<{ item: LiveAlbum } & PhotoPage>(albumPath(id, q, true));
+        const r = shownPage(await viewerCall<{ item: LiveAlbum } & PhotoPage>(albumPath(id, q, true)));
         return { status: 'open', ...r };
       } catch (inner) {
         if (inner instanceof AlbumError && inner.code === 'NOT_ADDED' && inner.item) return { status: 'locked', item: inner.item, notAdded: true };
@@ -170,7 +177,7 @@ export async function fetchAlbum(id: string, q: PhotoQuery = FIRST_PAGE): Promis
 export async function fetchPhotoPage(album: Pick<LiveAlbum, 'id' | 'access'>, q: PhotoQuery): Promise<PhotoPage> {
   const viewer = album.access === 'family' || album.access === 'client';
   const r = await (viewer ? viewerCall<PhotoPage>(albumPath(album.id, q, true)) : call<PhotoPage>(albumPath(album.id, q, false)));
-  return { photos: r.photos, page: r.page, limit: r.limit, total: r.total, pages: r.pages };
+  return { photos: r.photos.map(shown), page: r.page, limit: r.limit, total: r.total, pages: r.pages };
 }
 
 /** The print products' back photos ({ <back>: link }, clp-api GET /albums/print-backs), asked once per visit. */

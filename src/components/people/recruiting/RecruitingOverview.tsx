@@ -6,8 +6,11 @@ import type { AthleteProfile, MyAthletes } from '@/content/myAthletes';
 import PeopleShell, { Skeleton } from '../PeopleShell';
 import s from '../people.module.css';
 import LoadError from './LoadError';
+import ClpEvents from './ClpEvents';
+import DraftOffers from './DraftOffers';
 import ProfileCard from './ProfileCard';
 import ProfileForm from './ProfileForm';
+import VerifiedResults from './VerifiedResults';
 import { useMyAthletes } from './useMyAthletes';
 
 type Editing = { guardian: boolean; profile?: AthleteProfile } | null;
@@ -42,6 +45,7 @@ function Body() {
   return (
     <div className={s.list}>
       <Waiting data={data} />
+      <DraftOffers />
       <div className={s.row}>
         {data.profiles.length > 1 &&
           data.profiles.map((p) => (
@@ -60,6 +64,8 @@ function Body() {
         </button>
       </div>
       <ProfileCard key={current.id} p={current} minAge={data.rules.minAge} onSaved={put} onEdit={() => setEditing({ guardian: current.guardian, profile: current })} />
+      <VerifiedResults key={`v-${current.id}`} athleteId={current.id} first={current.name.split(/\s+/)[0]} />
+      <ClpEvents />
       {current.age >= 18 && (
         <section className={`${s.card} ${s.row}`}>
           <span className={s.spacer}>

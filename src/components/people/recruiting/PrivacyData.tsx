@@ -1,5 +1,7 @@
 'use client';
 
+import ProfilePhoto from './ProfilePhoto';
+import PublicProfile from './PublicProfile';
 import Link from 'next/link';
 import { useState } from 'react';
 import { eighteenOn, removeProfile, setShare, shownName, type AthleteProfile, type MyAthletes } from '@/content/myAthletes';
@@ -21,8 +23,11 @@ const seen = (p: AthleteProfile): [string, string, boolean][] =>
       ]
     : [
         ['Full name', 'Shown to partners in searches', true],
-        ['Photos', 'Off · partners see your initials', false],
+        p.photo?.shown
+          ? ['Your photo', 'Shown to partners in Find Athletes · view only, never downloaded', true]
+          : ['Photos', p.photo ? 'Off · partners see your initials' : 'None added · partners see your initials', false],
         ['Partner ratings and scout notes', 'Other partners see an anonymous Scout Consensus only, unless you share the file', true],
+        p.publicProfile && p.open ? ['Public profile', 'On CLP’s Athletes page · name, sport, level and town only', true] : ['Public profile', p.publicProfile ? 'On, but hidden while Open to Trials is off' : 'Off · only partners see you', false],
       ];
 
 /** Privacy & Data (/my-recruiting/privacy/): per profile, what partners see, sharing the file, the data and removal. */
@@ -101,6 +106,8 @@ function ProfilePrivacy({ p, data, onSaved, onRemoved }: { p: AthleteProfile; da
         </span>
         <button type="button" role="switch" aria-checked={p.shareFile} aria-label="Share the file" className={`${s.toggle} ${p.shareFile ? s.toggleOn : ''}`} disabled={busy} onClick={() => run(async () => onSaved((await setShare(p, !p.shareFile)).profile))} />
       </div>
+      <PublicProfile p={p} onSaved={onSaved} />
+      <ProfilePhoto p={p} onSaved={onSaved} />
       {p.age < 18 && <div className={s.note}>{p.name.split(/\s+/)[0]} turns 18 on {dateWord(eighteenOn(p.born))}. From then, they run their own profile from their own account.</div>}
       <div className={s.row}>
         <button type="button" className={`${s.secondary} ${s.sm}`} onClick={download}>

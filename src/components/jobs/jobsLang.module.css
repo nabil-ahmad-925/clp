@@ -1,0 +1,29 @@
+/* The board's English / Español switch, under the heading's blurb (on black). */
+.seg {
+  display: inline-flex;
+  margin-top: 18px;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 999px;
+}
+
+.seg a {
+  padding: 7px 16px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.seg .on {
+  background: #fff;
+  color: #111;
+}
+
+/* The heading's switches side by side (Jobs | Athletes and English | Español). */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}

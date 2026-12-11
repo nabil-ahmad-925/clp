@@ -422,3 +422,12 @@
   color: inherit;
   text-decoration: underline;
 }
+/* Image rules: the athlete's own photo beside its switch. */
+.avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+  user-select: none;
+}
