@@ -34,6 +34,7 @@ export default function WsItemPrice({ item, total }: { item: WsItem; total: numb
         </span>
       ) : null}
       <PartnerPriceNote item={item} />
+      {item.team && <span className={w.priceNote}>Team discounts: the more pieces you order, the less each costs. Printed on demand, so no freight or duty.</span>}
       <span className={w.priceNote}>
         <span className={w.decoChip}>{item.deco[0]} included</span>
         {item.stock === 'in' ? 'Wholesale price per piece with one print spot. Each extra spot adds about 12%.' : 'Estimated wholesale price per piece. Your quote confirms it.'} Yours to use however you like: hand out, give away or resell.

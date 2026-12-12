@@ -78,3 +78,39 @@
     grid-column: 2;
   }
 }
+
+/* Pre-order: when it closes, everyone's pieces so far, the tiers. */
+.pre {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid #ecebe7;
+  border-radius: 12px;
+  background: #fbfaf6;
+}
+
+.preHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+.preBar {
+  height: 8px;
+  border-radius: 99px;
+  background: #ecebe7;
+  overflow: hidden;
+}
+
+.preBar span {
+  display: block;
+  height: 100%;
+  background: #111;
+}
+
+.preBar[data-loading] {
+  background: linear-gradient(90deg, #ecebe7, #f6f5f1, #ecebe7);
+}

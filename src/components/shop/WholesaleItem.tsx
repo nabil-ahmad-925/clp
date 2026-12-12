@@ -53,6 +53,7 @@ import DesignStep from './item/DesignStep';
 import QuoteBox from './item/QuoteBox';
 import KitSizes from './item/kinds/KitSizes';
 import RentBox from './item/kinds/RentBox';
+import PreorderBox from './item/kinds/PreorderBox';
 import { kitLine, kitMissing } from '@/content/wsKinds';
 import BuilderGallery from './item/BuilderGallery';
 import BuilderPrice from './item/BuilderPrice';
@@ -468,6 +469,8 @@ export default function WholesaleItem({
 
             {/* Offered for rent: Rent It (a rent-only item has nothing else to order). */}
             {item.offer && <RentBox item={item} />}
+            {/* A pre-order: when it closes, everyone's pieces so far, the tiers (ordering below is a request as usual). */}
+            {item.preorder && <PreorderBox item={item} />}
             {item.offer !== 'rent' && (<>
             {/* A product builder sets the colors and sizes itself: its steps are the design, then notes and details. */}
             {!bld.on && (specsUi.specs ? <SpecsStep sp={specsUi} /> : <ColorStep item={item} palette={palette} color={color} pick={(c) => (sh.fixed ? setMetal(c) : ws.update({ ic: c }))} />)}
