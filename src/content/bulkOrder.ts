@@ -25,7 +25,16 @@ export type OrderInfo = {
   approveWhy: string;
   money: { total: number; deposit: number; paid: number; pending: number; balance: number };
   payChoices: OrderPayChoice[];
+  /** When it all arrives: the latest item's date once each shipped, before that the slowest item's lead time. */
+  arrives?: { by: string } | { lead: string } | null;
 };
+/** When the whole order arrives (clp-api shared/order-group.mjs arrivalOf): its latest item, in words. */
+export function arrivalWords(a: OrderInfo['arrives']) {
+  if (!a) return '';
+  if ('by' in a) return `Arrives by ${new Date(`${a.by}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}`;
+  return `Ready in ${a.lead} (its slowest item)`;
+}
+
 export type OrderPayInput = { kind: PayKind; amount: number; method: PayMethod; reference: string; sentOn?: string; note?: string };
 
 /** The order's steps: approve its quote for every item, or pay its deposit or balance. Every changed item comes back. */

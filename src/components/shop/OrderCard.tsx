@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import type { BulkRequest } from '@/content/bulk';
-import { orderAction, type OrderInfo } from '@/content/bulkOrder';
+import { arrivalWords, orderAction, type OrderInfo } from '@/content/bulkOrder';
 import { payHref } from '@/content/bulkStages';
 import { money } from '@/content/wholesale';
 import st from './requestStage.module.css';
@@ -49,7 +49,7 @@ export default function OrderCard({ info, lines, partner, onItems, children }: {
         <span>
           <span className={o.kicker}>ORDER</span>
           <strong>{info.ref}</strong>
-          <span className={o.meta}>{[`${info.open} ${info.open === 1 ? 'item' : 'items'}`, SHIP_WORDS[info.ship], info.priced === info.open && info.money.total > 0 ? money(info.money.total) : ''].filter(Boolean).join(' · ')}</span>
+          <span className={o.meta}>{[`${info.open} ${info.open === 1 ? 'item' : 'items'}`, SHIP_WORDS[info.ship], info.priced === info.open && info.money.total > 0 ? money(info.money.total) : '', arrivalWords(info.arrives)].filter(Boolean).join(' · ')}</span>
         </span>
         <span className={o.chip}>{chipOf(info)}</span>
       </div>
