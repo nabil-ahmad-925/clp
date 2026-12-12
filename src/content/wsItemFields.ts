@@ -6,7 +6,7 @@ import type { WsItem } from './wholesale';
  */
 export type WsFile = { id: string; name: string; kind: string; url: string };
 export type WsOption = { id: string; name: string; type: 'dropdown' | 'text' | 'number' | 'checkbox' | 'date'; values: string[]; price: number; required: boolean };
-export type WsItemFields = {
+export type WsItemFields = import('./wsKinds').WsKindFields & {
   /** catalog: in categories only · search: found by search only · kit: reached only from a kit it's part of. None: both. */
   vis?: 'catalog' | 'search' | 'kit';
   condition?: 'damaged' | 'refurbished' | 'used';

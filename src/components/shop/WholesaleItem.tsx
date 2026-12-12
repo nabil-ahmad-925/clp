@@ -51,6 +51,9 @@ import SpecsStep from './item/specs/SpecsStep';
 import { useItemSpecs } from './item/specs/useItemSpecs';
 import DesignStep from './item/DesignStep';
 import QuoteBox from './item/QuoteBox';
+import KitSizes from './item/kinds/KitSizes';
+import RentBox from './item/kinds/RentBox';
+import { kitLine, kitMissing } from '@/content/wsKinds';
 import BuilderGallery from './item/BuilderGallery';
 import BuilderPrice from './item/BuilderPrice';
 import { useItemBuilder } from './item/useItemBuilder';
@@ -134,6 +137,8 @@ export default function WholesaleItem({
   const [typed, setQty] = useState<Record<string, string>>({});
   const [answers, setAnswers] = useState<Answers>({});
   const [notes, setNotes] = useState('');
+  // A kit: the size picked for each of its items.
+  const [kitPicks, setKitPicks] = useState<Record<string, string>>({});
   // A signed-in CLP member's name and email to start with (a guest types theirs).
   const [contact, setContact] = useState({ name: studio.user?.name ?? '', organization: '', email: studio.user?.email ?? '', inHands: '' });
   // Where it goes: the full address (a signed-in client's saved ones, or a new one), started from the shop's place.
@@ -250,6 +255,8 @@ export default function WholesaleItem({
     setError('');
     if (!enough) return setError(`Add at least ${item.min} pieces.`);
     if (missing) return setError(`Answer ${missing} first.`);
+    const kitLeft = item.bundle ? kitMissing(item.bundle, kitPicks) : [];
+    if (kitLeft.length) return setError(`Pick a size for ${kitLeft.join(', ')}.`);
     const specsMissing = specsUi.check();
     if (specsMissing) return setError(specsMissing);
     if (!partner && (!contact.name.trim() || !EMAIL.test(contact.email.trim()))) return setError('Enter your name and a valid email for the quote.');
@@ -299,6 +306,7 @@ export default function WholesaleItem({
         specsUi.specs ? specsUi.line() : '',
         used.length || (!sp && !bp) ? `Design: ${designSummary(item, design, ws.asset, players.length) || 'no artwork yet'}` : '',
         Object.keys(design.ros).some((l) => design.ros[l]) ? `Names & numbers: ${players.map((p) => `${p.name} ${p.num}`).join(', ')}` : '',
+        item.bundle ? `Kit (each): ${kitLine(item.bundle, kitPicks)}` : '',
         optionsText(item, answers) ? `Options: ${optionsText(item, answers)}` : '',
         noPrice ? `Price on request (${item.deco[0]})` : `${kind === 'order' ? 'Order' : 'Estimate'}: ${money(amount)} (${money(amount / total)}/ea, ${item.deco[0]})`,
         notes.trim() ? `Notes: ${notes.trim()}` : '',
@@ -458,6 +466,9 @@ export default function WholesaleItem({
               )}
             </div>
 
+            {/* Offered for rent: Rent It (a rent-only item has nothing else to order). */}
+            {item.offer && <RentBox item={item} />}
+            {item.offer !== 'rent' && (<>
             {/* A product builder sets the colors and sizes itself: its steps are the design, then notes and details. */}
             {!bld.on && (specsUi.specs ? <SpecsStep sp={specsUi} /> : <ColorStep item={item} palette={palette} color={color} pick={(c) => (sh.fixed ? setMetal(c) : ws.update({ ic: c }))} />)}
 
@@ -477,6 +488,7 @@ export default function WholesaleItem({
                   <span className={w.stepN}>3</span>
                   <strong>Quantity</strong>
                 </span>
+                {item.bundle && <KitSizes bundle={item.bundle} picked={kitPicks} onPick={setKitPicks} />}
                 <WsQuantities item={item} color={color} sizes={sizes} qty={typed} onQty={setQty} />
                 {item.options?.length ? <WsOptions item={item} answers={answers} onChange={setAnswers} /> : null}
                 <span className={w.qtyFoot}>
@@ -627,6 +639,7 @@ export default function WholesaleItem({
             ) : (
               <QuoteBox next={bld.next || studioUi.next} checks={checks} error={error} busy={Boolean(busy)} label={quote.label} ready={quote.ready} fine={quote.fine} send={() => send('quote')} />
             )}
+            </>)}
           </div>
         </div>
         <ItemAccordions item={item} partner={partner} />

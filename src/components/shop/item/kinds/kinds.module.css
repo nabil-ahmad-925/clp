@@ -1,0 +1,80 @@
+/* The newer kinds of item on its page: Rent It, a kit's items. */
+.select {
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid #ddddda;
+  border-radius: 8px;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.strip span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid #ddddda;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+.strip span[data-in='true'] {
+  border-color: #111;
+  font-weight: 700;
+}
+
+.strip span[data-none='true'] {
+  background: #fbeaea;
+  color: #b03a2e;
+}
+
+.tick {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+}
+
+.kit {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #ecebe7;
+  border-radius: 12px;
+}
+
+.kitRow {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 150px;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+}
+
+.kitRow img {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #f4f3ef;
+}
+
+@media (max-width: 560px) {
+  .kitRow {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+
+  .kitRow > :last-child {
+    grid-column: 2;
+  }
+}
