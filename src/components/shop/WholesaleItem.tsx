@@ -53,6 +53,7 @@ import DesignStep from './item/DesignStep';
 import QuoteBox from './item/QuoteBox';
 import KitSizes from './item/kinds/KitSizes';
 import RentBox from './item/kinds/RentBox';
+import RentHead from './item/kinds/RentHead';
 import PreorderBox from './item/kinds/PreorderBox';
 import { kitLine, kitMissing } from '@/content/wsKinds';
 import BuilderGallery from './item/BuilderGallery';
@@ -417,6 +418,8 @@ export default function WholesaleItem({
           <div className={w.itemRight}>
             <div className={w.itemHead}>
               <h1 className={w.itemName}>{item.name}</h1>
+              {/* Rent only: its rates take the place of the buy details (stock, arrival, minimum, prices). */}
+              {item.offer === 'rent' ? <RentHead item={item} /> : (<>
               <span className={w.stock}>
                 <span style={{ background: availDot(item) }} />
                 {[availWord(item), about ? `arrives in ${about}` : 'date confirmed on quote', `min ${item.min}`].join(' · ')}
@@ -432,7 +435,9 @@ export default function WholesaleItem({
                   {suggestAlt && <SimilarInStock item={item} all={all} />}
                 </div>
               )}
+              </>)}
               <ConditionNote item={item} />
+              {item.offer !== 'rent' && (<>
               <span className={w.itemDesc}>{bld.on ? `${item.sizes.length > 1 ? `${item.sizes.length} sizes. ` : ''}Choose every part in the builder and see it as you go.` : `${counts ? `${counts}. ` : ''}Add your logo the way you choose.`}</span>
               {canSell && (
                 <div className={w.modes} role="group" aria-label="How you want it">
@@ -467,6 +472,7 @@ export default function WholesaleItem({
               ) : (
                 <WsItemPrice item={item} total={total} />
               )}
+              </>)}
             </div>
 
             {/* Offered for rent: Rent It (a rent-only item has nothing else to order). */}
