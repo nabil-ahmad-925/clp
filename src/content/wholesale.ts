@@ -13,8 +13,8 @@ export { GICON, LOCN, METALS, SHAPES, WS_FONTS, isLightColor, type WsAsset, type
 
 /**
  * Wholesale (/shop/?view=bulk): the catalog (from the API, see loadWholesale), its mockup drawings and the design
- * studio's library. Prices are "from" prices per piece with one print spot. The sample brand assets stay until brand
- * assets come from the partner's brand kit.
+ * studio's library. Prices are "from" prices per piece with one print spot. A signed-in partner's mockups use their brand
+ * kit's logos; everyone else sees neutral samples (WS_ASSETS) and their own uploads.
  */
 
 /** Each print spot's name. */
@@ -127,22 +127,20 @@ export const WS_DECOS = config.decorations;
 export const WS_SOURCES: [WsSource, string, string][] = config.sources.map((s) => [s.id as WsSource, s.kicker, s.blurb]);
 
 export const WS_ASSETS: WsAsset[] = [
-  { id: 'crest', name: 'AFC crest', kind: 'badge', mono: 'AFC', bg: '#7A1F2B', status: 'ok' },
-  { id: 'word', name: 'Wordmark', kind: 'word', word: 'Alana’s FC', status: 'ok' },
-  { id: 'ten', name: '10-year badge', kind: 'badge', mono: '10', bg: '#B8913F', status: 'new' },
-  { id: 'mono', name: 'Crest · one color', kind: 'badge', mono: 'AFC', bg: '#111111', status: 'ok' },
-  { id: 'pd', name: 'Pro Day 2026', kind: 'badge', mono: 'PD', bg: '#0B2A5B', status: 'ok' },
-  { id: 'spon', name: 'Sponsor · [Brand]', kind: 'word', word: '[Brand]', status: 'ok' },
-  { id: 'init', name: 'AFC monogram', kind: 'badge', mono: 'A', bg: '#DCBD7D', status: 'ok' },
+  // Neutral marks that only show how a logo sits: never a real club's, never "approved" (status 'sample').
+  { id: 'crest', name: 'Sample logo', kind: 'badge', mono: 'LOGO', bg: '#7A1F2B', status: 'sample' },
+  { id: 'word', name: 'Sample wordmark', kind: 'word', word: 'Your Team', status: 'sample' },
+  { id: 'mono', name: 'Sample · one color', kind: 'badge', mono: 'LOGO', bg: '#111111', status: 'sample' },
 ];
 export const SAMPLE_ASSET_IDS = WS_ASSETS.map((a) => a.id);
 export const ASSET_STATUS: Record<WsAsset['status'], [string, string, string]> = {
   ok: ['✓ Approved', '#1E7A45', '#E7F3EC'],
   review: ['In review', '#8A6F33', '#FBF3E2'],
   new: ['Needs approval', '#B03A2E', '#FBEAE8'],
+  sample: ['Sample', '#6B6B6B', '#F0EEE9'],
 };
-/** The sample brand kit's owner (the board's partner). */
-export const WS_KIT_OWNER = 'Alana’s Fútbol Club';
+/** Who the mockups are for when no partner is signed in (or theirs has no logos): the samples. */
+export const WS_KIT_OWNER = 'Sample logos';
 
 export { WS_COLORS };
 /** An item's colours to pick from, named: its own (from the catalog), else the studio's. */

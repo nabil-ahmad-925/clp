@@ -114,6 +114,17 @@ export default function ProfileForm({ rules, guardian, profile, onSaved, onCance
           <input className={s.input} maxLength={2} placeholder="MA" value={f.state} onChange={(e) => set('state', e.target.value)} />
         </label>
       </div>
+      {/* Partners see it as entered and unverified until CLP measures the athlete at a combine. */}
+      <div className={s.grid2}>
+        <label className={s.field}>
+          Best Result (Optional)
+          <input className={s.input} maxLength={40} placeholder="40 yd dash" value={f.best.label} onChange={(e) => set('best', { ...f.best, label: e.target.value })} />
+        </label>
+        <label className={s.field}>
+          Figure
+          <input className={s.input} maxLength={24} placeholder="4.6 s" value={f.best.value} onChange={(e) => set('best', { ...f.best, value: e.target.value })} />
+        </label>
+      </div>
       <label className={s.row}>
         <input type="checkbox" checked={f.ncaa} onChange={(e) => set('ncaa', e.target.checked)} />
         <span>NCAA athlete (paid play or an agent contract can end eligibility, and partners are warned)</span>

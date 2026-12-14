@@ -93,7 +93,7 @@ export default function PayForm({ r, busy, error, onSend, onCard }: { r: BulkReq
         <>
           <div className={p.details}>
             <span className={p.mut}>Send {money(amount)} to {to?.payee || 'Compete Like Pros'}</span>
-            <pre>{details || 'Our details are on their way. Reply to your quote e-mail and we’ll send them.'}</pre>
+            <pre>{details || 'Our payment details aren’t posted here yet. Ask for them in Messages on your quote request and we reply there, usually within 1 business day.'}</pre>
             <span className={p.mut}>Put {r.ref} on the payment so we can match it.{to?.note ? ` ${to.note}` : ''}</span>
           </div>
           <div className={p.fields}>

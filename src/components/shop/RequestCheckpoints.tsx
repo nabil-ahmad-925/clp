@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { BulkRequest } from '@/content/bulk';
+import { proofWaiting } from '@/content/bulkStages';
 import st from './requestStage.module.css';
 
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -30,7 +31,7 @@ export default function RequestCheckpoints({ r }: { r: BulkRequest }) {
       {OPEN.includes(r.status) && (
         <span style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
           <Point done={c.files.cleared} at={c.files.at} label="Files cleared for production" next="Files being checked" />
-          <Point done={c.proof.approved} at={c.proof.at} label="Proof approved" next="Proof to approve" />
+          <Point done={c.proof.approved} at={c.proof.at} label="Proof approved" next={proofWaiting(r) ? 'Proof to approve' : 'Proof on its way'} />
         </span>
       )}
       {history.length > 0 && (

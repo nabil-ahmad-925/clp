@@ -1136,7 +1136,7 @@ export function ProductDetail({
         <div className={s.infoBox}>
           <span>
             <strong>Shipping</strong>
-            <span>{store.shop.pickup ? `Ships from ${store.name}, or pick it up${store.shop.pickupNote ? ` (${store.shop.pickupNote})` : ''}.` : `Made for you and shipped by ${exclusive ? 'CLP' : store.name}.`}</span>
+            <span>{store.shop.pickup ? `Ships from ${store.name}, or pick it up${store.shop.pickupNote ? ` (${store.shop.pickupNote})` : ''}.` : `Made for you and shipped by ${exclusive ? 'CLP' : store.name.replace(/\.+$/, '')}.`}</span>
           </span>
           <span>
             <strong>Returns</strong>

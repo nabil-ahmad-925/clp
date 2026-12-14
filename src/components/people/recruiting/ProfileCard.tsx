@@ -45,6 +45,7 @@ export default function ProfileCard({ p, minAge, onSaved, onEdit }: { p: Athlete
               {sports} · {p.level} · age {p.age}
               {minor ? ` · partners see “${shownName(p)}”` : ''}
             </div>
+            {p.best && <div className={s.small}>{`Best result: ${p.best.label} · ${p.best.value} (unverified until CLP measures it)`}</div>}
           </div>
           <button type="button" className={`${s.secondary} ${s.sm}`} onClick={onEdit}>
             Edit Profile

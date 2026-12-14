@@ -910,7 +910,7 @@ function Studio({ item, designId, brand, go }: { item: BulkItem; designId: strin
               <div className={st.done}>
                 <span className={st.doneMark}>✓</span>
                 <strong>{done === 'order' ? 'Order placed' : 'Bulk quote requested'}</strong>
-                <span>{done === 'order' ? 'Order received. We’ll send a production proof to approve, then it’s made and shipped in bulk.' : 'Our team will send your bulk quote within 2 business days.'}</span>
+                <span>{done === 'order' ? 'Order received. We’ll send a production proof to approve, then it’s made and shipped in bulk.' : 'Our team will send your bulk quote within 1 business day.'}</span>
                 {sent && <SendFilesNow request={sent} partner={!guest} />}
                 <div className={st.doneBtns}>
                   <button type="button" className={st.outlineBtn} onClick={() => setDone('')}>

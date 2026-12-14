@@ -206,7 +206,8 @@ export default function WholesaleStudio({
           ? ['✓', '#1E7A45', `${nm}: ${a.name} prints sharp`, vec(a.id) ? 'Vector art.' : `~${dpi} DPI at this size.`]
           : ['!', '#B03A2E', `${nm}: ${a.name} may print blurry`, dpi ? `~${dpi} DPI. Make it smaller or import a bigger file.` : 'We’ll confirm resolution on your proof.'],
       );
-      if (a.status !== 'ok') pchecks.push(['!', '#C9A44C', `${nm}: ${a.name} needs a quick check`, 'Our team approves new art before printing, usually within 1 business day.']);
+      if (a.status === 'sample') pchecks.push(['!', '#999999', `${nm}: ${a.name}`, 'A sample shows how a logo sits. Upload yours, or send it after your request.']);
+      else if (a.status !== 'ok') pchecks.push(['!', '#C9A44C', `${nm}: ${a.name} needs a quick check`, 'Our team approves new art before printing, usually within 1 business day.']);
       const t = d.tf[l];
       const lm = sh.P[l][2] * 0.82 * 0.45;
       if (t && (Math.abs(t.dx) > lm * 0.9 || Math.abs(t.dy) > lm * 0.9 || t.s > 140)) pchecks.push(['!', '#C9A44C', `${nm}: close to the edge`, 'Keep artwork inside the dashed print area.']);

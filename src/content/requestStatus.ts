@@ -20,8 +20,11 @@ export const sampleWaiting = (r: BulkRequest) => (r.samples ?? []).some((s) => s
 /** CLP's change to one of their files, or a paid service offer, waits on their answer. */
 export const fileChangeWaiting = (r: BulkRequest) => Object.values(r.files ?? {}).some((f) => f?.status === 'client') || (r.services ?? []).some((s) => s.status === 'offered');
 
-/** What needs the requester: a quote, proof, photos or a file change to approve, or new artwork to send. */
-export const needsYou = (r: BulkRequest) => (r.hold ? canPay(r) : r.status === 'changes' || proofWaiting(r) || sampleWaiting(r) || fileChangeWaiting(r) || (canPay(r) && ['deposit', 'in-production'].includes(r.status)) || (r.status === 'quoted' && Boolean(r.quote) && !expired(r)));
+/** A required production file still theirs to send (none yet, or a new one asked for), as CLP's "Missing from client". */
+export const filesToSend = (r: BulkRequest) => r.status !== 'closed' && Object.values(r.files ?? {}).some((f) => f?.required && (f.status === 'missing' || f.status === 'changes'));
+
+/** What needs the requester: a quote, proof, photos or a file change to approve, files or new artwork to send. */
+export const needsYou = (r: BulkRequest) => (r.hold ? canPay(r) : r.status === 'changes' || proofWaiting(r) || sampleWaiting(r) || fileChangeWaiting(r) || filesToSend(r) || (canPay(r) && ['deposit', 'in-production'].includes(r.status)) || (r.status === 'quoted' && Boolean(r.quote) && !expired(r)));
 
 /** Where a request is: its chip (words, background, text color). */
 export function statusOf(r: BulkRequest): [string, string, string] {

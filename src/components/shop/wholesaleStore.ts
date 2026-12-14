@@ -88,16 +88,25 @@ export function onWholesaleChange(fn: () => void) {
 /** A guest's favorites before they save any: one empty folder. */
 export const NO_FAVORITES: Pick<WsState, 'folders' | 'favs'> = { folders: DEFAULTS.folders, favs: DEFAULTS.favs };
 
-export function useWholesale() {
+/** A partner's brand kit logos as mockup assets (approved: CLP keeps the kit). */
+type KitLogos = { logos: { label: string; src: string }[] } | null | undefined;
+const kitAssets = (kit: KitLogos): WsAsset[] =>
+  (kit?.logos ?? []).filter((l) => /^https:\/\//.test(l.src)).slice(0, 12).map((l, i) => ({ id: `kit-${i}`, name: l.label.trim() || `Logo ${i + 1}`, kind: 'img', src: l.src, status: 'ok', vector: /\.svg(\?|$)/i.test(l.src) }));
+
+/** `kit`: the signed-in partner's brand kit (their logos replace the samples); none for everyone else. */
+export function useWholesale(kit?: KitLogos) {
   const raw = useSyncExternalStore(subscribe, read, () => '');
   const state = useMemo(() => parse(raw), [raw]);
   const update = useCallback((patch: Partial<WsState> | ((s: WsState) => Partial<WsState>)) => patchWholesale(patch), []);
-  const assets = useMemo(() => [...WS_ASSETS, ...state.ups], [state.ups]);
+  const own = useMemo(() => kitAssets(kit), [kit]);
+  const assets = useMemo(() => [...(own.length ? own : WS_ASSETS), ...state.ups], [own, state.ups]);
   const asset = useCallback((id: string) => assets.find((a) => a.id === id), [assets]);
+  // A logo that isn't offered any more (signed out, or an old sample) falls back to the first one.
+  const lg = assets.some((a) => a.id === state.lg) ? state.lg : (assets[0]?.id ?? state.lg);
   /** Adds an upload (new art, waiting for approval) and uses it. */
   const addUpload = useCallback((a: WsAsset) => update((s) => ({ ups: [...s.ups.filter((u) => u.id !== a.id), a], lg: a.id, mock: true })), [update]);
   const isFav = useCallback((id: string) => (state.favs[id] ?? []).length > 0, [state.favs]);
-  return { ...state, assets, asset, update, addUpload, isFav };
+  return { ...state, lg, assets, asset, update, addUpload, isFav };
 }
 export type Wholesale = ReturnType<typeof useWholesale>;
 

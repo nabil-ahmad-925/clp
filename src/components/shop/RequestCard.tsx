@@ -68,7 +68,7 @@ function noteOf(r: BulkRequest): [string, string, string] | null {
   if (r.status === 'proof' && r.proof?.state === 'approved') return ['UPDATE', 'Thanks for approving your proof. Production is starting: we’ll update you as it’s made.', '#F7F6F3'];
   if (r.status === 'closed' && r.reply?.kind === 'declined') return ['YOUR REQUEST', `You declined this quote ${day(r.reply.at)}.`, '#F7F6F3'];
   if (['quote', 'maker', 'maker-in', 'new', 'art'].includes(r.status)) {
-    return ['UPDATE', 'We’re preparing your quote. Expect it within 2 business days. Send your production files below so we can start right away.', '#F7F6F3'];
+    return ['UPDATE', 'We’re preparing your quote. Expect it within 1 business day. Send your production files below so we can start right away.', '#F7F6F3'];
   }
   return null;
 }

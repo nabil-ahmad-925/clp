@@ -43,6 +43,8 @@ export default function Checkout() {
 
   // The ZIP typed so far (its state's tax once CLP has saved Shipping & tax).
   const zip = delivery === 'ship' ? (/^(\d{5})(-\d{4})?$/.exec(form.postalCode.trim())?.[1] ?? '') : '';
+  // The state the API found for the ZIP (its tax), when it isn't the one chosen.
+  const zipState = zip && form.state && cart?.taxState && cart.taxState !== form.state ? cart.taxState : '';
   // The cart, priced with the codes, delivery and ZIP (again whenever they change, or the cart changes elsewhere).
   useEffect(() => {
     let live = true;
@@ -84,6 +86,8 @@ export default function Checkout() {
     line1: !ship || form.line1.trim() ? '' : 'Enter the street address.',
     city: !ship || form.city.trim() ? '' : 'Enter the city.',
     state: !ship || form.state ? '' : 'Choose the state.',
+    // The tax follows the ZIP (QA #43): a ZIP in another state than the one chosen is fixed before ordering.
+    zipState: zipState ? `This ZIP is in ${zipState}. Check the state or the ZIP.` : '',
     postalCode: !ship || /^\d{5}(-\d{4})?$/.test(form.postalCode.trim()) ? '' : 'Enter a 5-digit ZIP code.',
     claimName: !team || form.claimName.trim() ? '' : 'Enter the player or staff name.',
   };
@@ -171,7 +175,8 @@ export default function Checkout() {
                   <Link href={shopHref()}>Shop</Link> › Checkout
                 </nav>
                 <h1 className={styles.h1}>Checkout</h1>
-                <span className={styles.muted}>One page. Pay in one tap.</span>
+                {/* Says what really happens (QA #42): one tap only once online payment is on. */}
+                <span className={styles.muted}>{online || nothingToPay ? 'One page. Pay in one tap.' : 'One page. Nothing is charged now.'}</span>
               </div>
               {cancelled && <p className={styles.notice}>Payment was cancelled. Nothing was charged and your cart is still here.</p>}
 
@@ -294,6 +299,7 @@ export default function Checkout() {
                       <span className={styles.srOnly}>ZIP</span>
                       <input className={styles.input} placeholder="ZIP" inputMode="numeric" autoComplete="postal-code" maxLength={10} value={form.postalCode} onChange={set('postalCode')} />
                       {field('postalCode')}
+                      {zipState && <span className={styles.error} role="alert">{`This ZIP is in ${zipState}. Check the state or the ZIP.`}</span>}
                     </label>
                   </div>
                 )}

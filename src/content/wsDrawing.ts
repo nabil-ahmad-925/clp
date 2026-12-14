@@ -79,7 +79,7 @@ export const photoSpot = (item: PhotoItem, loc?: string) => {
  * A brand asset: a badge (a monogram on a colour), a wordmark, or an image (an upload). Approved (ok), in review, or
  * new (needs approval).
  */
-export type WsAsset = { id: string; name: string; kind: 'badge' | 'word' | 'img'; mono?: string; bg?: string; word?: string; src?: string; status: 'ok' | 'review' | 'new'; vector?: boolean; px?: number };
+export type WsAsset = { id: string; name: string; kind: 'badge' | 'word' | 'img'; mono?: string; bg?: string; word?: string; src?: string; status: 'ok' | 'review' | 'new' | 'sample'; vector?: boolean; px?: number };
 export const METALS: [string, string][] = [
   ['#C9A44C', 'Antique gold'],
   ['#B9BBBE', 'Silver'],

@@ -24,6 +24,8 @@ export type AthleteProfile = {
   state: string;
   ncaa: boolean;
   registered: { body: string; club: string } | null;
+  /** The athlete's own best result (Find Athletes shows it, unverified, until CLP measures them). */
+  best: { label: string; value: string } | null;
   guardian: boolean;
   open: boolean;
   openBy: { name: string; at: string; guardian: boolean } | null;
@@ -89,6 +91,7 @@ export type ProfileInput = {
   state: string;
   ncaa: boolean;
   registered: { body: string; club: string } | null;
+  best: { label: string; value: string };
 };
 
 const base = '/me/athletes';
@@ -114,7 +117,7 @@ export const shownName = (p: Pick<AthleteProfile, 'name' | 'age'>) => {
 /** The day an under-18 turns 18 (when the profile moves to their own account). */
 export const eighteenOn = (born: string) => `${Number(born.slice(0, 4)) + 18}${born.slice(4)}`;
 
-export const blankProfile = (): ProfileInput => ({ name: '', born: '', grad: '', sports: [{ sport: '', pos: '', sec: [] }], level: '', club: '', school: '', town: '', state: '', ncaa: false, registered: null });
+export const blankProfile = (): ProfileInput => ({ name: '', born: '', grad: '', sports: [{ sport: '', pos: '', sec: [] }], level: '', club: '', school: '', town: '', state: '', ncaa: false, registered: null, best: { label: '', value: '' } });
 export const inputOf = (p: AthleteProfile): ProfileInput => ({
   name: p.name,
   born: p.born,
@@ -127,6 +130,7 @@ export const inputOf = (p: AthleteProfile): ProfileInput => ({
   state: p.state,
   ncaa: p.ncaa,
   registered: p.registered,
+  best: p.best ?? { label: '', value: '' },
 });
 
 /** Image rules: an adult's photo goes straight to CLP's private bucket, then the profile names it. */

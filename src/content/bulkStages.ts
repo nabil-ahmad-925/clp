@@ -28,7 +28,8 @@ export const shippingDue = (r: BulkRequest) => payChoicesOf(r).some((o) => o.kin
 
 /** The chip for these steps (words, background, text color), or null for any other status. */
 export function stageChip(r: BulkRequest): [string, string, string] | null {
-  if (paymentPending(r)) return ['Payment being confirmed', '#F2F1ED', '#444444'];
+  // Already being made (a balance or shipping payment): both, so it never reads as if it stopped.
+  if (paymentPending(r)) return [r.status === 'in-production' ? 'Being made · payment being confirmed' : 'Payment being confirmed', '#F2F1ED', '#444444'];
   if (proofWaiting(r)) return ['Proof to approve', '#111111', '#FFFFFF'];
   // The proof approved with the deposit still due: production starts once it's in.
   if (r.status === 'deposit' && r.proof?.state === 'approved') return ['Proof approved · deposit due', '#FBF3E2', '#8A6F33'];

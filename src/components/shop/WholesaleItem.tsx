@@ -209,7 +209,8 @@ export default function WholesaleItem({
     if (!pending) return;
     for (const src of pending.split('|')) preloadGuestImage(src);
   }, [pending]);
-  const pend = uniq.filter((a) => a.status !== 'ok');
+  const pend = uniq.filter((a) => a.status === 'new' || a.status === 'review');
+  const samples = uniq.filter((a) => a.status === 'sample');
   const noPrice = priceHidden(item);
   // Each print spot used counts (the same logo front and back is two spots, as the spot cards price it).
   // A studio design is priced by the studio's rule (its spots, names & numbers, setup, design help).
@@ -244,6 +245,7 @@ export default function WholesaleItem({
   else if (bld.mode === 'quote') checks.push(['✓', '#1E7A45', 'Quote only', 'Our team designs it with you after your request.']);
   else if (designed && !uniq.length) checks.push(['✓', '#1E7A45', 'Designed in the studio', 'Your studio design and its mockups go with the request. We send a proof before anything is made.']);
   else if (!uniq.length) checks.push(['!', '#999999', 'Choose artwork', 'Pick a logo from your brand assets or upload a file.']);
+  else if (samples.length) checks.push(['!', '#999999', `${samples.map((a) => a.name).join(', ')} in use`, 'A sample shows how a logo sits. Upload your logo here, or send it after your request.']);
   else if (pend.length) checks.push(['!', '#B03A2E', `${pend.map((a) => a.name).join(', ')} needs approval`, 'New artwork gets a quick check from our team, usually within 1 business day. Send your quote request now and we check it with it.']);
   else checks.push(['✓', '#1E7A45', 'Artwork approved', `${uniq.map((a) => a.name).join(', ')} · ${used.length} ${used.length === 1 ? 'print spot' : 'print spots'}`]);
   checks.push(

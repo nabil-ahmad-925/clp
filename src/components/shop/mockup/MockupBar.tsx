@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { WS_COLORS, WS_KIT_OWNER } from '@/content/wholesale';
+import { ASSET_STATUS, WS_COLORS, WS_KIT_OWNER } from '@/content/wholesale';
 import type { StudioBrand } from '../useStudio';
 import { AssetMark } from '../WsMock';
 import type { Wholesale } from '../wholesaleStore';
@@ -30,7 +30,7 @@ export default function MockupBar({ studio, ws }: { studio: StudioBrand; ws: Who
         <AssetMark a={sel} size={40} />
         <span className={m.selText}>
           <b>{sel?.name}</b>
-          {sel && <span className={m.ok} data-wait={sel.status !== 'ok' || undefined}>{sel.status === 'ok' ? '✓ Approved' : 'In review'}</span>}
+          {sel && <span className={m.ok} data-wait={sel.status !== 'ok' || undefined}>{sel.status === 'ok' ? '✓ Approved' : ASSET_STATUS[sel.status][0]}</span>}
         </span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="m6 9 6 6 6-6" />

@@ -9,7 +9,7 @@ import type { StudioBrand } from '../useStudio';
 import FindItForm from './FindItForm';
 import FindingSteps, { FIND_STEPS } from './FindingSteps';
 import { useFindIt } from './useFindIt';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ProjectForm from './project/ProjectForm';
 import { useProject } from './project/useProject';
 import p from './project/project.module.css';
@@ -27,6 +27,12 @@ export default function FindItPage({ studio, what, loc, onSent }: { studio: Stud
   const [tab, setTab] = useState<'find' | 'project'>('find');
   const r = x.sent ?? pj.sent;
   const isProject = Boolean(pj.sent);
+  // Sent from the foot of a long form: its thanks and steps come into view (QA #23), never left above the screen.
+  const head = useRef<HTMLDivElement>(null);
+  const sentId = r?.id;
+  useEffect(() => {
+    if (sentId) head.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, [sentId]);
   return (
     <>
       <section className={s.thinBand} data-header-tone="light" />
@@ -40,7 +46,7 @@ export default function FindItPage({ studio, what, loc, onSent }: { studio: Stud
         </nav>
         <div className={s.productLayout}>
           <div className={f.form}>
-            <div className={f.head}>
+            <div className={f.head} ref={head} style={{ scrollMarginTop: 96 }}>
               <span className={f.kicker}>CAN’T FIND IT?</span>
               <h1 className={f.title}>{r ? (isProject ? 'Your Project Is With Us' : 'We’re Finding It for You') : tab === 'project' ? 'Start a Custom Project' : 'Tell Us What You Need'}</h1>
               <p className={f.lead}>

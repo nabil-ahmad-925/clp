@@ -18,7 +18,7 @@ export default function SentBox({ done, total, item, partner, onShowRequests }: 
       </span>
     </span>
     <span className={w.doneText}>
-      {done.kind === 'order' ? 'Next, send your production files (vector logo and the rest) from Quote Requests. We send a final proof before production.' : `You’ll get a quote from ${handlerOf(item)} within 2 business days. Send your production files from Quote Requests to start sooner.`}
+      {done.kind === 'order' ? 'Next, send your production files (vector logo and the rest) from Quote Requests. We send a final proof before production.' : `You’ll get a quote from ${handlerOf(item)} within 1 business day. Send your production files from Quote Requests to start sooner.`}
     </span>
     <SendFilesNow request={done.r} partner={partner} />
     <span className={w.doneSteps}>

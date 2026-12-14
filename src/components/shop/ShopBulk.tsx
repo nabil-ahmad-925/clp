@@ -145,7 +145,7 @@ export default function ShopBulk() {
   const [reqsOpen, setReqsOpen] = useState(false);
   const [signIn, setSignIn] = useState(false);
   const reqs = useBulkRequests(partner, !studio.loading);
-  const ws = useWholesale();
+  const ws = useWholesale(studio.partner ? studio.kit : null);
   // The live catalog (CLP's Manufacturing › Catalog & suppliers): its items, and the categories and brands they use.
   const catalog = useWholesaleCatalog();
   const ALL = catalog.data?.items ?? [];
@@ -904,7 +904,7 @@ function BulkItemPage({
             <span className={b.doneText}>
               {done === 'order'
                 ? `${item.name} is in production review. We’ll send a final proof to approve, then it’s made and shipped in bulk.`
-                : `${item.name} is with our sourcing team. Expect your custom quote within 2 business days. Send your production files from My Quote Requests to start sooner.`}
+                : `${item.name} is with our sourcing team. Expect your custom quote within 1 business day. Send your production files from My Quote Requests to start sooner.`}
             </span>
             {sent && <SendFilesNow request={sent} partner={partner} />}
             <div className={b.doneBtns}>
@@ -1075,7 +1075,7 @@ function BulkItemPage({
                   <button type="button" className={b.btnDark} disabled={Boolean(busy)} onClick={() => send('quote')}>
                     {busy ? 'Sending…' : 'Send Quote Request'}
                   </button>
-                  <span className={b.finePrint}>Free to request. Our sourcing team replies within 2 business days.</span>
+                  <span className={b.finePrint}>Free to request. Our sourcing team replies within 1 business day.</span>
                 </div>
               </>
             )}
@@ -1208,7 +1208,7 @@ function Requests({
           <span className={b.reqFoot}>
             {partner
               ? 'Saved designs stay in your CLP account. Quotes and orders go straight to our sourcing team, who confirm a final proof before production.'
-              : 'Our sourcing team reviews every request and emails a custom quote within 2 business days.'}
+              : 'Our sourcing team reviews every request and emails a custom quote within 1 business day.'}
           </span>
           <button type="button" className={s.checkoutBtn} onClick={onClose}>
             Keep Browsing
@@ -1312,7 +1312,7 @@ function RequestDetail({ r, partner, onChange }: { r: BulkRequest; partner: bool
             You asked for changes {day(r.reply.at)}: “{r.reply.note}”. We’ll send an updated quote.
           </div>
         ) : (
-          <div className={b.reqNote}>{r.kind === 'order' ? 'Our team is confirming your order. You’ll get a final price to approve before production.' : 'We’re preparing your quote. Expect it within 2 business days.'}</div>
+          <div className={b.reqNote}>{r.kind === 'order' ? 'Our team is confirming your order. You’ll get a final price to approve before production.' : 'We’re preparing your quote. Expect it within 1 business day.'}</div>
         ))}
 
       {r.status === 'quoted' && !q && <div className={b.reqNote}>We e-mailed you your quote. Reply to that e-mail to approve it or ask for changes.</div>}
