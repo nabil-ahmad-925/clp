@@ -1,4 +1,9 @@
-import { Archivo, Host_Grotesk, Instrument_Sans, Lato, Montserrat, Open_Sans, Oswald, Playfair_Display, Poppins, Roboto } from 'next/font/google';
+import { Archivo, Instrument_Sans, Lato, Montserrat, Open_Sans, Playfair_Display, Poppins } from 'next/font/google';
+import localFont from 'next/font/local';
+
+// Oswald, Roboto and Host Grotesk are self-hosted (./fonts, Google's latin variable files): Google Fonts now answers
+// next/font's download with `/l/font?kit=…&skey=…` addresses that Turbopack can't resolve ("queries have exactly one
+// entry"), which broke every page in dev and would break a build the same way.
 
 export const openSans = Open_Sans({
   subsets: ['latin', 'latin-ext'],
@@ -17,9 +22,8 @@ export const montserrat = Montserrat({
   display: 'swap',
 });
 
-export const oswald = Oswald({
-  subsets: ['latin'],
-  weight: ['300', '400', '700'],
+export const oswald = localFont({
+  src: [{ path: './fonts/oswald-latin.woff2', weight: '300 700', style: 'normal' }],
   variable: '--font-oswald',
   display: 'swap',
 });
@@ -32,10 +36,11 @@ export const playfair = Playfair_Display({
   display: 'swap',
 });
 
-export const roboto = Roboto({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '700'],
-  style: ['normal', 'italic'],
+export const roboto = localFont({
+  src: [
+    { path: './fonts/roboto-latin.woff2', weight: '300 700', style: 'normal' },
+    { path: './fonts/roboto-italic-latin.woff2', weight: '300 700', style: 'italic' },
+  ],
   variable: '--font-roboto',
   display: 'swap',
 });
@@ -57,9 +62,8 @@ export const poppins = Poppins({
 });
 
 // The directory filters (pills, panels, sort menu) are set in Host Grotesk, as on tenpo.com.
-export const hostGrotesk = Host_Grotesk({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+export const hostGrotesk = localFont({
+  src: [{ path: './fonts/host-grotesk-latin.woff2', weight: '400 600', style: 'normal' }],
   variable: '--font-host-grotesk',
   display: 'swap',
 });

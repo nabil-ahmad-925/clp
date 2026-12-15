@@ -547,6 +547,10 @@
   ],
   "frequencies": [
     {
+      "id": "15m",
+      "label": "Every 15 minutes"
+    },
+    {
       "id": "hourly",
       "label": "Every hour"
     },
@@ -561,6 +565,10 @@
     {
       "id": "weekly",
       "label": "Weekly"
+    },
+    {
+      "id": "webhook",
+      "label": "When they send a webhook"
     },
     {
       "id": "manual",

@@ -8,6 +8,9 @@ import type { Wholesale } from './wholesaleStore';
 import d from './wsDetails.module.css';
 import w from './wholesale.module.css';
 
+/** "1 color", "3 colors". */
+const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+
 /** Under an item's page: compare similar options, then the rows of items that go with it and are like it. */
 export default function WsRelated({ item, all, ws }: { item: WsItem; all: WsItem[]; ws: Wholesale }) {
   return (
@@ -38,7 +41,7 @@ function Compare({ item, others }: { item: WsItem; others: WsItem[] }) {
   const list = [item, ...others];
   const rows: [string, (x: WsItem) => string][] = [
     ['Price', (x) => (priceHidden(x) ? 'On request' : `From ${money(x.price)}`)],
-    ['Options', (x) => [x.colors.length ? `${x.colors.length} colors` : '', x.sizes.length ? `${x.sizes.length} sizes` : ''].filter(Boolean).join(' · ') || 'One version'],
+    ['Options', (x) => [x.colors.length ? count(x.colors.length, 'color') : '', x.sizes.length ? count(x.sizes.length, 'size') : ''].filter(Boolean).join(' · ') || 'One version'],
     ['Decoration', (x) => x.deco.join(', ') || '—'],
     ['Availability', (x) => stockOf(x)[0]],
     ['Minimum', (x) => `${x.min} ${x.min === 1 ? 'piece' : 'pieces'}`],
