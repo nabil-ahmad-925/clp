@@ -1,0 +1,404 @@
+{
+  "kinds": [
+    {
+      "id": "camp",
+      "label": "Camp",
+      "plural": "Camps",
+      "line": "Day or overnight, multi-day program with daily attendance and pickup.",
+      "signUp": "Book a spot",
+      "listingKind": "session",
+      "icon": "cal"
+    },
+    {
+      "id": "clinic",
+      "label": "Clinic",
+      "plural": "Clinics",
+      "line": "One skill session or a short series for a group.",
+      "signUp": "Book now",
+      "listingKind": "session",
+      "icon": "user"
+    },
+    {
+      "id": "training",
+      "label": "Training Session",
+      "plural": "Training Sessions",
+      "line": "Private 1-on-1, small group or team sessions sold as packs.",
+      "signUp": "Book a time or buy a pack",
+      "listingKind": "service",
+      "icon": "user"
+    },
+    {
+      "id": "workshop",
+      "label": "Workshop",
+      "plural": "Workshops",
+      "line": "Coach education and parent or player workshops, online or in person.",
+      "signUp": "Book a seat",
+      "listingKind": "session",
+      "icon": "news"
+    },
+    {
+      "id": "class",
+      "label": "Class",
+      "plural": "Classes",
+      "line": "Recurring group class that runs for a set number of weeks.",
+      "signUp": "Enroll for the term",
+      "listingKind": "session",
+      "icon": "list"
+    },
+    {
+      "id": "openplay",
+      "label": "Open Play / Drop-In",
+      "plural": "Open Play",
+      "line": "Recurring drop-in sessions for any sport, with passes, memberships and walk-up check-in.",
+      "signUp": "Reserve or walk up",
+      "listingKind": "session",
+      "icon": "clock"
+    },
+    {
+      "id": "tryout",
+      "label": "Tryout / ID Camp",
+      "plural": "Tryouts & ID Camps",
+      "line": "Tryouts, ID camps and showcases with player evaluations.",
+      "signUp": "Register (or apply for selective ones)",
+      "listingKind": "session",
+      "icon": "todo"
+    },
+    {
+      "id": "tournament",
+      "label": "Tournament",
+      "plural": "Tournaments",
+      "line": "Teams apply by division, brackets, schedules and payments.",
+      "signUp": "Teams apply",
+      "listingKind": "tournament",
+      "icon": "trophy"
+    },
+    {
+      "id": "league",
+      "label": "League",
+      "plural": "Leagues",
+      "line": "A season of weekly games for teams and free agents.",
+      "signUp": "Teams apply · free agents join",
+      "listingKind": "league",
+      "icon": "trophy"
+    },
+    {
+      "id": "proday",
+      "label": "Pro Day / Community Event",
+      "plural": "Community Events",
+      "line": "Free or ticketed community day with RSVP and groups by town.",
+      "signUp": "RSVP or ticket",
+      "listingKind": "session",
+      "icon": "star"
+    },
+    {
+      "id": "trip",
+      "label": "Trip / Retreat",
+      "plural": "Trips & Retreats",
+      "line": "Travel with an itinerary, deposits and payment plans.",
+      "signUp": "Reserve with a deposit",
+      "listingKind": "trip",
+      "icon": "pin"
+    },
+    {
+      "id": "appt",
+      "label": "Appointment / Service Pack",
+      "plural": "Service Packs",
+      "line": "Bookable appointments sold one at a time or as packs.",
+      "signUp": "Book a time",
+      "listingKind": "service",
+      "icon": "clock"
+    },
+    {
+      "id": "rental",
+      "label": "Facility Rental",
+      "plural": "Facility Rentals",
+      "line": "Fields, courts and rooms rented by the hour.",
+      "signUp": "Book now or request a permit",
+      "listingKind": "rental",
+      "icon": "pin"
+    },
+    {
+      "id": "activation",
+      "label": "Activation",
+      "plural": "Activations",
+      "line": "Brand activation for a corporate client. The client pipeline lives in Activations.",
+      "signUp": "Sign up, ticket or walk-up QR",
+      "listingKind": "activation",
+      "icon": "spark"
+    }
+  ],
+  "categories": [
+    {
+      "id": "adv",
+      "name": "Advancement & Workshops",
+      "line": "Skills clinics, ID workshops, coaching courses, showcases",
+      "widgetIds": [
+        "45"
+      ],
+      "kinds": [
+        "workshop",
+        "clinic",
+        "tryout",
+        "training"
+      ],
+      "tip": "Selective workshops and ID camps can ask people to apply instead of booking.",
+      "icon": "chart"
+    },
+    {
+      "id": "brand",
+      "name": "Branded Activations",
+      "line": "Brand × partner pickups, pop-ups, fan events, sponsored experiences",
+      "widgetIds": [
+        "46"
+      ],
+      "kinds": [
+        "activation",
+        "proday",
+        "clinic",
+        "openplay"
+      ],
+      "tip": "",
+      "icon": "star"
+    },
+    {
+      "id": "camps",
+      "name": "Camps & Tournaments",
+      "line": "Day and week camps, team and individual tournaments",
+      "widgetIds": [
+        "47"
+      ],
+      "kinds": [
+        "camp",
+        "tournament",
+        "tryout"
+      ],
+      "tip": "Camps book per child. Tournaments take team applications with divisions and eligibility checks.",
+      "icon": "trophy"
+    },
+    {
+      "id": "groups",
+      "name": "Groups & Private Lessons",
+      "line": "1:1 and small-group training, S&C, nutrition",
+      "widgetIds": [
+        "6"
+      ],
+      "kinds": [
+        "training",
+        "clinic",
+        "class",
+        "appt"
+      ],
+      "tip": "Providers can sell single times, packs or a membership.",
+      "icon": "user"
+    },
+    {
+      "id": "leagues",
+      "name": "Leagues & Social Clubs",
+      "line": "Adult rec leagues, youth leagues, run clubs, social clubs",
+      "widgetIds": [
+        "37"
+      ],
+      "kinds": [
+        "league",
+        "openplay",
+        "class"
+      ],
+      "tip": "Teams apply. Single players can join as free agents and get placed on a team.",
+      "icon": "list"
+    },
+    {
+      "id": "trips",
+      "name": "Trips & Retreats",
+      "line": "Team travel, overseas soccer trips, retreats",
+      "widgetIds": [
+        "41"
+      ],
+      "kinds": [
+        "trip"
+      ],
+      "tip": "Trips usually use a deposit and a payment plan. Travel documents are collected in Required Documents.",
+      "icon": "globe"
+    },
+    {
+      "id": "vol",
+      "name": "Volunteering & Open Play",
+      "line": "Event volunteers, drop-in pickup, community days",
+      "widgetIds": [
+        "48"
+      ],
+      "kinds": [
+        "openplay",
+        "proday",
+        "clinic"
+      ],
+      "tip": "Volunteer roles and shifts are added to any listing in Volunteers & Shifts after you publish. Under-18 volunteers need guardian consent.",
+      "icon": "handshake"
+    },
+    {
+      "id": "fac",
+      "name": "Facilities & Parks Nearby",
+      "line": "Turf fields, courts, gyms, pavilions, public parks",
+      "widgetIds": [
+        "10",
+        "9",
+        "42",
+        "8",
+        "43",
+        "44"
+      ],
+      "kinds": [
+        "rental"
+      ],
+      "tip": "Private facilities can instant-book small times. Town parks take permit applications.",
+      "icon": "pin"
+    }
+  ],
+  "priceGroups": [
+    {
+      "id": "base",
+      "label": "What It Costs"
+    },
+    {
+      "id": "disc",
+      "label": "Discounts"
+    },
+    {
+      "id": "pay",
+      "label": "How Families Pay"
+    },
+    {
+      "id": "who",
+      "label": "Who Pays"
+    }
+  ],
+  "priceMix": [
+    {
+      "id": "paid",
+      "label": "Paid",
+      "line": "One price, or tiers by date or option",
+      "group": "base"
+    },
+    {
+      "id": "free",
+      "label": "Free",
+      "line": "No checkout, people still sign up and sign",
+      "group": "base"
+    },
+    {
+      "id": "pwyc",
+      "label": "Pay What You Can",
+      "line": "Suggested amount, minimum $0",
+      "group": "base"
+    },
+    {
+      "id": "tickets",
+      "label": "General / VIP Tickets",
+      "line": "Ticket tiers with their own caps",
+      "group": "base"
+    },
+    {
+      "id": "packs",
+      "label": "Packs & Memberships",
+      "line": "Credits, passes or a monthly membership",
+      "group": "base"
+    },
+    {
+      "id": "early",
+      "label": "Early Bird",
+      "line": "Lower price until a date",
+      "group": "disc"
+    },
+    {
+      "id": "member",
+      "label": "Member Price",
+      "line": "CLP or club members pay less",
+      "group": "disc"
+    },
+    {
+      "id": "sibling",
+      "label": "Sibling Discount",
+      "line": "Off each extra child in a household",
+      "group": "disc"
+    },
+    {
+      "id": "deposit",
+      "label": "Deposit + Balance",
+      "line": "Holds the spot, balance due by a date",
+      "group": "pay"
+    },
+    {
+      "id": "plan",
+      "label": "Payment Plan",
+      "line": "3, 6 or 12 monthly installments",
+      "group": "pay"
+    },
+    {
+      "id": "sponsor",
+      "label": "Sponsor-Covered Spots",
+      "line": "A brand or partner pays for some or all spots",
+      "group": "who"
+    }
+  ],
+  "usualMix": {
+    "camp": [
+      "paid",
+      "early",
+      "member",
+      "sibling",
+      "plan"
+    ],
+    "clinic": [
+      "paid",
+      "member",
+      "sibling"
+    ],
+    "training": [
+      "packs"
+    ],
+    "workshop": [
+      "paid",
+      "member"
+    ],
+    "class": [
+      "paid",
+      "sibling"
+    ],
+    "openplay": [
+      "paid",
+      "packs"
+    ],
+    "tryout": [
+      "paid"
+    ],
+    "tournament": [
+      "paid",
+      "deposit"
+    ],
+    "league": [
+      "paid",
+      "packs"
+    ],
+    "proday": [
+      "free",
+      "tickets",
+      "sponsor"
+    ],
+    "trip": [
+      "paid",
+      "deposit",
+      "plan"
+    ],
+    "appt": [
+      "packs"
+    ],
+    "rental": [
+      "paid",
+      "deposit"
+    ],
+    "activation": [
+      "free",
+      "tickets",
+      "sponsor"
+    ]
+  }
+}

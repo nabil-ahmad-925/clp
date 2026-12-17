@@ -109,6 +109,10 @@ export type PartnerPageData = PartnerCardData & {
   subscribers: number;
   /** Opened with a preview link before the page is live. */
   preview: boolean;
+  /** Opened with a valid preview link (live or not): My Page's preview frame may show the editor's edits. */
+  previewLink?: boolean;
+  /** The tabs' order: A to Z (the default) or the partner's own (the order of `sections`). */
+  tabOrder?: 'az' | 'own';
   /** Its store on the shop: private (behind its password, until a date) or not, pick-up, and CLP's own (exclusive). */
   shop?: { private: boolean; until: string; pickup?: boolean; pickupNote?: string; exclusive?: boolean };
 };
@@ -132,8 +136,8 @@ export type PartnerProduct = {
   /** When the partner added it to their store (the "Newest" sort). */
   addedAt?: string;
 };
-/** A verified review: from a checked-in booking, or (`orderId`) a shop order. */
-export type PartnerReviewData = { id: string; rating: number; text: string; name: string; badge: string; session: string; date: string; reply?: { text: string; at: string }; createdAt: string; orderId?: string };
+/** A verified review: from a checked-in booking, or a shop order (`source: 'shop'`; `session` is its items). */
+export type PartnerReviewData = { id: string; source?: 'booking' | 'shop'; rating: number; text: string; name: string; badge: string; session: string; date: string; reply?: { text: string; at: string }; createdAt: string };
 export type PartnerArticle = { slug: string; path: string; title: string; excerpt: string; image: string; publishedAt: string; readingTime: number; categories: string[] };
 
 export type PartnerPageResponse = {
@@ -218,11 +222,18 @@ export type LeadInput = { name: string; organization: string; email: string; onC
 export const sendPartnerLead = (slug: string, lead: LeadInput) => call<{ sent: true }>(`/partners/${encodeURIComponent(slug)}/leads`, { method: 'POST', body: JSON.stringify(lead) });
 /** Follows a page: its follower count after (the same e-mail counts once). */
 
-export type ReviewEligibility = { canReview: boolean; reason?: 'not-partner' | 'reviewed' | 'not-checked-in'; review?: PartnerReviewData; partner?: { name: string; slug: string; mono: string; live: boolean } };
+export type ReviewEligibility = { canReview: boolean; reason?: 'not-partner' | 'reviewed' | 'not-checked-in' | 'not-delivered'; review?: PartnerReviewData; partner?: { name: string; slug: string; mono: string; live: boolean } };
 /** Whether the guest of a booking (their link's token) may review it. */
 export const reviewEligibility = (bookingId: string, token: string) => read<ReviewEligibility>(`/reviews/${encodeURIComponent(bookingId)}?token=${encodeURIComponent(token)}`);
 export const sendReview = (bookingId: string, token: string, rating: number, text: string) =>
   call<{ review: PartnerReviewData }>('/reviews', { method: 'POST', body: JSON.stringify({ bookingId, token, rating, text }) });
+/** A shop order's link: its checkout's id and token (or an older order's own token, no checkout). */
+export type OrderLink = { orderId: string; checkoutId: string; token: string };
+/** Whether the buyer of a partner's store order (its link) may review it: delivered or picked up, not reviewed yet. */
+export const orderReviewEligibility = ({ orderId, checkoutId, token }: OrderLink) =>
+  read<ReviewEligibility>(`/reviews/${encodeURIComponent(orderId)}?${new URLSearchParams({ ...(checkoutId ? { checkout: checkoutId } : {}), token })}`);
+export const sendOrderReview = ({ orderId, checkoutId, token }: OrderLink, rating: number, text: string) =>
+  call<{ review: PartnerReviewData }>('/reviews', { method: 'POST', body: JSON.stringify({ orderId, ...(checkoutId ? { checkoutId } : {}), token, rating, text }) });
 
 export type PartnerApplicationInput = {
   name: string;

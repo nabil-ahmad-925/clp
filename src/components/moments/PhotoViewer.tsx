@@ -2,18 +2,29 @@
 'use client';
 
 import { useEffect } from 'react';
-import type { MomentPhoto } from '@/content/moments';
+import type { MomentPerson, MomentPhoto } from '@/content/moments';
 import PhotoSide from './PhotoSide';
 import s from './moments.module.css';
 import v from './viewer.module.css';
 
-type Props = { albumId: string; photos: MomentPhoto[]; index: number; album: string; onIndex: (i: number) => void; onPhoto: (p: MomentPhoto) => void; onReported: () => void; onClose: () => void };
+type Props = {
+  albumId: string;
+  photos: MomentPhoto[];
+  index: number;
+  album: string;
+  /** The member's people to tag in a photo. */
+  people: MomentPerson[];
+  onIndex: (i: number) => void;
+  onPhoto: (p: MomentPhoto, people?: MomentPerson[]) => void;
+  onReported: () => void;
+  onClose: () => void;
+};
 
 /**
  * The design's photo viewer: the photo large with the previous and next of the page (arrow keys too), and beside it its
- * reactions, comments, Hide My Child and Report. Closes only by ✕ or Escape.
+ * reactions, who's in it, comments, Hide My Child and Report. Closes only by ✕ or Escape.
  */
-export default function PhotoViewer({ albumId, photos, index, album, onIndex, onPhoto, onReported, onClose }: Props) {
+export default function PhotoViewer({ albumId, photos, index, album, people, onIndex, onPhoto, onReported, onClose }: Props) {
   const photo = photos[index]!;
   const go = (d: number) => onIndex((index + d + photos.length) % photos.length);
   useEffect(() => {
@@ -53,7 +64,7 @@ export default function PhotoViewer({ albumId, photos, index, album, onIndex, on
               ✕
             </button>
           </div>
-          <PhotoSide key={photo.id} albumId={albumId} photo={photo} onPhoto={onPhoto} onReported={onReported} />
+          <PhotoSide key={photo.id} albumId={albumId} photo={photo} people={people} onPhoto={onPhoto} onReported={onReported} />
           <span className={v.fine}>For members’ personal use. Moments can’t be sold or licensed, and nobody is paid for them.</span>
         </div>
       </div>

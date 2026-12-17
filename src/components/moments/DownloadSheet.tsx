@@ -48,11 +48,11 @@ export default function DownloadSheet({ albumId, photos, onClose, onDone }: Prop
         {step === 'ask' && (
           <>
             {many ? (
-              <p className={p.muted}>All {photos.length} are photos you added. Each one downloads as its original, at full quality.</p>
+              <p className={p.muted}>All {photos.length} are yours to download, photos you added or tagged yourself or your kids in. Each one downloads as its original, at full quality.</p>
             ) : (
               <div className={d.one}>
                 {one?.thumb && <img src={one.thumb} alt="" />}
-                <span className={p.muted}>You added this photo. It downloads as the original, at full quality.</span>
+                <span className={p.muted}>This photo is yours to download. It downloads as the original, at full quality.</span>
               </div>
             )}
             <div className={d.logged}>

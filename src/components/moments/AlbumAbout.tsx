@@ -60,7 +60,7 @@ export function About({ data }: { data: MomentPage }) {
     ['➕', 'Adding photos', addingLine(a)],
     ['🖨', 'Prints', a.prints ? 'The host allows prints of Print-Ready photos' : 'The host doesn’t offer prints for this album'],
     ['🖼', 'Your photos', data.mine.added ? `${data.mine.added} added by you` : 'None yet'],
-    ['⬇', 'Downloads', 'The photos you added, at full quality for personal use · every download is logged'],
+    ['⬇', 'Downloads', 'The photos you added or tagged yourself or your kids in, at full quality for personal use · every download is logged'],
     ['🛡', 'Your name on previews', 'Others’ photos show your name, so copies can be traced'],
     ['🚫', 'Selling', 'Not allowed. Nobody earns from Moments'],
   ];

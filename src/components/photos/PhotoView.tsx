@@ -9,6 +9,7 @@ import { Mockup } from '@/components/sections/GalleryLightbox';
 import { fetchPrintBacks, type LiveAlbum, type LivePhoto } from '@/content/albums';
 import { dollars, printBackKey, printFrom, printPrice, type PrintProduct } from '@/content/gallery';
 import { albumHref, photoHref } from './albumMeta';
+import HdOption from './buy/HdOption';
 import usePrintProducts from './usePrintProducts';
 import s from './PhotoAlbumPage.module.css';
 import LicenseRequest from './license/LicenseRequest';
@@ -30,6 +31,9 @@ export default function PhotoView({ album, photo, number, photos }: { album: Liv
   const printable = Boolean(photo.print && ready && product);
   // Prints may be offered (until the products are read, a printable photo is taken to have some): the heading never changes.
   const offersPrints = photo.print && (!ready || products.length > 0);
+  // HD to buy (the photographer's prices): a photo that isn't free and isn't blurred for the public.
+  const hd = album.hd && !photo.download && !photo.blurred ? album.hd : undefined;
+  const downloadable = Boolean(photo.download || hd);
   const [side, setSide] = useState<'front' | 'back'>('front');
   const [backs, setBacks] = useState<Record<string, string>>({});
   const [added, setAdded] = useState(false);
@@ -138,7 +142,7 @@ export default function PhotoView({ album, photo, number, photos }: { album: Liv
         <span className={s.kicker}>
           PHOTO {number} · {album.name}
         </span>
-        <h2 className={s.buyTitle}>{offersPrints ? (photo.download ? 'Download it or put it on something' : 'Put it on something') : photo.download ? 'Download this photo' : 'This photo'}</h2>
+        <h2 className={s.buyTitle}>{offersPrints ? (downloadable ? 'Download it or put it on something' : 'Put it on something') : downloadable ? 'Download this photo' : 'This photo'}</h2>
         {photo.description && <p className={s.description}>{photo.description}</p>}
 
         {photo.download && (
@@ -150,6 +154,8 @@ export default function PhotoView({ album, photo, number, photos }: { album: Liv
             <strong>Free</strong>
           </a>
         )}
+
+        {hd && <HdOption albumId={album.id} photoId={photo.id} prices={hd} />}
 
         {photo.print && !ready ? (
           <p className={s.small} role="status">

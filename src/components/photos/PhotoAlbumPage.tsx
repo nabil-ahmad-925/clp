@@ -1,35 +1,32 @@
 'use client';
-/* eslint-disable @next/next/no-img-element -- the album's photos (presigned links), shown as they are. */
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import PhotoGate from '@/components/sections/PhotoGate';
-import Pager from '@/components/ui/Pager';
 import { PHOTO_PAGE_SIZES, albumsEnabled, fetchAlbum, type LiveAlbum, type PhotoPage, type PhotoShow } from '@/content/albums';
-import { dollars, printFrom } from '@/content/gallery';
+import { printFrom } from '@/content/gallery';
+import AlbumGrid from './AlbumGrid';
 import AlbumHero, { PhotosHero } from './AlbumHero';
-import { albumHref, photoHref } from './albumMeta';
+import AlbumTools, { type FindMode } from './AlbumTools';
+import { albumHref } from './albumMeta';
+import { togglePick, useHdPicks } from './buy/hdPicks';
+import PickBar from './buy/PickBar';
+import f from './find/find.module.css';
+import PhoneFind from './find/PhoneFind';
 import PhotoView from './PhotoView';
+import AlbumVideos from './video/AlbumVideos';
 import usePhotoLogin from './usePhotoLogin';
 import usePrintProducts from './usePrintProducts';
-import c from './PhotoCard.module.css';
 import s from './PhotoAlbumPage.module.css';
 import { noSave } from './noSave';
-
-/** The album filters the API offers (the design's All photos, Free, and its prints). */
-const FILTERS: [PhotoShow, string][] = [
-  ['all', 'All photos'],
-  ['free', 'Free'],
-  ['prints', 'Prints & Products'],
-];
 
 type State =
   | { kind: 'loading' }
   | { kind: 'missing' }
   | { kind: 'error'; message: string }
   | { kind: 'locked'; album: LiveAlbum; notAdded?: boolean }
-  | { kind: 'open'; album: LiveAlbum; page: PhotoPage };
+  | { kind: 'open'; album: LiveAlbum; page: PhotoPage; number: string };
 
 /**
  * An album or one of its photos (/photos/?album=<id>[&photo=<id>], the design's album view). The album: its
@@ -41,6 +38,10 @@ export default function PhotoAlbumPage({ id, photoId }: { id: string; photoId: s
   const router = useRouter();
   const login = usePhotoLogin();
   const [show, setShow] = useState<PhotoShow>('all');
+  // The design's ways to find yourself: browsing, a selfie, a jersey number (searched by the API), or the videos.
+  const [mode, setMode] = useState<FindMode>('browse');
+  const [number, setNumber] = useState('');
+  const picks = useHdPicks(id);
   const [limit, setLimit] = useState<number>(PHOTO_PAGE_SIZES[0]);
   const [pageNo, setPageNo] = useState(1);
   const [state, setState] = useState<State>({ kind: 'loading' });
@@ -59,12 +60,12 @@ export default function PhotoAlbumPage({ id, photoId }: { id: string; photoId: s
         active = false;
       };
     }
-    fetchAlbum(id, { page: pageNo, limit, show, ...(photoId ? { at: photoId } : {}) }).then(
+    fetchAlbum(id, { page: pageNo, limit, show, ...(photoId ? { at: photoId } : {}), ...(number ? { number } : {}) }).then(
       (r) => {
         if (!active) return;
         if (r.status === 'missing') setState({ kind: 'missing' });
         else if (r.status === 'locked') setState({ kind: 'locked', album: r.item, notAdded: r.notAdded });
-        else setState({ kind: 'open', album: r.item, page: { photos: r.photos, page: r.page, limit: r.limit, total: r.total, pages: r.pages } });
+        else setState({ kind: 'open', album: r.item, page: { photos: r.photos, page: r.page, limit: r.limit, total: r.total, pages: r.pages, untagged: r.untagged }, number });
       },
       (err) => active && setState({ kind: 'error', message: err instanceof Error ? err.message : 'Could not open the album.' }),
     );
@@ -72,7 +73,7 @@ export default function PhotoAlbumPage({ id, photoId }: { id: string; photoId: s
       active = false;
     };
     // The photo login (a family's sign-in) and an unlocked code open it: asked again.
-  }, [id, photoId, pageNo, limit, show, login, attempt]);
+  }, [id, photoId, pageNo, limit, show, number, login, attempt]);
 
   if (state.kind === 'loading')
     return (
@@ -134,67 +135,81 @@ export default function PhotoAlbumPage({ id, photoId }: { id: string; photoId: s
     );
   }
 
+  const onShow = (v: PhotoShow) => {
+    setShow(v);
+    setMode('browse');
+    setNumber('');
+    setPageNo(1);
+    if (photoId) router.replace(albumHref(id), { scroll: false });
+  };
+  const onMode = (m: FindMode) => {
+    setMode(m);
+    if (m !== 'jersey') setNumber('');
+    setPageNo(1);
+  };
+  const searched = mode === 'jersey' && number !== '';
+  // The page on screen answers this number (not the last search, still showing while the new one loads).
+  const answered = state.number === number;
+  // Every photo one number search found is picked: All My Photos can price them.
+  const allOfSearch = searched && picks.length === page.total && page.photos.every((p) => picks.includes(p.id));
+  const empty = searched ? `No photos are tagged #${number} yet.` : show === 'all' ? 'No photos in this album yet.' : 'No photos match this filter.';
+
   return (
     <>
       <AlbumHero album={album} />
       <div className={s.body} data-header-tone="dark" onContextMenu={noSave} onDragStart={noSave}>
-        <div className={c.chips} role="group" aria-label="Show">
-          {FILTERS.map(([v, label]) => (
-            <button
-              key={v}
-              type="button"
-              aria-pressed={show === v}
-              onClick={() => {
-                setShow(v);
-                setPageNo(1);
-                if (photoId) router.replace(albumHref(id), { scroll: false });
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        {mode === 'browse' && <PhoneFind onMode={onMode} />}
+        <AlbumTools show={show} mode={mode} number={number} family={album.access === 'family'} onShow={onShow} onMode={onMode} onNumber={(n) => {
+            setNumber(n);
+            setPageNo(1);
+          }} />
         {note && (
           <p className={s.familyNote}>
             <strong>{album.access === 'family' ? 'Family album.' : album.access === 'code' ? 'Private album.' : 'Client gallery.'}</strong> {note}
           </p>
         )}
-        <div ref={top} className={s.results}>
-          {page.photos.length === 0 ? (
-            <p className={s.empty}>{show === 'all' ? 'No photos in this album yet.' : 'No photos match this filter.'}</p>
-          ) : (
-            <>
-              <div className={s.grid}>
-                {page.photos.map((p, i) => (
-                  <Link key={p.id} href={photoHref(album.id, p.id)} className={s.tile} aria-label={`Photo ${(page.page - 1) * page.limit + i + 1}`}>
-                    <img className={p.blurred ? s.blurred : undefined} src={p.thumb} alt="" loading={i < 8 ? 'eager' : 'lazy'} />
-                    {p.blurred && <span className={s.minor}>Under 18 · Blurred</span>}
-                    {p.download ? <span className={s.free}>Free</span> : p.print && from ? <span className={s.from}>From {dollars(from)}</span> : null}
-                  </Link>
-                ))}
-              </div>
-              {page.total > PHOTO_PAGE_SIZES[0] && (
-                <Pager
-                  className={s.pager}
-                  page={page.page - 1}
-                  pageCount={page.pages}
-                  total={page.total}
-                  shown={page.photos.length}
-                  pageSize={limit}
-                  sizes={PHOTO_PAGE_SIZES}
-                  onPage={(n) => {
-                    setPageNo(n + 1);
-                    top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  }}
-                  onPageSize={(n) => {
-                    setLimit(n);
-                    setPageNo(1);
-                  }}
-                />
-              )}
-            </>
-          )}
-        </div>
+        {searched && (
+          <p className={f.found} role="status">
+            {answered ? (
+              <>
+                <strong>
+                  {page.total} {page.total === 1 ? 'photo' : 'photos'} with #{number}
+                </strong>
+                {page.untagged ? ` · ${page.untagged} not tagged yet, so more may join later` : ''}
+              </>
+            ) : (
+              <strong>Looking for #{number}…</strong>
+            )}
+            <button type="button" className={f.clear} onClick={() => setNumber('')}>
+              Clear
+            </button>
+          </p>
+        )}
+        {mode === 'videos' ? (
+          <div className={s.results}>
+            <AlbumVideos videos={album.videos ?? []} by={album.by} />
+          </div>
+        ) : mode !== 'selfie' ? (
+          <AlbumGrid
+            ref={top}
+            album={album}
+            page={page}
+            limit={limit}
+            from={from}
+            empty={empty}
+            picked={album.hd ? new Set(picks) : undefined}
+            onPick={album.hd ? (photoId) => togglePick(id, photoId) : undefined}
+            onPage={(n) => {
+              setPageNo(n);
+              top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            onPageSize={(n) => {
+              setLimit(n);
+              setPageNo(1);
+            }}
+          />
+        ) : null}
+        {album.hd && <PickBar albumId={id} albumName={album.name} picks={picks} prices={album.hd} allOfSearch={allOfSearch} />}
       </div>
     </>
   );

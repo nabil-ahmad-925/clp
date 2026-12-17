@@ -1,0 +1,262 @@
+/* The album page's find tools (the design's selfie and jersey cards, and Don't Find Me). */
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  margin: 0 auto 18px;
+  padding: 20px 24px;
+  max-width: 980px;
+  border: 1px solid #e6e3dc;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.text {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.note {
+  margin: 0;
+  color: #6b675f;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.consent {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.consent input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: #111;
+}
+
+.link {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #7a6229;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.primary,
+.secondary {
+  display: inline-grid;
+  place-items: center;
+  height: 48px;
+  padding: 0 20px;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.primary {
+  border: 0;
+  background: #111;
+  color: #fff;
+}
+
+.secondary {
+  border: 1px solid #d9d7d2;
+  background: #fff;
+  color: #111;
+  font-weight: 700;
+}
+
+.primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.primary:focus-visible,
+.secondary:focus-visible,
+.link:focus-visible,
+.number:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.hidden {
+  display: none;
+}
+
+.status {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #f4f2ee;
+  color: #444;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.status[data-tone='warn'] {
+  background: #fbf1dd;
+  color: #6b5426;
+}
+
+.status[data-tone='error'] {
+  background: #fde8e8;
+  color: #b42318;
+}
+
+/* Jersey number: the number and Search in a row, the note under them. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.number {
+  width: 120px;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid #d9d7d2;
+  border-radius: 12px;
+  background: #fff;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.jersey {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* What a number search found, above the grid. */
+.found {
+  margin: 0 0 14px;
+  color: #444;
+  font-size: 14px;
+  text-align: center;
+}
+
+.found strong {
+  color: #111;
+}
+
+.clear {
+  margin-left: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #7a6229;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Don't Find Me: a small dialog over the page. */
+.mask {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(17, 17, 17, 0.55);
+}
+
+.dialog {
+  display: grid;
+  gap: 12px;
+  width: min(480px, 100%);
+  padding: 24px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+}
+
+.dialog h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.dialog p {
+  margin: 0;
+  color: #444;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.dialogActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+/* The phone album page's find buttons (the design's "Album link"): phones only. */
+.phone {
+  display: none;
+}
+
+.phoneNote {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fbf6ea;
+  color: #6b5426;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (max-width: 560px) {
+  .phone {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .phoneTwin {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .card,
+  .jersey {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px;
+  }
+
+  .actions .primary,
+  .actions .secondary {
+    flex: 1 1 140px;
+  }
+}

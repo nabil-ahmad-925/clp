@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { PARTNERSHIPS_HREF, fetchPartnerPage, type PartnerPageResponse } from '@/content/partnerPages';
 import PartnerPageView from './PartnerPageView';
+import { inPreviewFrame, usePreviewDraft } from './page/usePreviewDraft';
 import s from './partnerPage.module.css';
 
 type State = { key: string; data?: PartnerPageResponse; error?: string; missing?: boolean };
@@ -19,6 +20,9 @@ export default function PartnerRoute() {
   const preview = params.get('preview');
   const key = `${slug}|${preview ?? ''}`;
   const [state, setState] = useState<State>({ key: '' });
+  // My Page's preview frame: the page with the editor's unsaved edits.
+  const [framed] = useState(() => inPreviewFrame(preview, params.get('embed')));
+  const shown = usePreviewDraft(state.key === key ? state.data : undefined, framed);
 
   useEffect(() => {
     if (!slug) return;
@@ -41,7 +45,7 @@ export default function PartnerRoute() {
     if (missing) router.replace(PARTNERSHIPS_HREF);
   }, [missing, router]);
 
-  if (state.key === key && state.data) return <PartnerPageView data={state.data} />;
+  if (shown) return <PartnerPageView data={shown} />;
   if (!missing && state.key === key && state.error) {
     return (
       <div className={s.state} data-header-tone="dark">

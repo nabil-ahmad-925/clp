@@ -44,6 +44,13 @@
   flex: 1;
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
 .day h2 {
   margin: 4px 0 12px;
   font-size: 18px;
@@ -169,12 +176,30 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .toolbar > button {
-    flex: 1 1 100%;
-  }
-
   .spacer {
     display: none;
+  }
+
+  /* The design's phone album: the album's actions in a bar at the bottom of the screen. */
+  .actions {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 900;
+    padding: 10px;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+  }
+
+  .actions > button {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .albumPage {
+    padding-bottom: 120px;
   }
 }
 

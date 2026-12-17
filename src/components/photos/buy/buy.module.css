@@ -1,0 +1,239 @@
+/* HD picks (the design's): the bar over the bottom of an album, and Review and Pay. */
+.bar {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 900;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: min(760px, calc(100% - 32px));
+  padding: 12px 12px 12px 20px;
+  border-radius: 16px;
+  background: #111;
+  color: #fff;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+  transform: translateX(-50%);
+}
+
+.barText {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.barText strong {
+  font-size: 15px;
+}
+
+.barText span {
+  color: #d9d3c4;
+}
+
+.clear {
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: #d9d3c4;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.pay,
+.secondary {
+  height: 46px;
+  padding: 0 20px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pay {
+  border: 0;
+  background: #c08a2e;
+  color: #111;
+}
+
+.pay:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.secondary {
+  border: 1px solid #d9d7d2;
+  background: #fff;
+  color: #111;
+}
+
+.pay:focus-visible,
+.secondary:focus-visible,
+.clear:focus-visible {
+  outline: 2px solid #c08a2e;
+  outline-offset: 2px;
+}
+
+.mask {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(17, 17, 17, 0.55);
+}
+
+.dialog {
+  display: grid;
+  gap: 12px;
+  width: min(480px, 100%);
+  padding: 24px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+}
+
+.dialog h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.kicker {
+  color: #7a6229;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lines {
+  display: grid;
+  border: 1px solid #e6e3dc;
+  border-radius: 12px;
+}
+
+.line {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 12px 14px;
+  font-size: 14px;
+}
+
+.total {
+  border-top: 1px solid #e6e3dc;
+  font-size: 16px;
+}
+
+.coupon {
+  display: flex;
+  gap: 8px;
+  padding: 0 14px 12px;
+}
+
+.coupon input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #d9d7d2;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 14px;
+}
+
+.coupon button {
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid #111;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.note {
+  margin: 0 14px 12px;
+  color: #6b5426;
+  font-size: 13px;
+}
+
+.off {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #fbf1dd;
+  color: #6b5426;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+/* The photo view's HD line: picking this photo in HD. */
+.hdOption {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid #e6e3dc;
+  border-radius: 12px;
+  background: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hdOption[aria-pressed='true'] {
+  border-color: #c08a2e;
+  background: #fbf6ea;
+}
+
+.hdOption span {
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+  color: #6b675f;
+}
+
+.hdOption span strong {
+  color: #111;
+  font-size: 15px;
+}
+
+.hdOption:focus-visible {
+  outline: 2px solid #c08a2e;
+  outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+  .bar {
+    flex-wrap: wrap;
+    bottom: 12px;
+    padding: 12px;
+  }
+
+  .barText {
+    flex-basis: 100%;
+  }
+
+  .pay {
+    flex: 1;
+  }
+}

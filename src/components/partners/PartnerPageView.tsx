@@ -68,9 +68,10 @@ import PartnerShop from './shop/PartnerShop';
 import ProductCard, { isFresh } from './shop/ProductCard';
 import PartnerVenue from './venue/PartnerVenue';
 import { useVenue } from './venue/useVenue';
+import { TAB_IDS, pageTabs, sectionCounts, type TabId } from './page/tabs';
+import { postTabCounts } from './page/usePreviewDraft';
 import { useLinkedExperience } from './page/useLinkedExperience';
 
-type TabId = 'about' | 'content' | 'experiences' | 'jobs' | 'parties' | 'partnerships' | 'reviews' | 'shop' | 'spaces' | 'news';
 
 const plural = (n: number, word: string) => `${n} ${n === 1 ? word : `${word}s`}`;
 const utc = (day: string) => new Date(`${day.slice(0, 10)}T00:00:00Z`);
@@ -167,33 +168,38 @@ export default function PartnerPageView({ data }: { data: PartnerPageResponse })
   const { venue, reload: reloadVenue } = useVenue(page.slug, page.type);
   const posts = postsOf(page, articles);
   const exps = experiences.filter(isExperience);
-  const tabs = (
+  const candidates = (
     [
       ['about', 'About', 0, true],
-      ['content', 'Content', contentCount(page, albums, videos), sectionOn('photos') && contentCount(page, albums, videos) > 0],
-      ['experiences', 'Experiences', experiences.length, sectionOn('experiences') && experiences.length > 0],
-      ['jobs', 'Jobs', jobs.length, sectionOn('jobs') && jobs.length > 0],
+      ['content', 'Content', contentCount(page, albums, videos), contentCount(page, albums, videos) > 0],
+      ['experiences', 'Experiences', experiences.length, experiences.length > 0],
+      ['jobs', 'Jobs', jobs.length, jobs.length > 0],
       ['parties', 'Parties', venue?.packages.length ?? 0, Boolean(venue?.packages.length)],
-      ['partnerships', 'Partnerships', collabs.length, sectionOn('partnerships') && collabs.length > 0],
-      ['reviews', 'Reviews', page.reviewCount, sectionOn('reviews') && reviews.length > 0],
-      ['shop', 'Shop', products.length, sectionOn('shop') && (products.length > 0 || Boolean(page.shop?.private))],
+      ['partnerships', 'Partnerships', collabs.length, collabs.length > 0],
+      ['reviews', 'Reviews', page.reviewCount, reviews.length > 0],
+      ['shop', 'Shop', products.length, (products.length > 0 || Boolean(page.shop?.private))],
       ['spaces', 'Spaces', venue?.spaces.length ?? 0, Boolean(venue?.spaces.length)],
-      ['news', 'Updates & News', posts.length, sectionOn('news') && posts.length > 0],
+      ['news', 'Updates & News', posts.length, posts.length > 0],
     ] as [TabId, string, number, boolean][]
-  ).filter((t) => t[3]);
+  ).map(([id, label, count, filled]) => ({ id, label, count, filled }));
+  // Those with something in them that the partner shows, in their order (My Page): visitors land on the first.
+  const tabs = pageTabs(candidates, page.sections, page.tabOrder).map((t) => [t.id, t.label, t.count] as const);
+  const counts = JSON.stringify(sectionCounts(candidates));
+  useEffect(() => postTabCounts(JSON.parse(counts)), [counts]);
   const has = (id: TabId) => tabs.some((t) => t[0] === id);
 
   // The tab in the address (#shop: "View store" links; #photos, the old name of Content).
-  const [tab, setTab] = useState<TabId>(() => {
+  const [tab, setTab] = useState<TabId | null>(() => {
     const hash = window.location.hash.slice(1);
     const id = (hash === 'photos' ? 'content' : hash) as TabId;
-    return ['about', 'content', 'experiences', 'jobs', 'parties', 'partnerships', 'reviews', 'shop', 'spaces', 'news'].includes(id) ? id : 'about';
+    return TAB_IDS.includes(id) ? id : null;
   });
-  const shown: TabId = has(tab) ? tab : 'about';
+  // None asked for (or one not shown): the first tab.
+  const shown: TabId = tab && has(tab) ? tab : tabs[0][0];
   const tabsRef = useRef<HTMLElement>(null);
   // The tab a link asked for (#shop): the page opens on it.
   const [linkedTab] = useState(tab);
-  const toTabs = useTabScroll(tabsRef, linkedTab !== 'about' && shown === linkedTab);
+  const toTabs = useTabScroll(tabsRef, linkedTab !== null && linkedTab !== 'about' && shown === linkedTab);
   const pick = (id: TabId) => {
     setTab(id);
     setProduct(null);
@@ -911,7 +917,7 @@ function Partnerships({ collabs }: { collabs: PartnerCollab[] }) {
 // --- Reviews ------------------------------------------------------------------------------------------------------------
 
 /** What a review is for: a booking (checked in), or a shop order. */
-const reviewKind = (r: PartnerReviewData) => (r.orderId ? 'shop' : 'booking');
+const reviewKind = (r: PartnerReviewData) => (r.source === 'shop' ? 'shop' : 'booking');
 
 function Reviews({ page, reviews }: { page: PartnerPageData; reviews: PartnerReviewData[] }) {
   const [kind, setKind] = useState<'all' | 'booking' | 'shop'>('all');
@@ -926,7 +932,7 @@ function Reviews({ page, reviews }: { page: PartnerPageData; reviews: PartnerRev
           <strong>{average}</strong>
           <span className={s.starsInk}>{stars(average)}</span>
         </span>
-        <span className={s.mutedText}>{plural(page.reviewCount || total, 'review')} from verified attendees</span>
+        <span className={s.mutedText}>{plural(page.reviewCount || total, 'review')} from verified attendees and buyers</span>
         {[5, 4, 3, 2, 1].map((n) => {
           const count = reviews.filter((r) => r.rating === n).length;
           return (
@@ -939,7 +945,7 @@ function Reviews({ page, reviews }: { page: PartnerPageData; reviews: PartnerRev
             </div>
           );
         })}
-        <div className={s.tintNote}>Only people who attended a session, or parents with a member account, can leave a review.</div>
+        <div className={s.tintNote}>Only people who attended a session, parents with a member account, or buyers of a delivered order can leave a review.</div>
       </div>
       <div className={s.stack} style={{ gap: 14 }}>
         <div className={s.pills}>

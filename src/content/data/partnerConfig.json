@@ -462,6 +462,18 @@
       "label": "Reviews",
       "meta": "Reviews tab",
       "tab": false
+    },
+    {
+      "id": "spaces",
+      "label": "Spaces",
+      "meta": "Your spaces and their rates",
+      "tab": true
+    },
+    {
+      "id": "parties",
+      "label": "Parties",
+      "meta": "Your party packages",
+      "tab": true
     }
   ],
   "collabTypes": [

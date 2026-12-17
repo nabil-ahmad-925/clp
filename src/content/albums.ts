@@ -53,13 +53,21 @@ export type LiveAlbum = {
   count: number;
   /** When it closes and its photos go (a free album, or a Moments album's auto-delete), while it's open. */
   closesAt?: string;
+  /** What its HD files cost (the photographer's prices): per photo by quantity (1–2, 3–9, 10+), any 5, all of mine. */
+  hd?: HdPrices;
+  /** Its videos (the design's Videos tab): none until the API offers them. */
+  videos?: LiveVideo[];
   /** The cover's link (none for a locked private album). */
   cover: string;
   /** A tiny version of the cover (a data URL), drawn blurred on a locked album. */
   preview: string;
 };
 
-export type LivePhoto = { id: string; width: number; height: number; thumb: string; web: string; print: boolean; download?: string; takenAt?: string; description?: string; blurred?: boolean; preview?: string };
+/** An album's video: a clip, the full game, or a highlight reel; its 480p watermarked preview and its HD price. */
+export type LiveVideo = { id: string; kind: 'clip' | 'full' | 'reel'; title: string; seconds: number; thumb: string; preview: string; numbers?: string[]; price?: number };
+export type HdPrices = { tiers: number[]; any5: number | null; allMine: number | null };
+
+export type LivePhoto = { id: string; width: number; height: number; thumb: string; web: string; print: boolean; download?: string; takenAt?: string; description?: string; blurred?: boolean; preview?: string; numbers?: string[] };
 
 /**
  * Image rules: a photo that shows an under-18 on a public gallery comes with only its tiny preview (never a full-size
@@ -72,14 +80,17 @@ const shownPage = <T extends { photos: LivePhoto[] }>(r: T): T => ({ ...r, photo
 export type PhotoShow = 'all' | 'free' | 'paid' | 'prints';
 /** Photos a page of an album offers. */
 export const PHOTO_PAGE_SIZES = [24, 48, 96] as const;
-/** What a page of photos asks for: its number (1 first), its size and tab; `at`: the page with that photo instead. */
-export type PhotoQuery = { page: number; limit: number; show: PhotoShow; at?: string };
-/** One page of an album's photos and its place among them. */
-export type PhotoPage = { photos: LivePhoto[]; page: number; limit: number; total: number; pages: number };
+/**
+ * What a page of photos asks for: its number (1 first), its size and tab; `at`: the page with that photo instead;
+ * `number`: only the photos tagged with that jersey number.
+ */
+export type PhotoQuery = { page: number; limit: number; show: PhotoShow; at?: string; number?: string };
+/** One page of an album's photos and its place among them; with a jersey number, how many have no number yet. */
+export type PhotoPage = { photos: LivePhoto[]; page: number; limit: number; total: number; pages: number; untagged?: number };
 /** The first page an album opens on. */
 export const FIRST_PAGE: PhotoQuery = { page: 1, limit: PHOTO_PAGE_SIZES[0], show: 'all' };
 const pageQuery = (q: PhotoQuery) =>
-  new URLSearchParams({ page: String(q.page), limit: String(q.limit), show: q.show, ...(q.at ? { at: q.at } : {}) }).toString();
+  new URLSearchParams({ page: String(q.page), limit: String(q.limit), show: q.show, ...(q.at ? { at: q.at } : {}), ...(q.number ? { number: q.number } : {}) }).toString();
 
 export class AlbumError extends Error {
   constructor(
@@ -179,7 +190,7 @@ export async function fetchAlbum(id: string, q: PhotoQuery = FIRST_PAGE): Promis
 export async function fetchPhotoPage(album: Pick<LiveAlbum, 'id' | 'access'>, q: PhotoQuery): Promise<PhotoPage> {
   const viewer = album.access === 'family' || album.access === 'client';
   const r = await (viewer ? viewerCall<PhotoPage>(albumPath(album.id, q, true)) : call<PhotoPage>(albumPath(album.id, q, false)));
-  return { photos: r.photos.map(shown), page: r.page, limit: r.limit, total: r.total, pages: r.pages };
+  return { photos: r.photos.map(shown), page: r.page, limit: r.limit, total: r.total, pages: r.pages, untagged: r.untagged };
 }
 
 /** The print products' back photos ({ <back>: link }, clp-api GET /albums/print-backs), asked once per visit. */

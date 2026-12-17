@@ -1,0 +1,47 @@
+/* An album tile's extras (the design's): the jersey numbers tagged on it, and the + that picks it in HD. */
+.tileWrap {
+  position: relative;
+}
+
+.tileWrap[data-picked] > a {
+  outline: 3px solid #c08a2e;
+  outline-offset: 2px;
+}
+
+.numbers {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  text-shadow: 0 1px 2px #000;
+}
+
+.pick {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: #111;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.pick[aria-pressed='true'] {
+  background: #c08a2e;
+}
+
+.pick:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 2px;
+}

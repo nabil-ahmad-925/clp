@@ -4,6 +4,7 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import StoresSupport from '@/components/partners/donate/StoresSupport';
+import ShopReview from '@/components/partners/review/ShopReview';
 import { setHeaderBrand } from '@/components/layout/headerBrand';
 import { useEffect, useState } from 'react';
 import { getCheckout, getOrder, money, type CheckoutInfo, type ShopOrder } from '@/content/cart';
@@ -140,6 +141,8 @@ export default function OrderDone() {
                         ? `Ships to ${[o.shipping.line1, o.shipping.line2, `${o.shipping.city}, ${o.shipping.state} ${o.shipping.postalCode}`].filter(Boolean).join(', ')}`
                         : ''}
                   </span>
+                  {/* A delivered or picked-up order from a partner's store: its buyer may review it (T069). */}
+                  {o.status === 'done' && o.paymentStatus !== 'refunded' && <ShopReview link={{ orderId: o.id, checkoutId, token }} />}
                 </div>
               ))}
             </div>

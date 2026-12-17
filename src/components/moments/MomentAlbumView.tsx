@@ -5,19 +5,20 @@ import ListingHero from '@/components/sections/ListingHero';
 import { byDay, daysLeft, inDays, momentDates, type MomentPage } from '@/content/moments';
 import AddPhotos from './AddPhotos';
 import { About, HostBrand, Waiting } from './AlbumAbout';
+import AlbumFilters from './AlbumFilters';
 import DownloadSheet from './DownloadSheet';
 import PhotoTile from './PhotoTile';
 import PhotoViewer from './PhotoViewer';
 import al from './album.module.css';
-import c from '../photos/PhotoCard.module.css';
 import m from './site.module.css';
 import { useMoment } from './useMoment';
 
 const BACK = { href: '/moments/', label: 'My Albums' };
+const EMPTY = { all: 'No photos here yet.', prints: 'No print-ready photos yet.', mine: 'You haven’t added photos here yet.', with: 'No photos tagged yet. Open a photo and tag them in it.' } as const;
 
 /**
  * One Moments album on the public site (the design's album view): the black heading with the album, when it's
- * deleted, then its photos by day a page at a time (All or Print-Ready; theirs to pick and download), the member's own
+ * deleted, then its photos by day a page at a time (AlbumFilters; theirs to pick and download), the member's own
  * still waiting for the host, and beside them what the album is and what they may do.
  */
 export default function MomentAlbumView({ id }: { id: string }) {
@@ -57,40 +58,39 @@ export default function MomentAlbumView({ id }: { id: string }) {
       <ListingHero title={[a.name]} back={BACK} meta={meta} extra={a.host && <HostBrand host={a.host} />} />
       {!a.closed && left !== undefined && (
         <div className={al.banner} data-near={left <= 5 ? 'true' : undefined} role="note">
-          <b>{`This album and all its photos are deleted ${inDays(left)}`}</b> ({a.keepDays} days after the event). Download the ones you added before then.
+          <b>{`This album and all its photos are deleted ${inDays(left)}`}</b> ({a.keepDays} days after the event). Download the ones you added or tagged before then.
         </div>
       )}
       <div className={al.albumPage} data-header-tone="dark">
         <div className={al.layout}>
           <div className={al.mainCol}>
             <div className={al.toolbar}>
-              <div className={`${c.chips} ${al.toolbarChips}`} role="group" aria-label="Show">
-                {(a.prints ? (['all', 'prints'] as const) : (['all'] as const)).map((show) => (
-                  <button key={show} type="button" aria-pressed={query.show === show} onClick={() => setShow(show)}>
-                    {show === 'all' ? 'All' : 'Print-Ready'}
-                  </button>
-                ))}
-              </div>
+              <AlbumFilters data={data} show={query.show} person={query.person} onShow={setShow} />
               <span className={al.spacer} />
-              {picked.length > 0 && (
-                <>
-                  <button type="button" className={m.light} onClick={() => setPicked([])}>
-                    Clear
-                  </button>
-                  <button type="button" className={m.gold} onClick={() => setDownloading(true)}>
-                    ⬇ Download {picked.length}
-                  </button>
-                </>
-              )}
-              {a.canAdd && (
-                <button type="button" className={m.dark} onClick={() => setAdding(true)}>
-                  + Add to This Album
-                </button>
+              {/* On a phone these sit in a bar at the bottom (the design's phone album page). */}
+              {(picked.length > 0 || a.canAdd) && (
+                <div className={al.actions}>
+                  {picked.length > 0 && (
+                    <>
+                      <button type="button" className={m.light} onClick={() => setPicked([])}>
+                        Clear
+                      </button>
+                      <button type="button" className={m.gold} onClick={() => setDownloading(true)}>
+                        ⬇ Download {picked.length}
+                      </button>
+                    </>
+                  )}
+                  {a.canAdd && (
+                    <button type="button" className={m.dark} onClick={() => setAdding(true)}>
+                      + Add to This Album
+                    </button>
+                  )}
+                </div>
               )}
             </div>
             {data.mine.waitingTotal > 0 && <Waiting data={data} />}
             {error && <p className={al.problem} role="alert">{error}</p>}
-            <Days data={data} busy={busy} picked={picked} onOpen={setViewing} onPick={pick} empty={a.closed ? 'This album has closed.' : query.show === 'prints' ? 'No print-ready photos yet.' : 'No photos here yet.'} />
+            <Days data={data} busy={busy} picked={picked} onOpen={setViewing} onPick={pick} empty={a.closed ? 'This album has closed.' : EMPTY[query.show]} />
             {data.pages > 1 && (
               <div className={al.pages}>
                 <button type="button" className={m.light} disabled={busy || data.page <= 1} onClick={() => setPage(data.page - 1)}>
@@ -109,7 +109,7 @@ export default function MomentAlbumView({ id }: { id: string }) {
         </div>
       </div>
       {viewing !== null && data.photos[viewing] && (
-        <PhotoViewer albumId={a.id} photos={data.photos} index={viewing} album={a.name} onIndex={setViewing} onPhoto={replacePhoto} onReported={() => (setViewing(null), reload())} onClose={() => setViewing(null)} />
+        <PhotoViewer albumId={a.id} photos={data.photos} index={viewing} album={a.name} people={data.people} onIndex={setViewing} onPhoto={replacePhoto} onReported={() => (setViewing(null), reload())} onClose={() => setViewing(null)} />
       )}
       {downloading && <DownloadSheet albumId={a.id} photos={picked.map((pid) => ({ id: pid }))} onClose={() => setDownloading(false)} onDone={() => setPicked([])} />}
       {adding && <AddPhotos album={a} onClose={() => setAdding(false)} onDone={reload} />}

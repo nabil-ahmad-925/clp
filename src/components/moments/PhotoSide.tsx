@@ -1,18 +1,28 @@
 'use client';
 
 import { useState } from 'react';
-import { REACTIONS, REPORT_REASONS, hidePhoto, reactToPhoto, reportPhoto, type MomentPhoto, type Reaction, type ReportReason } from '@/content/moments';
+import { REACTIONS, REPORT_REASONS, hidePhoto, reactToPhoto, reportPhoto, type MomentPerson, type MomentPhoto, type Reaction, type ReportReason } from '@/content/moments';
 import p from '../people/people.module.css';
 import PhotoComments from './PhotoComments';
 import PhotoDownload from './PhotoDownload';
 import PhotoFeature from './PhotoFeature';
+import PhotoTags from './PhotoTags';
 import s from './moments.module.css';
 import v from './viewer.module.css';
 
-type Props = { albumId: string; photo: MomentPhoto; onPhoto: (p: MomentPhoto) => void; /** Reported: it leaves the album for now. */ onReported: () => void };
+type Props = {
+  albumId: string;
+  photo: MomentPhoto;
+  /** The member's people to tag (themselves and their household's kids). */
+  people: MomentPerson[];
+  /** The photo after an action (and, after a tag, their people's new counts). */
+  onPhoto: (p: MomentPhoto, people?: MomentPerson[]) => void;
+  /** Reported: it leaves the album for now. */
+  onReported: () => void;
+};
 
-/** The viewer's side (the design's): who added it, its download, reactions, comments, Hide My Child and Report. */
-export default function PhotoSide({ albumId, photo, onPhoto, onReported }: Props) {
+/** The viewer's side (the design's): who added it, its download, reactions, who's in it, comments, Hide My Child and Report. */
+export default function PhotoSide({ albumId, photo, people, onPhoto, onReported }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [reporting, setReporting] = useState(false);
@@ -37,7 +47,7 @@ export default function PhotoSide({ albumId, photo, onPhoto, onReported }: Props
   return (
     <div className={v.side}>
       <span className={p.small}>Added by {photo.addedByMe ? 'you' : photo.by}</span>
-      <PhotoDownload albumId={albumId} photo={photo} />
+      <PhotoDownload albumId={albumId} photo={photo} people={people} />
       <PhotoFeature albumId={albumId} photo={photo} onPhoto={onPhoto} />
       <div className={v.reactions} role="group" aria-label="Reactions">
         {(Object.keys(REACTIONS) as Reaction[]).map((r) => (
@@ -46,6 +56,7 @@ export default function PhotoSide({ albumId, photo, onPhoto, onReported }: Props
           </button>
         ))}
       </div>
+      <PhotoTags albumId={albumId} photo={photo} people={people} onPhoto={onPhoto} />
       <PhotoComments albumId={albumId} photo={photo} onPhoto={onPhoto} />
       {photo.hiddenByMe && <span className={p.note}>Hidden from the album’s other members. Only you see it here.</span>}
       {reporting ? (

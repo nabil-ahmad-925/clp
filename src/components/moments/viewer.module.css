@@ -85,6 +85,24 @@
   font-weight: 700;
 }
 
+/* People tags (PhotoTags): who's in the photo, private to the member. */
+.tags {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid #eeeae2;
+}
+
+.tagsTitle {
+  font-size: 13px;
+}
+
+.addKid {
+  display: grid;
+  gap: 8px;
+}
+
 .comments {
   display: flex;
   flex-direction: column;

@@ -263,6 +263,7 @@
     "athlete"
   ],
   "shootHostTypes": ["club", "coach", "sc", "organizer", "facility", "brand", "governing", "athletics", "hsorg", "foundation", "athlete"],
+  "momentsHostTypes": ["club", "organizer", "facility", "governing", "athletics", "hsorg", "foundation"],
   "projectTypes": [
     "photo"
   ],

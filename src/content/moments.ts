@@ -63,8 +63,12 @@ export type MomentPhoto = {
   description?: string;
   /** Who added it: a member's name, else the host's. */
   by: string;
-  /** They added it, so they may download its original (content/momentDownloads). */
+  /** They added it. */
   addedByMe: boolean;
+  /** The people they tagged in it ("me" or a household kid's id): only they see these. */
+  tags: string[];
+  /** Theirs to download: they added it, or tagged themselves or their kid in it (content/momentDownloads). */
+  downloadable: boolean;
   /** The host's ask to feature it on their page or social (only on a photo they added), and the host's name. */
   feature?: 'asked' | 'allowed' | 'declined' | 'withdrawn';
   featureBy?: string;
@@ -76,7 +80,10 @@ export type MomentPhoto = {
   hiddenByMe: boolean;
 };
 export type MomentComment = { id: string; name: string; text: string; at: string; mine: boolean };
-export type MomentShow = 'all' | 'prints';
+/** The album's filters: every photo, Print-Ready, the ones they added, and those they tagged one of their people in. */
+export type MomentShow = 'all' | 'prints' | 'mine' | 'with';
+/** Who a member may tag: themselves ("me", "You") and their household's kids; how many photos they tagged each in. */
+export type MomentPerson = { person: string; name: string; tagged: number };
 export type MomentPage = {
   item: MomentAlbum;
   photos: MomentPhoto[];
@@ -86,6 +93,7 @@ export type MomentPage = {
   pages: number;
   /** Their own photos: how many they added, and those still waiting for the host. */
   mine: { added: number; waitingTotal: number; waiting: { id: string; thumb: string }[] };
+  people: MomentPerson[];
 };
 
 const base = '/me/moments';
@@ -95,8 +103,8 @@ const post = <T,>(path: string, body: object = {}) => partnerCall<T>(mfg(`${base
 export const fetchMyMoments = (q: { q?: string; category?: string } = {}) =>
   partnerCall<MomentList>(mfg(`${base}?${new URLSearchParams(Object.entries(q).filter(([, v]) => v) as [string, string][])}`));
 export const joinMoment = (code: string) => post<{ item: MomentAlbum }>('/join', { code }).then((r) => r.item);
-export const fetchMoment = (id: string, q: { page: number; limit: number; show: MomentShow }) =>
-  partnerCall<MomentPage>(mfg(`${base}/${encodeURIComponent(id)}?${new URLSearchParams({ page: String(q.page), limit: String(q.limit), show: q.show })}`));
+export const fetchMoment = (id: string, q: { page: number; limit: number; show: MomentShow; person?: string }) =>
+  partnerCall<MomentPage>(mfg(`${base}/${encodeURIComponent(id)}?${new URLSearchParams({ page: String(q.page), limit: String(q.limit), show: q.show, ...(q.show === 'with' && q.person ? { person: q.person } : {}) })}`));
 export const leaveMoment = (id: string) => post<{ left: true }>(`/${encodeURIComponent(id)}/leave`);
 
 /** A photo's own actions (POST /me/moments/<id>/<action> { photoId, … }); each answers the photo as it is now. */
@@ -106,6 +114,9 @@ export const reactToPhoto = (id: string, photoId: string, reaction: Reaction | n
 export const hidePhoto = (id: string, photoId: string, hide: boolean) => onPhoto(id, hide ? 'hide' : 'unhide', photoId);
 /** Their answer to the host's ask to feature a photo they added: allow, decline, or take a yes back. */
 export const answerFeature = (id: string, photoId: string, answer: 'allow' | 'decline' | 'withdraw') => onPhoto(id, 'feature', photoId, { answer });
+/** Tags (or untags) themselves or a kid in their household in a photo; answers the photo and their people's counts. */
+export const tagPhoto = (id: string, photoId: string, person: string, on: boolean) =>
+  post<{ photo: MomentPhoto; people: MomentPerson[] }>(`/${encodeURIComponent(id)}/tag`, { photoId, person, on });
 /** Reports a photo to the host and CLP: it is hidden from members while they look. */
 export const reportPhoto = (id: string, photoId: string, reason: string) => post<{ reported: true }>(`/${encodeURIComponent(id)}/report`, { photoId, reason });
 export const fetchComments = (id: string, photoId: string) =>

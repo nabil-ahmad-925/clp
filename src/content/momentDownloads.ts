@@ -3,13 +3,13 @@ import { partnerCall } from './partnerSession';
 import type { MomentPhoto } from './moments';
 
 /**
- * Downloads of Moments originals (the design's "downloads only of you"): a member downloads the photos they added, at
- * full quality for personal use. The API logs each one for the host and writes the member's name into the file.
+ * Downloads of Moments originals (the design's "downloads only of you"): a member downloads the photos they added, or
+ * tagged themselves or their kids in, at full quality for personal use. The API logs each one for the host and writes the member's name into the file.
  */
 export type MomentDownload = { url: string; filename: string; marked: boolean };
 
-/** What a member may download: today, the photos they added (finding photos of them by face comes later). */
-export const canDownload = (p: Pick<MomentPhoto, 'addedByMe'>) => p.addedByMe;
+/** What a member may download, as the API decides it: the photos they added or tagged (finding them by face comes later). */
+export const canDownload = (p: Pick<MomentPhoto, 'downloadable'>) => p.downloadable;
 
 export const downloadMomentPhoto = (albumId: string, photoId: string) =>
   partnerCall<MomentDownload>(mfg(`/me/moments/${encodeURIComponent(albumId)}/download`), { method: 'POST', body: JSON.stringify({ photoId }) });
