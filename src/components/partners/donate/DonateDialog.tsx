@@ -6,6 +6,7 @@ import c from '../contact/contact.module.css';
 import { CloseButton } from '../page/CloseButton';
 import { Overlay } from '../page/Overlay';
 import AmountPicker from './AmountPicker';
+import TaxDeductible from './TaxDeductible';
 import { donatePageHref } from './donate';
 import { useDonationAmount } from './useDonationAmount';
 import d from './donate.module.css';
@@ -35,6 +36,7 @@ export default function DonateDialog({ slug, short, donations, onClose }: Props)
         <div className={c.heading}>
           <h2 className={c.title}>Support {short}</h2>
           {donations.message && <span className={c.sub}>{donations.message}</span>}
+          <TaxDeductible donations={donations} />
         </div>
         <CloseButton onClose={onClose} />
       </div>

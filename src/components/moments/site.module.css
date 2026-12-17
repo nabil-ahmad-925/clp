@@ -1,0 +1,131 @@
+/* Moments on the public site (the design's member view): the cards' extras, the chips, the signed-out card, buttons. */
+.mono {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #1a1a1a;
+  color: #fff;
+  font-size: 34px;
+  font-weight: 800;
+}
+
+.fresh {
+  position: absolute;
+  z-index: 1;
+  bottom: 14px;
+  left: 14px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #dcbd7d;
+  color: #111;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+
+.deletes,
+.state {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.deletes {
+  color: #7a5a22;
+}
+
+.deletes[data-near='true'] {
+  color: #b42318;
+}
+
+.state {
+  color: #8a6f33;
+}
+
+.codeError {
+  margin: 14px auto 0;
+  color: #b42318;
+  font-size: 14px;
+  text-align: center;
+}
+
+.retry {
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.signedOut {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  max-width: 560px;
+  margin: 40px auto 0;
+  padding: 28px;
+  border-radius: 16px;
+  background: #fff;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.signedOut strong {
+  font-size: 19px;
+}
+
+.signIn,
+.dark,
+.gold,
+.light,
+.leave {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 20px;
+  border: 1px solid #111;
+  border-radius: 999px;
+  background: #111;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.gold {
+  border-color: #dcbd7d;
+  background: #dcbd7d;
+  color: #111;
+}
+
+.light,
+.leave {
+  border-color: #ddd8ce;
+  background: #fff;
+  color: #111;
+}
+
+.leave {
+  width: 100%;
+  margin-top: 6px;
+  color: #b42318;
+}
+
+.light:disabled,
+.dark:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* On a phone, one album a row (the design's phone view). */
+@media (max-width: 560px) {
+  /* Doubled: the Photos grid's own phone rule has the same weight. */
+  .homeGrid.homeGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import type { PartnerDonations } from '@/content/partnerPages';
 import DonateDialog from './DonateDialog';
+import TaxDeductible from './TaxDeductible';
 import d from './donate.module.css';
 
 /**
@@ -16,6 +17,7 @@ export default function SupportCard({ slug, short, donations }: { slug: string; 
     <div className={d.card}>
       <strong className={d.cardTitle}>Support {short}</strong>
       {donations.message && <span className={d.cardText}>{donations.message}</span>}
+      <TaxDeductible donations={donations} />
       <button type="button" className={`${d.donate} ${d.cardButton}`} onClick={() => setOpen(true)}>
         Donate
       </button>

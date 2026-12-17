@@ -566,6 +566,28 @@ textarea.input {
   font-weight: 700;
 }
 
+/* The total while the host's fee and discount load (booking/BookingTotal). */
+.totalLoading {
+  width: 72px;
+  height: 20px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #eeebe4 25%, #f7f5f0 50%, #eeebe4 75%);
+  background-size: 200% 100%;
+  animation: totalShimmer 1.2s linear infinite;
+}
+
+@keyframes totalShimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .totalLoading {
+    animation: none;
+  }
+}
+
 .error {
   margin: 0;
   padding: 12px 14px;

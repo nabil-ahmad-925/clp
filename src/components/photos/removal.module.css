@@ -1,0 +1,102 @@
+/* Request Removal under a public album's photo. */
+.link {
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #6f6f6f;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.box {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 14px;
+  border: 1px solid #e4e1da;
+  border-radius: 12px;
+  background: #faf8f4;
+  font-size: 14px;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.note {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.note textarea {
+  padding: 8px 10px;
+  border: 1px solid #d9d4ca;
+  border-radius: 8px;
+  font: inherit;
+  resize: vertical;
+}
+
+.row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.cancel,
+.send {
+  padding: 8px 14px;
+  border: 1px solid #141414;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cancel {
+  background: #fff;
+  color: #141414;
+}
+
+.send {
+  background: #141414;
+  color: #fff;
+}
+
+.cancel:disabled,
+.send:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.signIn {
+  color: #141414;
+  font-weight: 700;
+}
+
+.done {
+  margin-top: 10px;
+  color: #1d7a45;
+  font-size: 13px;
+}
+
+.error {
+  margin: 0;
+  color: #b42318;
+  font-size: 13px;
+}
+
+.link:focus-visible,
+.cancel:focus-visible,
+.send:focus-visible {
+  outline: 2px solid #dfbe75;
+  outline-offset: 2px;
+}

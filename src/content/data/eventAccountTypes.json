@@ -10,7 +10,9 @@
       "sponsors",
       "shipments",
       "trips",
-      "officials"
+      "officials",
+      "schedule",
+      "parties"
     ],
     "coach": [
       "pickups",
@@ -18,12 +20,14 @@
       "appointments",
       "documents",
       "adults",
-      "shipments"
+      "shipments",
+      "schedule"
     ],
     "sc": [
       "appointments",
       "documents",
-      "trips"
+      "trips",
+      "schedule"
     ],
     "photo": [
       "projects"
@@ -32,7 +36,8 @@
       "pickups",
       "sponsors",
       "documents",
-      "shipments"
+      "shipments",
+      "schedule"
     ],
     "organizer": [
       "pickups",
@@ -41,7 +46,8 @@
       "adults",
       "sponsors",
       "shipments",
-      "officials"
+      "officials",
+      "schedule"
     ],
     "facility": [
       "rentals",
@@ -52,13 +58,16 @@
       "adults",
       "sponsors",
       "shipments",
-      "officials"
+      "officials",
+      "schedule",
+      "parties"
     ],
     "governing": [
       "tournaments",
       "documents",
       "adults",
-      "officials"
+      "officials",
+      "schedule"
     ],
     "referee": [
       "officials"
@@ -73,7 +82,8 @@
       "sponsors",
       "shipments",
       "trips",
-      "officials"
+      "officials",
+      "schedule"
     ],
     "hsorg": [
       "pickups",
@@ -85,7 +95,8 @@
       "sponsors",
       "shipments",
       "trips",
-      "officials"
+      "officials",
+      "schedule"
     ],
     "foundation": [
       "pickups",
@@ -97,18 +108,28 @@
       "sponsors",
       "shipments",
       "trips",
-      "officials"
+      "officials",
+      "schedule"
     ],
     "agent": [],
     "agency": [],
     "athlete": [
       "sponsors",
       "documents",
-      "shipments"
+      "shipments",
+      "schedule"
     ]
   },
   "menuByType": {
+    "brand": [
+      "calendar"
+    ],
+    "athlete": [
+      "calendar"
+    ],
     "club": [
+      "calendar",
+      "parties",
       "teams",
       "schedule",
       "programs",
@@ -120,6 +141,7 @@
       "adults"
     ],
     "organizer": [
+      "calendar",
       "tournaments",
       "registrations",
       "enteredteams",
@@ -129,6 +151,7 @@
       "pickups"
     ],
     "governing": [
+      "calendar",
       "tournaments",
       "registrations",
       "enteredteams",
@@ -138,6 +161,8 @@
     ],
     "facility": [
       "calendar",
+      "spaces",
+      "parties",
       "rentals",
       "renters",
       "hosted",
@@ -147,6 +172,7 @@
       "rentalcheckin"
     ],
     "coach": [
+      "calendar",
       "sessions",
       "appointments",
       "services",
@@ -158,6 +184,7 @@
       "schedule"
     ],
     "sc": [
+      "calendar",
       "appointments",
       "services",
       "availability",
@@ -171,6 +198,7 @@
       "listedservices"
     ],
     "athletics": [
+      "calendar",
       "teams",
       "schedule",
       "programs",
@@ -182,6 +210,7 @@
       "adults"
     ],
     "hsorg": [
+      "calendar",
       "teams",
       "schedule",
       "programs",
@@ -193,6 +222,7 @@
       "adults"
     ],
     "foundation": [
+      "calendar",
       "teams",
       "schedule",
       "programs",
@@ -232,6 +262,7 @@
     "brand",
     "athlete"
   ],
+  "shootHostTypes": ["club", "coach", "sc", "organizer", "facility", "brand", "governing", "athletics", "hsorg", "foundation", "athlete"],
   "projectTypes": [
     "photo"
   ],

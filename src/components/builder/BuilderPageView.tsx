@@ -1,3 +1,4 @@
+import DirectorySpaces from '@/components/partners/venue/DirectorySpaces';
 import { Suspense, type CSSProperties } from 'react';
 import PhotoExplorer from '@/components/photos/PhotoExplorer';
 import PhotoExplorerRoute from '@/components/photos/PhotoExplorerRoute';
@@ -88,6 +89,8 @@ export default function BuilderPageView({ page }: { page: BuilderPage }) {
         {page.rows.map((row, i) => (
           <Row key={i} row={row} listing={setup} />
         ))}
+        {/* The spaces partners rent out (Spaces & Rentals' Directory switch). */}
+        {listing?.kind === 'facilities' && <DirectorySpaces />}
         {/* The ways to be listed at a listing page's end (none on a service's page). */}
         {listing &&
           listing.section !== 'services' &&

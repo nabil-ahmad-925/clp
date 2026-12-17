@@ -1,0 +1,9 @@
+{
+  "reasons": [
+    { "id": "private", "label": "Changing room, bathroom or a private moment", "priority": "urgent" },
+    { "id": "child", "label": "My child is in it and I didn’t agree", "priority": "high" },
+    { "id": "offensive", "label": "Offensive or unsafe", "priority": "high" },
+    { "id": "selling", "label": "Selling photos or spam", "priority": "medium" },
+    { "id": "other", "label": "Not from this event, or something else", "priority": "low" }
+  ]
+}

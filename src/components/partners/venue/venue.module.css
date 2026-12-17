@@ -1,0 +1,230 @@
+/* The partner page's Spaces and Parties: the cards, and what their pop-up adds to the booking pop-up's styles. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #e7e5e0;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.image {
+  position: relative;
+  aspect-ratio: 16 / 9;
+}
+
+.image svg,
+.art svg {
+  display: block;
+}
+
+.tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 5px 9px;
+  border-radius: 4px;
+  background: #fff;
+  color: #111;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px;
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.line {
+  color: #5c574e;
+  font-size: 14px;
+}
+
+.price {
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.price small {
+  color: #5c574e;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.go {
+  width: 100%;
+  margin-top: 8px;
+}
+
+/* ---- On the facilities directories ---- */
+.directory {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1425px;
+  margin: 0 auto;
+  padding: 24px 32px 72px;
+}
+
+.directoryHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.directoryTitle {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.search {
+  box-sizing: border-box;
+  width: 320px;
+  max-width: 100%;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid #d9d7d2;
+  border-radius: 999px;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  font-size: 14px;
+}
+
+.reserve {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  margin-top: 8px;
+  border-radius: 8px;
+  background: #111;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* ---- The pop-up ---- */
+.art {
+  position: absolute;
+  inset: 0;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid #d9d7d2;
+  border-radius: 999px;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip[aria-pressed='true'] {
+  border-color: #111;
+  background: #111;
+  color: #fff;
+}
+
+.chip:disabled {
+  opacity: 0.45;
+  text-decoration: line-through;
+  cursor: default;
+}
+
+.chip:focus-visible,
+.link:focus-visible,
+.reserve:focus-visible,
+.search:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.date {
+  width: auto;
+  min-height: 42px;
+  padding: 0 12px;
+}
+
+.bone {
+  width: 84px;
+  height: 42px;
+  border-radius: 999px;
+  background: #eeebe4;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #111;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.includes {
+  margin: 0;
+  color: #444;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+@media (max-width: 1023px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .directory {
+    padding: 16px 20px 48px;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

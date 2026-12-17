@@ -1,0 +1,23 @@
+/* The host's logo and name on their Moments album's black heading (their Moments Settings). */
+.host {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+  color: #e8e2d6;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.host img,
+.host i {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #f1eee8;
+  object-fit: cover;
+  font-style: normal;
+  font-weight: 800;
+}

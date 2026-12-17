@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import ListingHero from '@/components/sections/ListingHero';
 import { CANCEL_TIME, cancelGuestBooking, directionsHref, fetchGuestBooking, type BookingConfirmation } from '@/content/listings';
+import { bookedPriceNote } from '@/content/bookingPrice';
 import { messageHost, saveConversation, sitePath } from '@/content/messages';
 import { ticketHref } from '@/content/ticket';
 import GuestWaitlist from './GuestWaitlist';
@@ -132,7 +133,10 @@ function GuestBookingView({ id, token }: { id: string; token: string }) {
                   </>
                 )}
                 <dt>Total</dt>
-                <dd>{current.booking.total == null ? 'Set with the host' : current.booking.total === 0 ? 'Free' : `${dollars(current.booking.total)}, paid to the host`}</dd>
+                <dd>
+                  {current.booking.total == null ? 'Set with the host' : current.booking.total === 0 ? 'Free' : `${dollars(current.booking.total)}, paid to the host`}
+                  {bookedPriceNote(current.booking) && <small className={styles.priceNote}>{bookedPriceNote(current.booking)}</small>}
+                </dd>
                 <dt>Name</dt>
                 <dd>
                   {current.booking.name} · {current.booking.email}

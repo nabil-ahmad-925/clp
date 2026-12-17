@@ -1,7 +1,7 @@
 import type { PartnerDonations } from '@/content/partnerPages';
 
-/** Where a donation is paid, as supporters read it. A GoFundMe or other link isn't named. */
-const PROVIDER_NAMES: Record<PartnerDonations['provider'], string> = { stripe: 'Stripe', paypal: 'PayPal', givebutter: 'Givebutter', link: '' };
+/** Where a donation is paid, as supporters read it. A link from before CLP's provider list isn't named. */
+const PROVIDER_NAMES: Record<PartnerDonations['provider'], string> = { stripe: 'Stripe', paypal: 'PayPal', givebutter: 'Givebutter', zeffy: 'Zeffy', donorbox: 'Donorbox', gofundme: 'GoFundMe', link: '' };
 
 const MAX = 100_000;
 
@@ -52,5 +52,5 @@ export function paymentUrl(d: PartnerDonations, { slug, amount, email }: { slug:
 export function payNote(d: PartnerDonations, amount: number | null): string {
   const provider = PROVIDER_NAMES[d.provider];
   const what = amount === null ? 'your amount' : dollars(amount);
-  return provider ? `You confirm ${what} and pay on ${provider}’s secure page.` : `You confirm ${what} and pay on the next page.`;
+  return `You’re leaving Compete Like Pros. ${provider ? `You confirm ${what} and pay on ${provider}’s secure page.` : `You confirm ${what} and pay on the next page.`}`;
 }

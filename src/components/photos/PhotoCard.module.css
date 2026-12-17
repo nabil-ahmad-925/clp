@@ -1,0 +1,49 @@
+/* What the design adds to an album card, on Photos and Moments alike: its kind, and when it closes. */
+.kind {
+  position: absolute;
+  z-index: 1;
+  top: 14px;
+  right: 14px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: #222;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.closes {
+  color: #7a766e;
+  font-size: 13px;
+}
+
+.closes[data-near='true'] {
+  color: #b42318;
+}
+
+/* The kinds of album above the cards (the design's chips). */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.chips button {
+  padding: 9px 18px;
+  border: 1px solid #ddd8ce;
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chips button[aria-pressed='true'] {
+  border-color: #111;
+  background: #111;
+  color: #fff;
+}

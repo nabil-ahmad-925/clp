@@ -57,6 +57,9 @@ export default function AccountView({ user, next }: { user: PartnerUser; next: s
                 <Link href="/my-recruiting/" className={auth.secondary}>
                   My Recruiting
                 </Link>
+                <Link href="/moments/" className={auth.secondary}>
+                  My Moments
+                </Link>
                 <Link href="/programs/" className={auth.secondary}>
                   CLP Programs
                 </Link>

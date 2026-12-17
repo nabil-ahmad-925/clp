@@ -66,8 +66,11 @@ import { dollars } from './page/format';
 import PartnerListBar from './page/PartnerListBar';
 import PartnerShop from './shop/PartnerShop';
 import ProductCard, { isFresh } from './shop/ProductCard';
+import PartnerVenue from './venue/PartnerVenue';
+import { useVenue } from './venue/useVenue';
+import { useLinkedExperience } from './page/useLinkedExperience';
 
-type TabId = 'about' | 'content' | 'experiences' | 'jobs' | 'partnerships' | 'reviews' | 'shop' | 'news';
+type TabId = 'about' | 'content' | 'experiences' | 'jobs' | 'parties' | 'partnerships' | 'reviews' | 'shop' | 'spaces' | 'news';
 
 const plural = (n: number, word: string) => `${n} ${n === 1 ? word : `${word}s`}`;
 const utc = (day: string) => new Date(`${day.slice(0, 10)}T00:00:00Z`);
@@ -160,6 +163,8 @@ export default function PartnerPageView({ data }: { data: PartnerPageResponse })
     };
   }, [page.slug]);
 
+  // A facility's spaces, and a facility's or club's party packages.
+  const { venue, reload: reloadVenue } = useVenue(page.slug, page.type);
   const posts = postsOf(page, articles);
   const exps = experiences.filter(isExperience);
   const tabs = (
@@ -168,9 +173,11 @@ export default function PartnerPageView({ data }: { data: PartnerPageResponse })
       ['content', 'Content', contentCount(page, albums, videos), sectionOn('photos') && contentCount(page, albums, videos) > 0],
       ['experiences', 'Experiences', experiences.length, sectionOn('experiences') && experiences.length > 0],
       ['jobs', 'Jobs', jobs.length, sectionOn('jobs') && jobs.length > 0],
+      ['parties', 'Parties', venue?.packages.length ?? 0, Boolean(venue?.packages.length)],
       ['partnerships', 'Partnerships', collabs.length, sectionOn('partnerships') && collabs.length > 0],
       ['reviews', 'Reviews', page.reviewCount, sectionOn('reviews') && reviews.length > 0],
       ['shop', 'Shop', products.length, sectionOn('shop') && (products.length > 0 || Boolean(page.shop?.private))],
+      ['spaces', 'Spaces', venue?.spaces.length ?? 0, Boolean(venue?.spaces.length)],
       ['news', 'Updates & News', posts.length, sectionOn('news') && posts.length > 0],
     ] as [TabId, string, number, boolean][]
   ).filter((t) => t[3]);
@@ -180,7 +187,7 @@ export default function PartnerPageView({ data }: { data: PartnerPageResponse })
   const [tab, setTab] = useState<TabId>(() => {
     const hash = window.location.hash.slice(1);
     const id = (hash === 'photos' ? 'content' : hash) as TabId;
-    return ['about', 'content', 'experiences', 'jobs', 'partnerships', 'reviews', 'shop', 'news'].includes(id) ? id : 'about';
+    return ['about', 'content', 'experiences', 'jobs', 'parties', 'partnerships', 'reviews', 'shop', 'spaces', 'news'].includes(id) ? id : 'about';
   });
   const shown: TabId = has(tab) ? tab : 'about';
   const tabsRef = useRef<HTMLElement>(null);
@@ -254,6 +261,7 @@ export default function PartnerPageView({ data }: { data: PartnerPageResponse })
     else if (isBookable(item)) setBooking({ item: { ...item, partner: item.partner ?? { name: page.name, slug: page.slug } }, widgetId: Number(l.widgetId), facts: factsOf(l) });
     else setDetails(item);
   };
+  useLinkedExperience(experiences, page.slug, open);
   const socials = [...page.socials, ...(page.website ? [{ network: 'website', href: page.website }] : [])];
 
   return (
@@ -316,6 +324,7 @@ export default function PartnerPageView({ data }: { data: PartnerPageResponse })
             {shown === 'content' && <PartnerContent page={page} albums={albums} videos={videos} onVideo={setVideo} />}
             {shown === 'experiences' && <PartnerExperiences page={page} items={experiences} onOpen={open} waitOf={waitOf} />}
             {shown === 'jobs' && <Jobs page={page} jobs={jobs} onOpen={setJob} />}
+            {(shown === 'parties' || shown === 'spaces') && venue && <PartnerVenue key={shown} venue={venue} show={shown} onStale={reloadVenue} />}
             {shown === 'partnerships' && <Partnerships collabs={collabs} />}
             {shown === 'reviews' && <Reviews page={page} reviews={reviews} />}
             {shown === 'shop' &&

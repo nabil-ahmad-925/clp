@@ -6,7 +6,10 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { downloadCalendarFile } from '@/content/calendar';
-import { agePolicy, bookingPageHref, CANCEL_TIME, directionsHref, fetchAvailability, requestBooking, type NewBooking } from '@/content/listings';
+import { agePolicy, bookingPageHref, CANCEL_TIME, directionsHref, fetchAvailability, requestBooking, type Availability, type NewBooking } from '@/content/listings';
+import { bookingMoney as dollars } from '@/content/bookingPrice';
+import BookingTotal from './booking/BookingTotal';
+import { useBookingPricing } from './booking/useBookingPricing';
 import { WAIVER_URL } from '@/content/documents';
 import type { DirectoryItem, Provider } from '@/content/types';
 import { onePersonOnly } from '@/content/teamEntry';
@@ -68,7 +71,6 @@ const clock = (t: string) => {
   const [h, m] = t.split(':').map(Number);
   return `${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''} ${h < 12 ? 'AM' : 'PM'}`;
 };
-const dollars = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
 const people = (adults: number, kids: number) =>
   [adults ? `${adults} adult${adults === 1 ? '' : 's'}` : '', kids ? `${kids} kid${kids === 1 ? '' : 's'}` : ''].filter(Boolean).join(' + ') || '0 people';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -94,6 +96,8 @@ export default function BookingModal({ item, widgetId, facts, onClose, onJoinWai
       ? Array.from({ length: MAX_DAYS }, (_, i) => addDays(item.startDate! < now ? now : item.startDate!, i)).filter((d) => d <= (item.endDate ?? item.startDate!))
       : null;
   const ended = Boolean(item.startDate) && !days;
+  // The host's fee and discount, for every priced listing (asked with its first bookable day).
+  const pricing = useBookingPricing(step === 'book' && (item.priceMin ?? 0) > 0, widgetId, item.id, days?.[0] ?? now);
   const policy = agePolicy(item.tags);
   const [date, setDate] = useState(days?.[0] ?? '');
   // A tournament or league: an individual is one person, a group enters as a team.
@@ -110,7 +114,7 @@ export default function BookingModal({ item, widgetId, facts, onClose, onJoinWai
   // A tournament or league: the host approves it first.
   const waiting = done?.booking.status === 'requested';
   // Spots left each day (a listing with a capacity); fetched on the booking step, again after a "full" answer.
-  const [avail, setAvail] = useState<{ capacity: number | null; left: Record<string, number> }>({ capacity: item.capacity ?? null, left: {} });
+  const [avail, setAvail] = useState<Availability>({ capacity: item.capacity ?? null, left: {} });
   const [availTick, setAvailTick] = useState(0);
   const availDates = days ?? (date ? [date] : []);
   const availKey = availDates.join(',');
@@ -160,7 +164,6 @@ export default function BookingModal({ item, widgetId, facts, onClose, onJoinWai
   // A full day (or too few spots for the group) of a listing with a waitlist can be waited for.
   const canWait = Boolean(item.waitlist && item.capacity && onJoinWaitlist);
   const waitInstead = canWait && Boolean(date) && spotsLeft !== null && (spotsLeft === 0 || count > spotsLeft);
-  const total = per == null ? null : per * count;
   const time = item.startTime ? `${clock(item.startTime)}${item.endTime ? ` – ${clock(item.endTime)}` : ''}` : '';
   // Who runs it: the listing's provider line, else CLP itself.
   const host = item.subtitle || 'Compete Like Pros';
@@ -504,13 +507,7 @@ export default function BookingModal({ item, widgetId, facts, onClose, onJoinWai
               </div>
               {/* The total and the button stay in view at the foot of the popup. */}
               <div className={`${styles.totals} ${styles.footer}`}>
-                <span className={styles.totalLine}>
-                  {people(adults, kids)}
-                  {per != null && <span>× {per === 0 ? 'Free' : dollars(per)}</span>}
-                </span>
-                <span className={styles.totalMain}>
-                  Total<span>{total == null ? 'Set with the host' : total === 0 ? 'Free' : dollars(total)}</span>
-                </span>
+                <BookingTotal who={people(adults, kids)} per={per} count={count} pricing={pricing} />
                 {error && (
                   <p className={styles.error} role="alert">
                     {error}

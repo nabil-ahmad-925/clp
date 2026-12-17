@@ -24,6 +24,9 @@ import { dollars, printBackKey, printFrom, printPrice, type PrintProduct } from 
 import usePhotoLogin from './usePhotoLogin';
 import usePrintProducts from './usePrintProducts';
 import s from './PhotoAlbumPage.module.css';
+import { noSave } from './noSave';
+import LicenseRequest from './license/LicenseRequest';
+import RemovalRequest from './RemovalRequest';
 
 const plural = (n: number, word: string) => `${n.toLocaleString('en-US')} ${word}${n === 1 ? '' : 's'}`;
 /** The album filters the API offers (the design's All photos, Free, and its prints). */
@@ -109,7 +112,7 @@ export default function PhotoAlbumPage({ id, photoId }: { id: string; photoId: s
     return (
       <>
         {hero}
-        <div className={s.page} data-header-tone="dark">
+        <div className={s.page} data-header-tone="dark" onContextMenu={noSave} onDragStart={noSave}>
           <div className={`${s.head} ${s.skeleton}`} />
         </div>
       </>
@@ -118,7 +121,7 @@ export default function PhotoAlbumPage({ id, photoId }: { id: string; photoId: s
     return (
       <>
         {hero}
-        <div className={s.page} data-header-tone="dark">
+        <div className={s.page} data-header-tone="dark" onContextMenu={noSave} onDragStart={noSave}>
           <div className={s.head}>
             <Link href="/photos/" className={s.back}>
               ← All Albums
@@ -143,7 +146,7 @@ export default function PhotoAlbumPage({ id, photoId }: { id: string; photoId: s
     return (
       <>
         {hero}
-        <div className={s.page} data-header-tone="dark">
+        <div className={s.page} data-header-tone="dark" onContextMenu={noSave} onDragStart={noSave}>
           <AlbumHead album={album} />
           <div className={s.gate}>
             <PhotoGate kind={album.access === 'public' ? 'code' : album.access} notAdded={state.notAdded} onUnlocked={() => setAttempt((n) => n + 1)} />
@@ -159,7 +162,7 @@ export default function PhotoAlbumPage({ id, photoId }: { id: string; photoId: s
     return (
       <>
         {hero}
-        <div className={s.page} data-header-tone="dark">
+        <div className={s.page} data-header-tone="dark" onContextMenu={noSave} onDragStart={noSave}>
           <PhotoView album={album} photo={photo} number={(page.page - 1) * page.limit + index + 1} photos={page.photos} />
         </div>
       </>
@@ -169,7 +172,7 @@ export default function PhotoAlbumPage({ id, photoId }: { id: string; photoId: s
   return (
     <>
       {hero}
-      <div className={s.page} data-header-tone="dark">
+      <div className={s.page} data-header-tone="dark" onContextMenu={noSave} onDragStart={noSave}>
         <AlbumHead
           album={album}
           filters={FILTERS.map(([v, label]) => ({
@@ -453,9 +456,8 @@ function PhotoView({ album, photo, number, photos }: { album: LiveAlbum; photo: 
             {photo.download ? ' You can still download it.' : ''}
           </p>
         )}
-        <Link href="/content-creation-licensing/" className={s.license}>
-          Media or brand? License this photo →
-        </Link>
+        {!photo.blurred && <LicenseRequest key={`lic-${photo.id}`} albumId={album.id} photoId={photo.id} />}
+        <RemovalRequest key={photo.id} albumId={album.id} photoId={photo.id} />
       </aside>
       {cartOpen && <GalleryCart onClose={closeCart} />}
     </div>

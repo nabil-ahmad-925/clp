@@ -1,4 +1,6 @@
- import type { CardButton, Cta, DirectoryFilter, DirectoryItem, Provider } from './types';
+ import type { BookingPricing } from './bookingPrice';
+import { signedInToken } from './partnerSession';
+import type { CardButton, Cta, DirectoryFilter, DirectoryItem, Provider } from './types';
 import display from './data/listingDisplay.json';
 import kinds from './data/listingKinds.json';
 
@@ -452,6 +454,9 @@ export const queryListings = (widgetId: number, groups: string[][], facets: numb
  * How many published listings match the filter groups and search (the "Show N results" of a filter panel), counted by
  * the API.
  */
+/** One published listing by its link. Rejects when it isn't on the site. */
+export const fetchListing = (widgetId: string, id: string) => get<{ item: Listing }>(`/listings/${encodeURIComponent(widgetId)}/${encodeURIComponent(id)}`).then((r) => r.item);
+
 /** An option added in the admin to a directory's filter (e.g. a new Service), next to the page's own ones. */
 export type AddedOption = { key: string; value: string; label: string };
 
@@ -546,6 +551,12 @@ export type BookingConfirmation = {
   people: number;
   pricePer?: number;
   total?: number;
+  /** The host's Pricing & Fees lines (none on free bookings and CLP's own). */
+  subtotal?: number;
+  discount?: number;
+  discountLabel?: string;
+  fee?: number;
+  feeBy?: 'absorb' | 'pass';
   name: string;
   email: string;
   status: 'requested' | 'confirmed' | 'cancelled';
@@ -573,9 +584,11 @@ export const directionsHref = (address: string) => `https://www.google.com/maps/
 /** Books a day; rejects with the API's message (e.g. "Pick one of the listed dates."). */
 export async function requestBooking(request: BookingRequest): Promise<NewBooking> {
   if (!API_URL) throw new Error('Booking isn’t available right now.');
+  // Signed in: the token goes along, so the host's member or partner discount applies (the API checks it).
+  const token = await signedInToken();
   const res = await fetch(`${API_URL}/bookings`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
     body: JSON.stringify(request),
     cache: 'no-store',
     signal: AbortSignal.timeout(15_000),
@@ -625,8 +638,10 @@ export async function requestClaim(request: ClaimRequest): Promise<ClaimConfirma
   return body.claim as ClaimConfirmation;
 }
 
-/** Spots left each day (null capacity: no limit). Never throws: without an answer, no limit is shown. */
-export async function fetchAvailability(widgetId: number, listingId: string, dates: string[]): Promise<{ capacity: number | null; left: Record<string, number> }> {
+/** Spots left each day (null capacity: no limit), and the host's fee and discount (null: CLP's own, or not known). */
+export type Availability = { capacity: number | null; left: Record<string, number>; pricing?: BookingPricing | null };
+/** Never throws: without an answer, no limit is shown. */
+export async function fetchAvailability(widgetId: number, listingId: string, dates: string[]): Promise<Availability> {
   if (!API_URL || dates.length === 0) return { capacity: null, left: {} };
   try {
     const qs = new URLSearchParams({ widget: String(widgetId), listing: listingId, dates: dates.slice(0, 62).join(',') });

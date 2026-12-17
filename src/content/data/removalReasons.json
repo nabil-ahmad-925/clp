@@ -1,0 +1,12 @@
+{
+  "reasons": [
+    { "id": "child", "label": "My child is in it" },
+    { "id": "me", "label": "I’m in it and want it taken down" },
+    { "id": "private", "label": "It shows something private" },
+    { "id": "other", "label": "Something else" }
+  ],
+  "relations": [
+    { "id": "self", "label": "About me" },
+    { "id": "guardian", "label": "I’m their parent or guardian" }
+  ]
+}

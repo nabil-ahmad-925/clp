@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import shop from '@/components/pages/Checkout.module.css';
 import { partnerHref, type PartnerDonations, type PartnerPageData } from '@/content/partnerPages';
 import AmountPicker from '../AmountPicker';
+import TaxDeductible from '../TaxDeductible';
 import { dollars, isEmail, payNote, paymentUrl, takesEmail } from '../donate';
 import { useDonationAmount } from '../useDonationAmount';
 import DonateSummary from './DonateSummary';
@@ -43,6 +44,7 @@ export default function DonateForm({ page, donations, asked }: { page: PartnerPa
           </span>
           <h1 className={shop.h1}>Support {page.name}</h1>
           {donations.message && <p className={p.message}>{donations.message}</p>}
+          <TaxDeductible donations={donations} />
         </div>
 
         <div className={shop.block}>

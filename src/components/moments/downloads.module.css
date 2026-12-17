@@ -1,0 +1,86 @@
+/* Moments downloads (the design's): the pick on a photo you added, the "yours" box beside a photo, the download sheet. */
+.tile {
+  position: relative;
+}
+
+.open {
+  display: block;
+  width: 100%;
+}
+
+.pick {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.35);
+  color: transparent;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pick[aria-pressed='true'] {
+  border-color: #dcbd7d;
+  background: #dcbd7d;
+  color: #111;
+}
+
+.pick:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 2px;
+}
+
+.yours {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fbf6ea;
+  border: 1px solid #e8d9b5;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.viewOnly {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #f4f2ee;
+  color: #555;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* Over the photo viewer (whose mask is 10000). */
+.over {
+  z-index: 10001;
+}
+
+.one {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.one img {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #e7e5e0;
+}
+
+.logged {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f7f5f0;
+  font-size: 13px;
+  line-height: 1.5;
+}

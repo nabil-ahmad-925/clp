@@ -1,0 +1,185 @@
+/* A Moments album on the public site (the design's album view): its notice, layout, day groups, tiles and panel. */
+.banner {
+  padding: 12px 20px;
+  background: #fbf1dd;
+  color: #6b5426;
+  font-size: 14.5px;
+  text-align: center;
+}
+
+.banner[data-near='true'] {
+  background: #fde8e8;
+  color: #b42318;
+}
+
+.albumPage {
+  box-sizing: border-box;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 28px 48px 96px;
+  font-family: var(--font-body);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 28px;
+  align-items: start;
+}
+
+.mainCol {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.day h2 {
+  margin: 4px 0 12px;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.day h2 span {
+  margin-left: 6px;
+  color: #999;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+/* The member's name over others' photos (the design's watermarked previews). */
+.mark {
+  position: absolute;
+  inset: -40%;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.34);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  line-height: 3.2;
+  word-spacing: 6px;
+  transform: rotate(-24deg);
+  pointer-events: none;
+}
+
+.you {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #dcbd7d;
+  color: #111;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.below {
+  top: 38px !important;
+}
+
+.about {
+  display: grid;
+  gap: 2px;
+  padding: 18px;
+  border: 1px solid #ece9e2;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.aboutRow {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  color: #666;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.aboutRow i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #f4f2ee;
+  font-style: normal;
+}
+
+.aboutRow b {
+  color: #111;
+}
+
+.pages {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  color: #777;
+  font-size: 13px;
+}
+
+.problem {
+  margin: 0;
+  color: #666;
+}
+
+.skeletonGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.skeletonGrid span {
+  aspect-ratio: 1;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #eceae5, #f5f3ef, #eceae5);
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .albumPage {
+    padding: 20px 16px 72px;
+  }
+}
+
+@media (max-width: 560px) {
+  .photos,
+  .skeletonGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .toolbar > button {
+    flex: 1 1 100%;
+  }
+
+  .spacer {
+    display: none;
+  }
+}
+
+/* The shared chips, in the toolbar's row (left, no gap below). */
+.toolbarChips.toolbarChips {
+  justify-content: flex-start;
+  margin-bottom: 0;
+}

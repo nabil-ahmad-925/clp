@@ -544,18 +544,6 @@
   line-height: 1.5;
 }
 
-.license {
-  margin-top: 4px;
-  color: #a8823a;
-  font-size: 14px;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.license:hover {
-  text-decoration: underline;
-}
-
 @media (max-width: 1100px) {
   .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -1,55 +1,17 @@
 'use client';
-/* eslint-disable @next/next/no-img-element -- the albums' covers (presigned links), shown as they are. */
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { LuSearch } from 'react-icons/lu';
 import ListingHero from '@/components/sections/ListingHero';
 import Pager from '@/components/ui/Pager';
 import { albumsEnabled, fetchAllAlbums, type LiveAlbum } from '@/content/albums';
+import AlbumCard, { cardDate } from './PhotoAlbumCard';
+import c from './PhotoCard.module.css';
 import s from './PhotosHome.module.css';
 
 const PAGE_SIZES = [12, 24, 48] as const;
 const fold = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-const plural = (n: number, word: string) => `${n.toLocaleString('en-US')} ${word}${n === 1 ? '' : 's'}`;
-
-/** "Sat, Oct 24" (this year), "Sat, Oct 24, 2025", or "Oct 17–18" over several days. */
-function cardDate(a: Pick<LiveAlbum, 'eventDate' | 'eventEndDate'>) {
-  const d = (iso: string) => new Date(`${iso}T00:00:00Z`);
-  const thisYear = new Date().getUTCFullYear();
-  const year = (iso: string) => (d(iso).getUTCFullYear() === thisYear ? {} : { year: 'numeric' as const });
-  const fmt = (iso: string, o: Intl.DateTimeFormatOptions) => d(iso).toLocaleDateString('en-US', { timeZone: 'UTC', ...o });
-  if (!a.eventEndDate) return fmt(a.eventDate, { weekday: 'short', month: 'short', day: 'numeric', ...year(a.eventDate) });
-  const sameMonth = a.eventDate.slice(0, 7) === a.eventEndDate.slice(0, 7);
-  const end = sameMonth ? fmt(a.eventEndDate, { day: 'numeric' }) : fmt(a.eventEndDate, { month: 'short', day: 'numeric' });
-  const y = d(a.eventEndDate).getUTCFullYear();
-  return `${fmt(a.eventDate, { month: 'short', day: 'numeric' })}–${end}${y === thisYear ? '' : `, ${y}`}`;
-}
-
-/** An open album (anyone), or a family album (its code, or the families signed in): the design's two labels. */
-const isOpen = (a: LiveAlbum) => a.access === 'public';
-
-/** An album's card: its cover (a family album's blurred), its label, name, date and place, and who took the photos. */
-function AlbumCard({ album, eager }: { album: LiveAlbum; eager: boolean }) {
-  const open = isOpen(album);
-  const src = album.cover || album.preview;
-  return (
-    <Link href={`/photos/?album=${encodeURIComponent(album.id)}`} className={s.card}>
-      <span className={s.cover}>
-        {src && <img src={src} alt="" loading={eager ? 'eager' : 'lazy'} className={open ? undefined : s.blur} />}
-        <span className={open ? s.tagOpen : s.tagFamily}>{open ? 'OPEN ALBUM' : 'FAMILY ALBUM'}</span>
-      </span>
-      <span className={s.body}>
-        <span className={s.title}>{album.name}</span>
-        <span className={s.line}>{[cardDate(album), album.venue || album.city].filter(Boolean).join(' · ')}</span>
-        <span className={s.muted}>
-          Photos by {album.by} · {plural(album.count, 'photo')}
-        </span>
-      </span>
-    </Link>
-  );
-}
 
 /**
  * Find your game photos (/photos/, the Event photos & prints design): the search on the heading's edge (an event, team
@@ -62,6 +24,8 @@ export default function PhotosHome() {
   const [albums, setAlbums] = useState<LiveAlbum[] | null>(albumsEnabled ? null : []);
   const [failed, setFailed] = useState('');
   const [q, setQ] = useState('');
+  // The design's chips: the kinds of album there are (their category).
+  const [kind, setKind] = useState('');
   const [code, setCode] = useState('');
   const [page, setPage] = useState({ key: '', index: 0 });
   const [size, setSize] = useState<number>(PAGE_SIZES[0]);
@@ -89,9 +53,10 @@ export default function PhotosHome() {
   const words = fold(q).split(/\s+/).filter(Boolean);
   const shown = (albums ?? []).filter((a) => {
     const text = fold([a.name, a.venue, a.city, a.by, a.ownerName, a.sportName, a.categoryName, cardDate(a), a.eventDate].join(' '));
-    return words.every((w) => text.includes(w));
+    return (!kind || a.categoryName === kind) && words.every((w) => text.includes(w));
   });
-  const key = JSON.stringify([q, size]);
+  const kinds = [...new Set((albums ?? []).map((a) => a.categoryName).filter(Boolean))].sort();
+  const key = JSON.stringify([q, kind, size]);
   const pageCount = Math.max(1, Math.ceil(shown.length / size));
   const index = page.key === key ? Math.min(page.index, pageCount - 1) : 0;
   const onPage = shown.slice(index * size, (index + 1) * size);
@@ -118,6 +83,15 @@ export default function PhotosHome() {
         <p className={s.note}>Your photographer gives you a link or album code at the game. Albums with players under 18 only open for their families.</p>
 
         <div ref={top} className={s.results}>
+          {kinds.length > 1 && (
+            <div className={c.chips} role="group" aria-label="Kind of album">
+              {['', ...kinds].map((k) => (
+                <button key={k || 'all'} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}>
+                  {k || 'All Events'}
+                </button>
+              ))}
+            </div>
+          )}
           {!albums ? (
             <div className={s.grid} aria-hidden>
               {Array.from({ length: 6 }, (_, i) => (

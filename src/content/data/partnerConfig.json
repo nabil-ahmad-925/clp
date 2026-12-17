@@ -328,7 +328,24 @@
       "donations": false,
       "partnerCategory": "athletes-brands-influencers",
       "store": false,
-      "specialties": [],
+      "specialties": [
+        {
+          "id": "pro",
+          "label": "Pro or retired"
+        },
+        {
+          "id": "semipro",
+          "label": "Semi-pro"
+        },
+        {
+          "id": "college",
+          "label": "College"
+        },
+        {
+          "id": "highschool",
+          "label": "High school"
+        }
+      ],
       "jobs": {
         "recruit": "",
         "scout": false,

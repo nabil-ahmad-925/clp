@@ -119,3 +119,15 @@
 .cardButton {
   align-self: stretch;
 }
+
+/* CLP verified the partner's 501(c)(3) letter. */
+.tax {
+  align-self: flex-start;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e8f3ec;
+  color: #1d6b3c;
+  font-size: 12px;
+  font-weight: 700;
+}

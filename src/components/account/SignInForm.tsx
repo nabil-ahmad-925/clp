@@ -11,25 +11,27 @@ import {
   partnerResetPassword,
   partnerSignIn,
   partnerSignOut,
+  partnerTwoStep,
   resendConfirmation,
   type PartnerUser,
+  type SignInResult,
 } from '@/content/partnerSession';
 import own from './account.module.css';
 import auth from './authLook.module.css';
 import CodeStep, { useCodeStep } from './CodeStep';
 import { PasswordField, useCooldown } from './authParts';
+import { signInCopy, type SignInStep as Step } from './signInCopy';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 /** The API's rule for a new password (clp-api parseNewPassword). */
 const STRONG = (p: string) => p.length >= 8 && /[a-z]/.test(p) && /[A-Z]/.test(p) && /[0-9]/.test(p);
 const PASSWORD_HINT = 'At least 8 characters, with an upper case letter, a lower case letter and a number.';
 
-type Step = 'signin' | 'new-password' | 'forgot' | 'reset' | 'confirm';
-
 /**
  * Signing in with the CLP account (the admin's, clp-api auth-login), in the form popup's look (ClaimModal.module.css) by default:
  * email and password; an invited partner on their temporary password chooses their own; "Forgot your password?" e-mails
- * a code, and the code and a new password reset it here. A member who signed up but never confirmed their e-mail gets a
+ * a code, and the code and a new password reset it here. With two-step sign-in on, the authenticator app's code follows
+ * the password. A member who signed up but never confirmed their e-mail gets a
  * new code and confirms it here, then is signed in. `studio`: the shop's design studio, for partners only (anyone else
  * is signed out again). `look="page"`: the Sign In page's look (the admin's sign-in card, authLook.module.css), with
  * Show/Hide on passwords.
@@ -75,23 +77,31 @@ export default function SignInForm({ studio = false, look = 'popup', onSignedIn,
     onSignedIn?.(user);
   };
 
+  // The API asks for one more step: their own password (invited partner) or the authenticator app's code.
+  const challenged = (r: Extract<SignInResult, { challenge: string }>) => {
+    setSession(r.session);
+    setCode('');
+    setStep(r.challenge === 'TWO_STEP' ? 'two-step' : 'new-password');
+  };
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
     setNotice('');
     if (step !== 'new-password' && !EMAIL.test(address)) return setError('Enter a valid email address.');
     if ((step === 'new-password' || step === 'reset') && !STRONG(next)) return setError(PASSWORD_HINT);
+    if (step === 'two-step' && !/^\d{6}$/.test(code.replace(/\s+/g, ''))) return setError('Enter the 6-digit code from your authenticator app.');
     if ((step === 'reset' || step === 'confirm') && !/^\d{6}$/.test(code.replace(/\s+/g, ''))) return setError('Enter the 6-digit code from the email.');
     setBusy(true);
     try {
       if (step === 'new-password') return await done(await partnerFirstPassword(address, session, next));
+      if (step === 'two-step') return await done(await partnerTwoStep(address, session, code.replace(/\s+/g, '')));
       if (step === 'confirm') {
         // Confirmed: signed in with the password they just typed.
         await confirmEmail(address, code.replace(/\s+/g, ''));
         const r = await partnerSignIn(address, password);
         if ('challenge' in r) {
-          setSession(r.session);
-          setStep('new-password');
+          challenged(r);
           setBusy(false);
           return;
         }
@@ -109,10 +119,8 @@ export default function SignInForm({ studio = false, look = 'popup', onSignedIn,
         setNotice('Your password is changed. Sign in with your new password.');
       } else {
         const r = await partnerSignIn(address, password);
-        if ('challenge' in r) {
-          setSession(r.session);
-          setStep('new-password');
-        } else return await done(r.user);
+        if ('challenge' in r) challenged(r);
+        else return await done(r.user);
       }
       setBusy(false);
     } catch (err) {
@@ -122,6 +130,9 @@ export default function SignInForm({ studio = false, look = 'popup', onSignedIn,
         startWait();
         setCode('');
         setStep('confirm');
+      } else if (step === 'two-step' && err instanceof PartnerApiError && err.code === 'SESSION_EXPIRED') {
+        go('signin');
+        setError('That sign-in timed out. Sign in again.');
       } else setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
       setBusy(false);
     }
@@ -138,23 +149,7 @@ export default function SignInForm({ studio = false, look = 'popup', onSignedIn,
     }
   };
 
-  const copy = {
-    signin: {
-      title: studio ? 'Partner Sign In' : 'Sign In',
-      text: studio
-        ? 'Sign in with your CLP partner account to use the design studio, live mockups, saved designs and partner pricing.'
-        : 'Sign in with your CLP account. Partners get the design studio, saved designs and partner pricing in the shop.',
-      button: 'Sign In',
-    },
-    'new-password': {
-      title: 'Choose Your Password',
-      text: 'You’re signing in for the first time with your temporary password. Choose your own to continue.',
-      button: 'Save and Sign In',
-    },
-    forgot: { title: 'Reset Your Password', text: 'Enter your account’s email and we’ll send you a 6-digit code to choose a new password.', button: 'Send Code' },
-    reset: { title: 'Choose a New Password', text: `If ${address} has a CLP account, we’ve emailed it a 6-digit code. Enter it and your new password.`, button: 'Save Password' },
-    confirm: { title: 'Confirm Your Email', text: `Your email isn’t confirmed yet. Enter the 6-digit code we sent to ${address}.`, button: 'Confirm and Sign In' },
-  }[step];
+  const copy = signInCopy(step, studio, address);
 
   const emailField = (
     <label className={s.field}>
@@ -204,6 +199,7 @@ export default function SignInForm({ studio = false, look = 'popup', onSignedIn,
                 </>
               )}
               {step === 'new-password' && newPasswordField}
+              {step === 'two-step' && codeField}
               {step === 'forgot' && emailField}
               {step === 'reset' && (
                 <>
@@ -211,7 +207,7 @@ export default function SignInForm({ studio = false, look = 'popup', onSignedIn,
                   {newPasswordField}
                 </>
               )}
-              {(step === 'forgot' || step === 'reset') && (
+              {(step === 'forgot' || step === 'reset' || step === 'two-step') && (
                 <button type="button" className={o.link} onClick={() => go('signin')}>
                   Back to Sign In
                 </button>

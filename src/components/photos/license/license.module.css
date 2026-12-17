@@ -1,0 +1,87 @@
+/* License This Photo under a public album's photo (the form reuses Request Removal's box, choices and buttons). */
+.open {
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #a8823a;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.open:hover {
+  text-decoration: underline;
+}
+
+.open:focus-visible {
+  outline: 2px solid #dfbe75;
+  outline-offset: 2px;
+}
+
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.field input,
+.field select {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #d9d4ca;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+}
+
+.hint {
+  margin: 0;
+  color: #6f6f6f;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.more {
+  color: #6f6f6f;
+  font-size: 13px;
+}
+
+.bone {
+  height: 14px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #eeebe4, #f6f4ef, #eeebe4);
+  background-size: 200% 100%;
+  animation: shine 1.2s linear infinite;
+}
+
+.bone + .bone {
+  width: 60%;
+}
+
+@keyframes shine {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bone {
+    animation: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .two {
+    grid-template-columns: 1fr;
+  }
+}

@@ -51,6 +51,8 @@ export type LiveAlbum = {
   freeDownloads: boolean;
   forSale: boolean;
   count: number;
+  /** When it closes and its photos go (a free album, or a Moments album's auto-delete), while it's open. */
+  closesAt?: string;
   /** The cover's link (none for a locked private album). */
   cover: string;
   /** A tiny version of the cover (a data URL), drawn blurred on a locked album. */

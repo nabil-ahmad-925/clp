@@ -1,3 +1,4 @@
+import { mfg } from './manufacturingApi';
 import { PartnerApiError, call, type PartnerPageData } from './partnerPages';
 
 /**
@@ -76,16 +77,25 @@ export function onPartnerSession(fn: () => void) {
 const start = (email: string, tokens: Tokens, user: PartnerUser) =>
   write({ email, accessToken: tokens.accessToken, refreshToken: tokens.refreshToken, expiresAt: Date.now() + tokens.expiresIn * 1000, user });
 
-export type SignInResult = { signedIn: true; user: PartnerUser } | { challenge: 'NEW_PASSWORD_REQUIRED'; session: string; email: string };
+/** TWO_STEP: two-step sign-in is on, the code from their authenticator app comes next (partnerTwoStep). */
+export type SignInChallenge = 'NEW_PASSWORD_REQUIRED' | 'TWO_STEP';
+export type SignInResult = { signedIn: true; user: PartnerUser } | { challenge: SignInChallenge; session: string; email: string };
 
 export async function partnerSignIn(email: string, password: string): Promise<SignInResult> {
-  const r = await call<{ tokens?: Tokens; user?: PartnerUser; challenge?: 'NEW_PASSWORD_REQUIRED'; session?: string; email?: string }>('/auth/login', {
+  const r = await call<{ tokens?: Tokens; user?: PartnerUser; challenge?: SignInChallenge; session?: string; email?: string }>('/auth/login', {
     method: 'POST',
     body: JSON.stringify({ email, password }),
   });
   if (r.challenge) return { challenge: r.challenge, session: r.session!, email: r.email ?? email };
   start(email, r.tokens!, r.user!);
   return { signedIn: true, user: r.user! };
+}
+
+/** The second step of a sign-in with two-step on: the 6-digit code from their authenticator app. */
+export async function partnerTwoStep(email: string, session: string, code: string) {
+  const r = await call<{ tokens: Tokens; user: PartnerUser }>(mfg('/auth/two-step'), { method: 'POST', body: JSON.stringify({ email, session, code }) });
+  start(email, r.tokens, r.user);
+  return r.user;
 }
 
 /** The first sign-in of an invited partner: their own password in place of the temporary one. */
@@ -137,6 +147,16 @@ function refresh(s: Session): Promise<Session | null> {
       refreshing = null;
     });
   return refreshing;
+}
+
+/**
+ * The signed-in person's access token (refreshed when about to expire), or null when no one is signed in or it could
+ * not be refreshed. For public calls that also work signed out (a booking: a member's discount).
+ */
+export async function signedInToken(): Promise<string | null> {
+  let s = read();
+  if (s && s.expiresAt - Date.now() < 60_000) s = await refresh(s).catch(() => null);
+  return s?.accessToken ?? null;
 }
 
 /** A call as the signed-in partner (its token refreshed when about to expire). */
