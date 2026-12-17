@@ -29,14 +29,54 @@
   text-decoration: underline;
 }
 
-/* The album's card: back to every album, its name and line, and the filters on the right. */
+/* An album under its own heading (the design's album view): when it closes, then the filters and photos. */
+.closing {
+  padding: 12px 20px;
+  background: #fbf1dd;
+  color: #6b5426;
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  text-align: center;
+}
+
+.closing[data-near='true'] {
+  background: #fde8e8;
+  color: #b42318;
+}
+
+.body {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 28px 48px 96px;
+  font-family: var(--font-body);
+}
+
+.body::before {
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  background: #f7f6f3;
+  content: '';
+}
+
+.body .familyNote {
+  margin-top: 0;
+}
+
+.body .results {
+  padding-top: 4px;
+}
+
+/* The card on the heading's edge while an album loads, or when it's gone: back to every album and why. */
 .head {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
-    'back back'
-    'text filters';
+    'back'
+    'text';
   align-items: end;
   gap: 10px 24px;
   margin-top: -46px;
@@ -46,65 +86,6 @@
   box-shadow: 0 12px 34px rgba(0, 0, 0, 0.12);
 }
 
-.head .back {
-  grid-area: back;
-  justify-self: start;
-}
-
-.headText {
-  grid-area: text;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-
-.title {
-  margin: 0;
-  color: #111;
-  font-family: var(--font-heading);
-  font-size: 30px;
-  font-weight: 800;
-  line-height: 1.15;
-}
-
-.meta {
-  color: #555;
-  font-size: 15px;
-}
-
-.filters {
-  grid-area: filters;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.filter {
-  height: 38px;
-  padding: 0 16px;
-  border: 1px solid #d9d7d2;
-  border-radius: 999px;
-  background: var(--white);
-  color: #111;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.filter:hover {
-  border-color: #111;
-}
-
-.filterOn,
-.filterOn:hover {
-  border-color: #111;
-  background: #111;
-  color: var(--white);
-}
-
-.filter:focus-visible,
 .tile:focus-visible,
 .thumb:focus-visible,
 .product:focus-visible,
@@ -565,29 +546,12 @@
     padding: 0 16px 64px;
   }
 
+  .body {
+    padding: 20px 16px 64px;
+  }
+
   .head {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'back'
-      'text'
-      'filters';
     padding: 20px;
-  }
-
-  .title {
-    font-size: 24px;
-  }
-
-  .filters {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    margin: 0 -20px;
-    padding: 0 20px 2px;
-    scrollbar-width: none;
-  }
-
-  .filter {
-    flex: none;
   }
 
   .grid {
