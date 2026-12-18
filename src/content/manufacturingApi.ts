@@ -3,5 +3,5 @@
  * is at AWS's route limit. Same sign-in and Lambdas. Its routes are called with their full address (content/partnerPages
  * `call` and partnerSession `partnerCall` take one).
  */
-const MFG_URL = (process.env.NEXT_PUBLIC_MANUFACTURING_API_URL || 'https://n8uu98qirk.execute-api.us-east-1.amazonaws.com').replace(/\/$/, '');
+const MFG_URL = (process.env.NEXT_PUBLIC_MANUFACTURING_API_URL || 'https://4m6k2oojk2.execute-api.us-east-1.amazonaws.com').replace(/\/$/, '');
 export const mfg = (path: string) => `${MFG_URL}${path}`;
