@@ -66,6 +66,7 @@ import { studioPayload, studioUsed } from './item/studioPayload';
 import { useStudioSave } from './studio/useStudioSave';
 import DeliveryDates from './item/DeliveryDates';
 import ItemAccordions from './item/ItemAccordions';
+import SizeChartLink from './item/size/SizeChartLink';
 import ItemGallery from './item/ItemGallery';
 import RosterPaste from './item/RosterPaste';
 import { extrasOf, isOff, optionMissing, optionsText, priceHidden, type Answers } from '@/content/wsItemFields';
@@ -513,6 +514,7 @@ export default function WholesaleItem({
                         </button>
                       </>
                     )}
+                    <SizeChartLink chart={item.sizeChart} name={item.name} className={w.linkBtn} />
                   </span>
                   <strong>
                     {total} {total === 1 ? 'piece' : 'pieces'}

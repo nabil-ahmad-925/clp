@@ -21,6 +21,8 @@ export type WsItemFields = import('./wsKinds').WsKindFields & {
   photoRoles?: Partial<Record<'small' | 'thumb' | 'swatch' | 'hover', string>>;
   /** Downloads: everyone's, and a signed-in partner's own (content/wsPrices.ts). */
   files?: WsFile[];
+  /** Its size chart: the garment's measurements per size (content/wsSizeChart.ts). None: no chart. */
+  sizeChart?: import('./wsSizeChart').SizeChart;
   variantOff?: string[];
   variantPrice?: Record<string, number>;
   /** CLP's quantity breaks for it: [from quantity, price factor] past the list price (content/qtyBreaks.ts). */
