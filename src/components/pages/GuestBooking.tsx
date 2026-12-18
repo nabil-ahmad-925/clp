@@ -10,6 +10,7 @@ import { bookedPriceNote } from '@/content/bookingPrice';
 import { messageHost, saveConversation, sitePath } from '@/content/messages';
 import { ticketHref } from '@/content/ticket';
 import GuestWaitlist from './GuestWaitlist';
+import WeatherNote from './WeatherNote';
 import styles from './GuestBooking.module.css';
 
 const longDay = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
@@ -142,6 +143,7 @@ function GuestBookingView({ id, token }: { id: string; token: string }) {
                   {current.booking.name} · {current.booking.email}
                 </dd>
               </dl>
+              <WeatherNote booking={current.booking} />
               {current.booking.status === 'requested' && <p className={styles.muted}>The host confirms your spot by e-mail, with the exact address.</p>}
               {current.booking.status === 'cancelled' ? (
                 <Link href="/experiences/" className={styles.secondary}>

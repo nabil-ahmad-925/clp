@@ -561,6 +561,10 @@ export type BookingConfirmation = {
   email: string;
   status: 'requested' | 'confirmed' | 'cancelled';
   cancelledBy?: 'guest' | 'host';
+  /** A host's weather call: why it was cancelled and what the guest gets (refund, credit, or they choose), or the day it moved from. */
+  resolution?: 'refund' | 'credit' | 'choice';
+  cancelReason?: 'weather';
+  movedFrom?: string;
   /** The last day it can be cancelled for free ("YYYY-MM-DD"), and whether the guest can cancel it now. */
   cancelBy: string;
   canCancel: boolean;

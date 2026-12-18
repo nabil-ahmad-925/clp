@@ -7,6 +7,7 @@ import { canPay } from '@/content/bulkStages';
 import { expired, findingIt, needsYou, statusOf, trackOf } from '@/content/requestStatus';
 import { uploadImage } from '@/content/partnerSession';
 import { taxNote } from '@/content/quoteTax';
+import { addsWords } from '@/content/sizeAdds';
 import { money, type WsItem } from '@/content/wholesale';
 import { imageDataUrl } from './useStudio';
 import type { Wholesale } from './wholesaleStore';
@@ -52,7 +53,7 @@ function noteOf(r: BulkRequest): [string, string, string] | null {
   if (r.status === 'quoted' && q)
     return [
       'QUOTE FROM THE CLP TEAM',
-      `${money(q.unitPrice)} each${q.partner ? ` (${q.partner.why.map((w) => w.name).join(', ')}, list ${money(q.partner.list)})` : ''} · ${q.qty} pieces · ${money(q.total)} ${r.shipOptions?.options.length ? 'for the items, shipping at cost below' : 'total'}${taxNote(q.tax)}${q.lead ? ` · ready in ${q.lead}` : ''}. ${expired(r) ? `Expired ${day(q.validUntil)}. Ask for changes and we’ll send an updated one.` : `Valid until ${day(q.validUntil)}. ${r.orderInfo ? 'It’s approved with the whole order above.' : 'Approve it and a 50% deposit starts production.'}`}`,
+      `${money(q.unitPrice)} each${q.sizeAdds?.length ? ` (bigger sizes: ${addsWords(q.sizeAdds)})` : ''}${q.partner ? ` (${q.partner.why.map((w) => w.name).join(', ')}, list ${money(q.partner.list)})` : ''} · ${q.qty} pieces · ${money(q.total)} ${r.shipOptions?.options.length ? 'for the items, shipping at cost below' : 'total'}${taxNote(q.tax)}${q.lead ? ` · ready in ${q.lead}` : ''}. ${expired(r) ? `Expired ${day(q.validUntil)}. Ask for changes and we’ll send an updated one.` : `Valid until ${day(q.validUntil)}. ${r.orderInfo ? 'It’s approved with the whole order above.' : 'Approve it and a 50% deposit starts production.'}`}`,
       '#F7F6F3',
     ];
   if (r.status === 'quoted') return ['QUOTE FROM THE CLP TEAM', 'We e-mailed you your quote. Reply to that e-mail to approve it or ask for changes.', '#F7F6F3'];

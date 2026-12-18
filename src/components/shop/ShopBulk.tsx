@@ -72,6 +72,7 @@ import { tagChips } from './wsTagChips';
 import { BagDrawerHost } from './bag/BagDrawer';
 import BagCheckout from './bag/BagCheckout';
 import { openBag, useBag } from './bag/bagStore';
+import QuoteSizeRows from './QuoteSizeRows';
 
 /** The bulk tiles' colours (a partner's brand colours first, when they have any). */
 const DEFAULT_SWATCHES = ['#111111', '#FFFFFF', '#0B2A5B', '#7A1F2B', '#1D6363', '#C8102E', '#2E7D32', '#DCBD7D'];
@@ -1322,6 +1323,7 @@ function RequestDetail({ r, partner, onChange }: { r: BulkRequest; partner: bool
           <div className={b.reqQuoteRows}>
             <span>Per piece</span>
             <strong>{money(q.unitPrice)}</strong>
+            <QuoteSizeRows adds={q.sizeAdds} />
             <span>
               {q.qty} {q.qty === 1 ? 'piece' : 'pieces'}
               {r.shipOptions?.options.length ? ' · shipping at cost below' : ''}

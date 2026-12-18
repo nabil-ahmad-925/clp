@@ -154,7 +154,7 @@ export type BulkRequest = {
   sourcing?: ClientSourcing | null;
   /** CLP's quote: per piece, total, when it's ready, how long the quote holds. */
   /** `partner`: their package or deal lowered it from the list price, and why. */
-  quote?: { unitPrice: number; total: number; qty: number; lead: string; validUntil: string; sentAt: string; partner?: { list: number; why: { name: string; applies: string }[] }; /** Sales tax on the goods (content/quoteTax.ts). */ tax?: QuoteTax };
+  quote?: { unitPrice: number; total: number; qty: number; lead: string; validUntil: string; sentAt: string; partner?: { list: number; why: { name: string; applies: string }[] }; /** Sales tax on the goods (content/quoteTax.ts). */ tax?: QuoteTax; /** What bigger sizes add on top of the price per piece (the total includes them). */ sizeAdds?: import('./sizeAdds').SizeAdd[] };
   /** CLP's artwork check: sent back with a note, or approved; "resubmitted" once they sent a new file. */
   art?: { state: 'approved' | 'changes' | 'resubmitted'; note: string; at: string; reply?: string };
   /** What they said about the quote: asked for changes, or declined it. */
